@@ -1,175 +1,132 @@
 // src/app/sell/page.tsx
 'use client';
 import { useState, useEffect } from 'react';
-import { db, auth } from '@/lib/firebase'; 
-import { collection, addDoc } from 'firebase/firestore'; 
+import { db, auth } from '@/lib/firebase';
+import { collection, addDoc, serverTimestamp, doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { onAuthStateChanged } from 'firebase/auth';
 
 export default function SellPage() {
   const router = useRouter();
+  
+  // Item Details
   const [title, setTitle] = useState('');
   const [price, setPrice] = useState('');
-  const [hostel, setHostel] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
-  const [rollNo, setRollNo] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
   const [description, setDescription] = useState('');
-  
+  const [contactPhone, setContactPhone] = useState('');
+  const [imageUrl, setImageUrl] = useState(''); // 🟢 Changed back to simple Text URL
   const [loading, setLoading] = useState(false);
-  const [sellerEmail, setSellerEmail] = useState<string | null>(null);
+
+  // User Profile Data
+  const [userProfile, setUserProfile] = useState<{rollNo: string, hostel: string} | null>(null);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user && user.email) {
-        setSellerEmail(user.email);
-      } else {
-        router.push('/login'); 
+    const fetchProfile = async () => {
+      if (!auth.currentUser) return;
+      const userDoc = await getDoc(doc(db, "users", auth.currentUser.uid));
+      if (userDoc.exists()) {
+        const data = userDoc.data();
+        setUserProfile({
+          rollNo: data.rollNo || "N/A",
+          hostel: data.hostel || "NITH"
+        });
+        if (data.phone && data.phone !== "Not Provided") {
+          setContactPhone(data.phone);
+        }
       }
-    });
-    return () => unsubscribe();
-  }, [router]);
+    };
+    fetchProfile();
+  }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSell = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!sellerEmail) return;
-
     setLoading(true);
 
+    if (!auth.currentUser || !userProfile) {
+      alert("Please login properly first.");
+      router.push('/login');
+      return;
+    }
+
     try {
+      // 🟢 No Storage Upload Logic here anymore!
+      
       await addDoc(collection(db, "products"), {
         title,
         price: Number(price),
-        hostel,
-        imageUrl,
-        rollNo,
-        phoneNumber,
         description,
-        createdAt: new Date(),
-        sellerEmail
+        imageUrl: imageUrl, // Saving the text link directly
+        sellerId: auth.currentUser.uid,
+        sellerEmail: auth.currentUser.email,
+        createdAt: serverTimestamp(),
+        hostel: userProfile.hostel, 
+        rollNo: userProfile.rollNo,
+        phoneNumber: contactPhone || "Not Provided"
       });
 
-      alert("Item Listed Successfully!");
-      router.push('/dashboard'); 
+      router.push('/dashboard');
     } catch (error) {
       console.error("Error adding item:", error);
-      alert("Error listing item.");
+      alert("Failed to list item.");
     } finally {
       setLoading(false);
     }
   };
 
-  if (!sellerEmail) return <div className="p-10 text-center text-black font-bold">Verifying account...</div>;
-
   return (
-    <div className="min-h-screen bg-gray-100 p-6 flex justify-center">
-      <div className="w-full max-w-lg bg-white p-8 rounded-xl shadow-lg h-fit border border-gray-200">
-        <h1 className="text-3xl font-extrabold mb-6 text-black border-l-4 border-blue-600 pl-4">Sell an Item</h1>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 font-sans">
+      <form onSubmit={handleSell} className="bg-white p-8 rounded-2xl shadow-xl w-full max-w-lg space-y-5">
         
-        <form onSubmit={handleSubmit} className="space-y-5">
-          
-          {/* Title */}
+        <div className="text-center mb-2">
+          <h1 className="text-2xl font-extrabold text-gray-900">List an Item</h1>
+          <p className="text-xs text-gray-500 mt-1">
+            Posting as <span className="font-bold text-blue-600">{userProfile?.rollNo || "Loading..."}</span> from <span className="font-bold text-blue-600">{userProfile?.hostel || "..."}</span>
+          </p>
+        </div>
+        
+        <div>
+          <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Product Name</label>
+          <input type="text" required className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 outline-none text-gray-900 font-medium"
+            placeholder="e.g. Electric Kettle" value={title} onChange={(e) => setTitle(e.target.value)} />
+        </div>
+        
+        <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Item Name *</label>
-            <input 
-              type="text" 
-              placeholder="e.g. Scientific Calculator"
-              className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-            />
+            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Price (₹)</label>
+            <input type="number" required className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 outline-none text-gray-900 font-medium"
+              placeholder="500" value={price} onChange={(e) => setPrice(e.target.value)} />
           </div>
-
-          {/* Price */}
           <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Price (₹) *</label>
-            <input 
-              type="number" 
-              placeholder="450"
-              className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              required
-            />
+            <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Contact No.</label>
+            <input type="tel" required className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 outline-none text-gray-900 font-medium"
+              placeholder="9876..." value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} />
           </div>
+        </div>
 
-          {/* Roll No */}
-          <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Your Roll No. *</label>
-            <input 
-              type="text" 
-              placeholder="e.g. 25ECE101"
-              className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-              value={rollNo}
-              onChange={(e) => setRollNo(e.target.value)}
-              required
-            />
-          </div>
+        <div>
+           <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Description</label>
+           <textarea placeholder="Describe condition..." className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 outline-none h-32 text-gray-900 font-medium resize-none"
+            value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
 
-          {/* Phone */}
-          <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Phone Number (Optional)</label>
-            <input 
-              type="tel" 
-              placeholder="Only if you want calls"
-              className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
-            />
-          </div>
+        {/* 🟢 CHANGED: Simple Link Input */}
+        <div>
+          <label className="block text-xs font-bold text-gray-500 uppercase mb-1">Image Link (Optional)</label>
+          <input 
+            type="text" 
+            className="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 outline-none text-gray-900 font-medium"
+            placeholder="https://example.com/image.jpg"
+            value={imageUrl} 
+            onChange={(e) => setImageUrl(e.target.value)} 
+          />
+          <p className="text-[10px] text-gray-400 mt-1">Paste a link from Google Images, or leave blank.</p>
+        </div>
 
-          {/* Hostel */}
-          <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Hostel *</label>
-            <select 
-               className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-               value={hostel}
-               onChange={(e) => setHostel(e.target.value)}
-               required
-            >
-              <option value="">-- Select Hostel --</option>
-              <option value="H1">H1 - Satpura</option>
-              <option value="H2">H2 - Vindhyachal</option>
-              <option value="KBH">Kalpana Chawla (Girls)</option>
-              {/* Add more hostels here */}
-            </select>
-          </div>
-
-          {/* Description */}
-          <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Description</label>
-            <textarea 
-              placeholder="Condition, how old is it, etc."
-              className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            />
-          </div>
-
-          {/* Image */}
-          <div>
-            <label className="block text-sm font-bold text-gray-900 mb-1">Image Link *</label>
-            <input 
-              type="url" 
-              placeholder="https://..."
-              className="w-full p-3 border-2 border-gray-300 rounded-lg text-black bg-white focus:border-blue-600 focus:outline-none"
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              required
-            />
-          </div>
-
-          <button 
-            type="submit" 
-            disabled={loading}
-            className="w-full bg-blue-700 text-white font-bold py-4 rounded-lg hover:bg-blue-800 transition shadow-md text-lg"
-          >
-            {loading ? 'Posting...' : 'List Item Now'}
-          </button>
-        </form>
-      </div>
+        <button type="submit" disabled={loading} className="w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition shadow-lg mt-4">
+          {loading ? 'Posting...' : 'List Item Now'}
+        </button>
+        
+        <button type="button" onClick={() => router.back()} className="w-full text-gray-400 font-bold text-sm py-2 hover:text-gray-600">Cancel</button>
+      </form>
     </div>
   );
 }
