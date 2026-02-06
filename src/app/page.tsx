@@ -1,161 +1,163 @@
-// src/app/page.tsx
 'use client';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { useState, useEffect } from 'react';
 import { auth } from '@/lib/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 export default function LandingPage() {
   const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
 
-  // Redirect if already logged in
   useEffect(() => {
+    // 1. Check if user is already logged in
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
-        router.push('/dashboard');
+        router.push('/dashboard'); // 👈 AUTO REDIRECT
       }
     });
-    return () => unsubscribe();
+
+    // 2. Scroll Effect
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      unsubscribe();
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, [router]);
 
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) element.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
-    <div className="min-h-screen bg-white font-sans selection:bg-blue-100">
+    <div className="min-h-screen flex flex-col font-sans text-slate-900 overflow-x-hidden relative">
       
+      {/* --- 🎨 ANIMATED BACKGROUND --- */}
+      <div className="fixed inset-0 -z-10">
+         <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-purple-400/30 rounded-full blur-[120px] animate-pulse"></div>
+         <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-blue-400/30 rounded-full blur-[120px] animate-pulse delay-700"></div>
+         <div className="absolute top-[40%] left-[40%] w-[400px] h-[400px] bg-pink-300/20 rounded-full blur-[100px]"></div>
+      </div>
+
       {/* --- NAVBAR --- */}
-      <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
-          {/* Logo */}
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => window.scrollTo(0, 0)}>
-            <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-blue-500/30">
-              C
-            </div>
-            <span className="text-xl font-extrabold text-gray-900 tracking-tight hidden sm:block">
-              Campus<span className="text-blue-600">Connect</span>
-            </span>
+      <nav className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/70 backdrop-blur-xl border-b border-white/50 py-4 shadow-sm' : 'bg-transparent py-6'}`}>
+        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-gradient-to-tr from-blue-600 to-fuchsia-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg">C</div>
+            <span className="font-black text-xl tracking-tight">Connect.</span>
           </div>
 
-          {/* Login Button */}
+          <div className="hidden md:flex gap-8">
+             <button onClick={() => scrollToSection('features')} className="text-sm font-bold text-slate-500 hover:text-slate-900 transition">Features</button>
+             <button onClick={() => scrollToSection('guidelines')} className="text-sm font-bold text-slate-500 hover:text-slate-900 transition">Guidelines</button>
+             <button onClick={() => scrollToSection('contact')} className="text-sm font-bold text-slate-500 hover:text-slate-900 transition">Contact</button>
+          </div>
+
           <button 
             onClick={() => router.push('/login')} 
-            className="group relative px-6 py-2.5 bg-gray-900 text-white font-bold rounded-full overflow-hidden shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
+            className="bg-slate-900 hover:bg-black text-white px-6 py-2.5 rounded-full font-bold text-sm hover:scale-105 transition shadow-xl shadow-slate-900/20"
           >
-            <span className="relative z-10 flex items-center gap-2">
-              Login <span className="text-gray-400 group-hover:text-white transition">→</span>
-            </span>
+            Launch App 🚀
           </button>
         </div>
       </nav>
 
       {/* --- HERO SECTION --- */}
-      <section className="pt-32 pb-20 px-6 max-w-7xl mx-auto flex flex-col items-center text-center">
-        
-        {/* Badge */}
-        <div className="animate-fade-in-up inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-sm font-bold mb-8">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-          </span>
-          Exclusively for NIT Hamirpur
+      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-40 pb-20 relative">
+        <div className="animate-fade-in-up">
+           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 border border-white/60 shadow-sm backdrop-blur-md mb-8">
+              <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
+              <span className="text-xs font-bold text-slate-600 tracking-wide uppercase">Live at NIT Hamirpur</span>
+           </div>
+           
+           <h1 className="text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-[0.9] mb-6">
+             Campus<br />
+             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-fuchsia-500 to-orange-500">
+               Marketplace.
+             </span>
+           </h1>
+           
+           <p className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
+             The exclusive platform for NITH students to buy, sell, and find items. 
+             <span className="text-slate-900 font-bold"> No middlemen. No spam. Just us.</span>
+           </p>
+
+           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+             <button 
+               onClick={() => router.push('/login')} 
+               className="px-8 py-4 bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-blue-500/30 transition-all hover:-translate-y-1 hover:shadow-fuchsia-500/40 w-full sm:w-auto"
+             >
+               Connect Now
+             </button>
+             <button 
+               onClick={() => scrollToSection('features')}
+               className="px-8 py-4 bg-white/50 backdrop-blur-md border border-white/60 text-slate-700 rounded-2xl font-bold text-lg hover:bg-white transition-all w-full sm:w-auto"
+             >
+               See Features ↓
+             </button>
+           </div>
         </div>
+      </main>
 
-        {/* Headline */}
-        <h1 className="text-5xl md:text-7xl font-black text-gray-900 tracking-tight mb-6 leading-tight">
-          The Campus <br className="hidden md:block" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
-            Marketplace
-          </span>
-        </h1>
+      {/* --- FEATURES SECTION --- */}
+      <section id="features" className="py-32 px-4 relative">
+         <div className="max-w-7xl mx-auto">
+            <h2 className="text-4xl md:text-5xl font-black text-center mb-16 text-slate-900 tracking-tight">Everything you need. <br/><span className="text-slate-400">Nothing you don't.</span></h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+               <div className="bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-[2rem] hover:shadow-xl transition-all hover:-translate-y-2 group">
+                  <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition">🛒</div>
+                  <h3 className="text-2xl font-bold mb-3">Marketplace</h3>
+                  <p className="text-slate-500 leading-relaxed">Buy and sell coolers, drafters, and cycles. Chat instantly with sellers and meet at Nescafe to close the deal.</p>
+               </div>
+               
+               <div className="bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-[2rem] hover:shadow-xl transition-all hover:-translate-y-2 group">
+                  <div className="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition">📢</div>
+                  <h3 className="text-2xl font-bold mb-3">Lost & Found</h3>
+                  <p className="text-slate-500 leading-relaxed">Lost your ID card? Found a key? Post it here. Our smart system helps reunite items with owners quickly.</p>
+               </div>
 
-        {/* Subheadline */}
-        <p className="text-xl text-gray-500 max-w-2xl mb-10 leading-relaxed">
-          Don't let your old gear gather dust. Buy, sell, and trade books, electronics, and hostel essentials within your college community.
-        </p>
-
-        {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-          <button onClick={() => router.push('/login')} className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg rounded-2xl shadow-xl shadow-blue-500/30 transition-all hover:scale-105 active:scale-95">
-            Start Selling
-          </button>
-          <button onClick={() => router.push('/login')} className="px-8 py-4 bg-white border-2 border-gray-100 hover:border-blue-100 text-gray-700 font-bold text-lg rounded-2xl transition-all hover:bg-gray-50">
-            Browse Items
-          </button>
-        </div>
-
-        {/* Stats / Trust */}
-        <div className="mt-16 pt-8 border-t border-gray-100 grid grid-cols-3 gap-8 md:gap-20">
-          <Stat label="Students" value="15+" />
-          <Stat label="Items Listed" value="20+" />
-          <Stat label="Money Saved" value="₹XXX" />
-        </div>
+               <div className="bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-[2rem] hover:shadow-xl transition-all hover:-translate-y-2 group">
+                  <div className="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition">💬</div>
+                  <h3 className="text-2xl font-bold mb-3">Secure Chat</h3>
+                  <p className="text-slate-500 leading-relaxed">No need to share phone numbers immediately. Chat securely within the app to negotiate prices.</p>
+               </div>
+            </div>
+         </div>
       </section>
 
-      {/* --- HOW IT WORKS --- */}
-      <section className="bg-gray-50 py-24 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900">Everything you need</h2>
-            <p className="text-gray-500 mt-2">Built specifically for hostel life.</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            <FeatureCard 
-              icon="⚡️" 
-              title="Lightning Fast" 
-              desc="List an item in under 30 seconds. No complex forms, just snap and sell."
-            />
-            <FeatureCard 
-              icon="🤝" 
-              title="Direct Deals" 
-              desc="Connect directly with buyers via WhatsApp. No middlemen, no commissions."
-            />
-            <FeatureCard 
-              icon="🔐" 
-              title="Verified Only" 
-              desc="Safe environment. Only students with valid college emails can access."
-            />
-          </div>
-        </div>
+      {/* --- GUIDELINES --- */}
+      <section id="guidelines" className="py-20 bg-slate-900 text-white rounded-[3rem] mx-4 mb-20 shadow-2xl relative overflow-hidden">
+         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
+         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
+            <span className="text-blue-400 font-bold tracking-widest uppercase text-xs">Community Safety</span>
+            <h2 className="text-3xl md:text-5xl font-black mt-4 mb-10">How we keep it safe.</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
+               <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
+                  <h4 className="font-bold text-xl mb-2 text-blue-300">✅ NITH Email Only</h4>
+                  <p className="text-slate-300 text-sm">You must have an @nith.ac.in email to create an account. No outsiders allowed.</p>
+               </div>
+               <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
+                  <h4 className="font-bold text-xl mb-2 text-purple-300">📍 Public Meetings</h4>
+                  <p className="text-slate-300 text-sm">Always meet in public spots like Open Air Theatre (OAT) or Nescafe for exchanges.</p>
+               </div>
+            </div>
+         </div>
       </section>
 
       {/* --- FOOTER --- */}
-      <footer className="bg-white py-12 px-6 border-t border-gray-100">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-400 text-sm font-medium">
-            © 2026 CampusConnect. Built with ❤️ at NITH.
-          </p>
-          <div className="flex gap-6">
-             <a href="#" className="text-gray-400 hover:text-blue-600 transition text-sm font-bold">Privacy</a>
-             <a href="#" className="text-gray-400 hover:text-blue-600 transition text-sm font-bold">Terms</a>
-             <a href="#" className="text-gray-400 hover:text-blue-600 transition text-sm font-bold">Contact</a>
-          </div>
-        </div>
-      </footer>
+      <section id="contact" className="py-20 px-4 text-center">
+         <h2 className="text-4xl font-black text-slate-900 mb-8">Built by Students, for Students.</h2>
+         <a href="mailto:25bec102@nith.ac.in?subject=CampusConnect Inquiry" className="inline-flex items-center gap-4 bg-white border border-slate-200 px-8 py-6 rounded-2xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all group">
+            <div className="w-12 h-12 bg-slate-900 rounded-full flex items-center justify-center text-white text-2xl group-hover:rotate-12 transition">✉️</div>
+            <div className="text-left">
+               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Have an issue?</p>
+               <p className="text-xl font-bold text-slate-900">Contact the Developers</p>
+            </div>
+         </a>
+      </section>
 
-    </div>
-  );
-}
-
-// --- SUB COMPONENTS ---
-
-function Stat({ label, value }: { label: string, value: string }) {
-  return (
-    <div className="flex flex-col items-center">
-      <span className="text-2xl md:text-4xl font-black text-gray-900">{value}</span>
-      <span className="text-xs md:text-sm font-bold text-gray-400 uppercase tracking-wide mt-1">{label}</span>
-    </div>
-  );
-}
-
-function FeatureCard({ icon, title, desc }: { icon: string, title: string, desc: string }) {
-  return (
-    <div className="bg-white p-8 rounded-3xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 group">
-      <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-        {icon}
-      </div>
-      <h3 className="text-xl font-bold text-gray-900 mb-3">{title}</h3>
-      <p className="text-gray-500 leading-relaxed font-medium">
-        {desc}
-      </p>
     </div>
   );
 }

@@ -1,241 +1,203 @@
-// src/app/login/page.tsx
 'use client';
-import { useState } from 'react';
-import { GoogleAuthProvider, signInWithPopup, signOut } from "firebase/auth";
-import { doc, setDoc, getDoc } from "firebase/firestore";
-import { auth, db } from '@/lib/firebase'; 
+import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'firebase/auth'; // 👈 Added onAuthStateChanged
+import { auth, db } from '@/lib/firebase';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+
+// 🏫 The Official Hostel List
+const HOSTELS = [
+  "Satpura Hostel",
+  "Himgiri Hostel",
+  "Kailash Hostel (Girls)",
+  "Mani Mahesh Hostel",
+  "Neelkanth Hostel",
+  "Parvati Hostel (Girls)",
+  "Ambika Hostel (Girls)",
+  "Udaygiri Hostel",
+  "Dhauladhar Hostel",
+  "Vindhyachal Hostel"
+];
 
 export default function LoginPage() {
   const router = useRouter();
+  const [loading, setLoading] = useState(true); // 👈 Default to true to check session first
+  const [isLogin, setIsLogin] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   
-  // State
-  const [isRegistering, setIsRegistering] = useState(true); // Default to Register screen
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  
-  // Form Data
-  const [fullName, setFullName] = useState('');
-  const [rollNo, setRollNo] = useState('');
-  const [hostel, setHostel] = useState('');
-  const [phone, setPhone] = useState('');
+  const [googleUser, setGoogleUser] = useState<any>(null);
+  const [formData, setFormData] = useState({
+    rollNo: '',
+    hostel: HOSTELS[0],
+    phone: ''
+  });
 
-  const COLLEGE_DOMAIN = 'nith.ac.in'; 
-  
-  // Hostel List (Your specific list)
-  const HOSTELS = [
-    "Kailash", "Himadri", "Udaygiri", "Neelkanth", 
-    "Dhauladhar", "Vindhyachal", "Shivalik", 
-    "Ambika", "Parvati", "Mani-Mahesh", "Aravali", "Satpura"
-  ];
-
-  // --- 1. HANDLE REGISTRATION (Form + Google) ---
-  const handleRegistration = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-
-    // Validate Form First
-    if (!fullName || !rollNo || !hostel) {
-      setError("Please fill all required fields before signing in.");
-      setLoading(false);
-      return;
-    }
-
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      // 1. Domain Check
-      if (!user.email?.endsWith(COLLEGE_DOMAIN)) {
-        await signOut(auth);
-        setError(`Access restricted to ${COLLEGE_DOMAIN} emails only.`);
-        setLoading(false);
-        return;
-      }
-
-      // 2. Save Full Profile to Database
-      // We use setDoc with merge:true to avoid overwriting if they double-clicked
-      await setDoc(doc(db, "users", user.uid), {
-        uid: user.uid,
-        email: user.email,
-        fullName: fullName,
-        rollNo: rollNo,
-        hostel: hostel,
-        phone: phone || "Not Provided",
-        createdAt: new Date(),
-        role: "student"
-      }, { merge: true });
-
-      // 3. Redirect
-      router.push('/dashboard');
-
-    } catch (err: any) {
-      console.error(err);
-      setError("Registration failed. " + err.message);
-      setLoading(false);
-    }
-  };
-
-  // --- 2. HANDLE EXISTING LOGIN (Google Only) ---
-  const handleLogin = async () => {
-    setError('');
-    setLoading(true);
-
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      // 1. Domain Check
-      if (!user.email?.endsWith(COLLEGE_DOMAIN)) {
-        await signOut(auth);
-        setError(`Access restricted to ${COLLEGE_DOMAIN} emails only.`);
-        setLoading(false);
-        return;
-      }
-
-      // 2. Check if Profile Exists
-      const userDoc = await getDoc(doc(db, "users", user.uid));
-      
-      if (userDoc.exists()) {
-        // User Found -> Go to Dashboard
+  // 👇 NEW: Check if user is ALREADY logged in
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // User is already logged in! Redirect to dashboard.
+        console.log("User found, redirecting...");
         router.push('/dashboard');
       } else {
-        // User Not Found -> Force them to Register
-        await signOut(auth);
-        setError("Account not found. Please fill the Registration form first.");
-        setIsRegistering(true); // Switch tab to Register
+        // No user found, show the login form.
         setLoading(false);
       }
+    });
 
-    } catch (err: any) {
-      setError("Login failed. " + err.message);
+    // Cleanup subscription
+    return () => unsubscribe();
+  }, [router]);
+
+  const handleGoogleAuth = async () => {
+    setLoading(true);
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+      
+      const userRef = doc(db, "users", user.uid);
+      const userSnap = await getDoc(userRef);
+
+      if (userSnap.exists()) {
+        router.push('/dashboard');
+      } else {
+        setGoogleUser(user);
+        setShowOnboarding(true);
+        setLoading(false);
+      }
+    } catch (error) {
+      console.error(error);
+      alert("Authentication Failed.");
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4 font-sans">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
-        
-        {/* --- TOGGLE TABS --- */}
-        <div className="flex bg-gray-100 p-1 m-2 rounded-2xl">
-          <button 
-            onClick={() => { setIsRegistering(true); setError(''); }}
-            className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${isRegistering ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-          >
-            New Student Registration
-          </button>
-          <button 
-            onClick={() => { setIsRegistering(false); setError(''); }}
-            className={`flex-1 py-3 rounded-xl text-sm font-bold transition-all ${!isRegistering ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
-          >
-            Existing User Login
-          </button>
-        </div>
+  const handleFinalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.rollNo || !formData.hostel) return alert("Please fill required fields!");
 
-        <div className="p-8 pt-6">
-          
-          <div className="text-center mb-8">
-            <h1 className="text-2xl font-extrabold text-gray-900">
-              {isRegistering ? "Create Profile" : "Welcome Back"}
-            </h1>
-            <p className="text-sm text-gray-500 mt-2">
-              {isRegistering ? "Fill details to enable Google Sign-In" : "Continue to CampusConnect"}
-            </p>
+    setLoading(true);
+    try {
+      await setDoc(doc(db, "users", googleUser.uid), {
+        email: googleUser.email,
+        fullName: googleUser.displayName,
+        photoURL: googleUser.photoURL,
+        rollNo: formData.rollNo,
+        hostel: formData.hostel,
+        phone: formData.phone || "Not Provided",
+        createdAt: serverTimestamp(),
+        role: 'student'
+      });
+      router.push('/dashboard');
+    } catch (error) {
+      alert("Error creating account: " + error);
+      setLoading(false);
+    }
+  };
+
+  // --- RENDER: LOADING SPINNER (While checking session) ---
+  if (loading && !showOnboarding && !googleUser) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <div className="animate-spin h-10 w-10 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
+
+  // --- RENDER: ONBOARDING FORM ---
+  if (showOnboarding) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
+        <div className="max-w-md w-full bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-8 animate-fade-in-up">
+          <div className="text-center mb-6">
+             <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">📝</div>
+             <h2 className="text-2xl font-bold text-slate-900">One Last Step!</h2>
+             <p className="text-slate-500 text-sm">We need your campus details to verify you.</p>
           </div>
 
-          {/* ERROR ALERT */}
-          {error && (
-            <div className="mb-6 bg-red-50 border border-red-100 text-red-600 text-sm p-3 rounded-xl font-bold flex items-start gap-2">
-              <span className="mt-0.5">⚠️</span> 
-              <span>{error}</span>
+          <form onSubmit={handleFinalSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Full Name</label>
+              <input disabled value={googleUser?.displayName} className="w-full bg-slate-100 p-3 rounded-xl border border-slate-200 text-slate-500 cursor-not-allowed" />
             </div>
-          )}
 
-          {/* --- FORM SECTION (Only for Registration) --- */}
-          {isRegistering ? (
-            <form onSubmit={handleRegistration} className="space-y-4">
-              
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">Full Name</label>
-                <input 
-                  type="text" required 
-                  className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition text-gray-900" 
-                  placeholder="e.g. Sumit Singh"
-                  value={fullName} onChange={e => setFullName(e.target.value)}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">Roll No</label>
-                  <input 
-                    type="text" required 
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition text-gray-900" 
-                    placeholder="25ECE..."
-                    value={rollNo} onChange={e => setRollNo(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">Hostel</label>
-                  <select 
-                    required 
-                    className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition text-gray-900 appearance-none"
-                    value={hostel} onChange={e => setHostel(e.target.value)}
-                  >
-                    <option value="">Select...</option>
-                    {HOSTELS.map(h => <option key={h} value={h}>{h}</option>)}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-gray-700 uppercase mb-1 ml-1">Phone (Optional)</label>
-                <input 
-                  type="tel" 
-                  className="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:border-blue-500 focus:bg-white outline-none transition text-gray-900" 
-                  placeholder="98765..."
-                  value={phone} onChange={e => setPhone(e.target.value)}
-                />
-              </div>
-
-              {/* REGISTER BUTTON */}
-              <button 
-                type="submit"
-                disabled={loading}
-                className="w-full mt-4 bg-gray-900 text-white font-bold py-4 rounded-xl hover:bg-black transition shadow-lg flex items-center justify-center gap-3"
-              >
-                {loading ? 'Creating Profile...' : (
-                  <>
-                    <span>Sign Up with Google</span>
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5 h-5 bg-white rounded-full p-0.5" alt="G" />
-                  </>
-                )}
-              </button>
-
-            </form>
-          ) : (
-            
-            /* --- LOGIN SECTION (Only Button) --- */
-            <div className="py-8">
-               <button 
-                onClick={handleLogin}
-                disabled={loading}
-                className="w-full bg-white border-2 border-gray-200 text-gray-800 font-bold py-4 rounded-xl hover:bg-gray-50 hover:border-blue-500 transition flex items-center justify-center gap-3"
-              >
-                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-6 h-6" alt="G" />
-                <span>Continue with Google</span>
-              </button>
-              <p className="text-center text-xs text-gray-400 mt-6">
-                Only for students with registered profiles.
-              </p>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Roll Number <span className="text-red-500">*</span></label>
+              <input 
+                required 
+                placeholder="e.g. 25bec102" 
+                value={formData.rollNo}
+                onChange={e => setFormData({...formData, rollNo: e.target.value})}
+                className="w-full bg-white p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none" 
+              />
             </div>
-          )}
 
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Hostel <span className="text-red-500">*</span></label>
+              <select 
+                value={formData.hostel}
+                onChange={e => setFormData({...formData, hostel: e.target.value})}
+                className="w-full bg-white p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none"
+              >
+                {HOSTELS.map(h => <option key={h} value={h}>{h}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Phone Number (Optional)</label>
+              <input 
+                placeholder="+91..." 
+                value={formData.phone}
+                onChange={e => setFormData({...formData, phone: e.target.value})}
+                className="w-full bg-white p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none" 
+              />
+            </div>
+
+            <button type="submit" disabled={loading} className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition mt-4">
+              {loading ? "Creating Profile..." : "Complete Setup 🚀"}
+            </button>
+          </form>
         </div>
+      </div>
+    );
+  }
+
+  // --- RENDER: LOGIN SCREEN ---
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
+       {/* Background Blobs (Matches Layout) */}
+       <div className="absolute top-[-10%] right-[-5%] h-[300px] w-[300px] rounded-full bg-purple-400/30 blur-[80px]"></div>
+       <div className="absolute bottom-[-10%] left-[-5%] h-[300px] w-[300px] rounded-full bg-blue-400/30 blur-[80px]"></div>
+
+      <div className="max-w-md w-full bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-8 relative overflow-hidden">
+        
+        {/* Toggle Tabs */}
+        <div className="flex bg-slate-100 p-1 rounded-xl mb-8">
+          <button onClick={() => setIsLogin(true)} className={`flex-1 py-3 rounded-lg text-sm font-bold transition-all ${isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>Existing User</button>
+          <button onClick={() => setIsLogin(false)} className={`flex-1 py-3 rounded-lg text-sm font-bold transition-all ${!isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>New Student</button>
+        </div>
+
+        <div className="text-center mb-8 animate-fade-in-up">
+          <div className="w-16 h-16 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30 text-white text-3xl font-bold">C</div>
+          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">{isLogin ? "Welcome Back!" : "Join CampusConnect"}</h1>
+          <p className="text-slate-500 mt-2">{isLogin ? "Login to access your dashboard" : "The exclusive marketplace for NIT Hamirpur"}</p>
+        </div>
+
+        <button onClick={handleGoogleAuth} disabled={loading} className="w-full group relative flex items-center justify-center gap-3 bg-white border-2 border-slate-100 p-4 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-300 shadow-sm">
+          {loading ? (
+             <span className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
+          ) : (
+            <>
+              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-6 h-6" alt="Google" />
+              <span className="font-bold text-slate-700 group-hover:text-blue-700 transition">
+                {isLogin ? "Continue with Google" : "Create Account with Google"}
+              </span>
+            </>
+          )}
+        </button>
+        
+        <p className="text-center text-xs text-slate-400 mt-8">Only for students of <strong>NIT Hamirpur</strong></p>
       </div>
     </div>
   );
