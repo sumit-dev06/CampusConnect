@@ -54,6 +54,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  other: {
+    "google-site-verification": "YgG_6nzvta97x9p98mn3npLxKA_4Gq34ug36_Dw7v1w",
+  },
 };
 
 export const runtime = "edge";
