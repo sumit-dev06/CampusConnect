@@ -1,0 +1,388 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Search, AlertCircle, ChevronDown, GraduationCap, Target } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import RollDecoder from "./RollDecoder";
+
+type Subject = { name: string; code: string; subPoint: string; grade: string; subGp: string };
+type Semester = { semester: string; sgpi: string; cgpi: string; subjects: Subject[] };
+type ResultRow = {
+  roll_no: string;
+  student_name: string | null;
+  details: Semester[];
+  fetched_at: string;
+};
+
+const gradeColor = (grade: string) => {
+  const g = grade.toUpperCase();
+  if (g.startsWith("A")) return "text-emerald-700 bg-emerald-50";
+  if (g.startsWith("B")) return "text-blue-700 bg-blue-50";
+  if (g.startsWith("C")) return "text-amber-700 bg-amber-50";
+  if (g.startsWith("D")) return "text-orange-700 bg-orange-50";
+  return "text-red-700 bg-red-50";
+};
+
+const cgValue = (cgpi: string) => {
+  const m = cgpi.match(/=([\d.]+)/);
+  return m ? m[1] : cgpi;
+};
+
+function ResultCard({ result }: { result: ResultRow }) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const [target, setTarget] = useState("");
+
+  const totalSubjects = result.details.reduce((acc, s) => acc + s.subjects.length, 0);
+  const overallCg = result.details.length
+    ? cgValue([...result.details].reverse().find((s) => s.cgpi)?.cgpi ?? "")
+    : "";
+  const sgpiValues = result.details.map((s) => parseFloat(cgValue(s.sgpi))).filter((v) => !Number.isNaN(v));
+  const sumSgpi = sgpiValues.reduce((a, b) => a + b, 0);
+  const completedSems = sgpiValues.length;
+  const nextSem = completedSems + 1;
+  const targetValue = parseFloat(target);
+  const targetCalc =
+    completedSems > 0 && !Number.isNaN(targetValue)
+      ? {
+          required: targetValue * (completedSems + 1) - sumSgpi,
+          maxReachable: (sumSgpi + 10) / (completedSems + 1),
+        }
+      : null;
+
+  return (
+    <div className="card rounded-3xl overflow-hidden">
+      <div className="p-6 bg-slate-900 text-white">
+        <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Result</p>
+        <h2 className="font-display font-bold text-2xl mt-1">{result.student_name ?? "Student"}</h2>
+        <div className="flex flex-wrap gap-x-8 gap-y-1 mt-3 text-sm">
+          <p>
+            <span className="opacity-70 font-semibold">Roll no:</span>{" "}
+            <span className="font-bold uppercase">{result.roll_no}</span>
+          </p>
+          <p>
+            <span className="opacity-70 font-semibold">Semesters:</span>{" "}
+            <span className="font-semibold">{result.details.length}</span>
+          </p>
+          <p>
+            <span className="opacity-70 font-semibold">Subjects:</span>{" "}
+            <span className="font-semibold">{totalSubjects}</span>
+          </p>
+          {overallCg && (
+            <p className="ml-auto">
+              <span className="opacity-70 font-semibold">Overall CG:</span>{" "}
+              <span className="font-display font-bold text-2xl text-accent-light">{overallCg}</span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="p-5 sm:p-6 space-y-4">
+        {result.details.map((sem) => (
+          <div key={sem.semester} className="border border-slate-100 rounded-xl overflow-hidden">
+            <button
+              onClick={() => setExpanded(expanded === sem.semester ? null : sem.semester)}
+              aria-expanded={expanded === sem.semester}
+              className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 transition"
+            >
+              <span className="font-bold text-slate-900">{sem.semester}</span>
+              <div className="flex items-center gap-5">
+                <span className="text-xs font-bold text-slate-500">
+                  SGPI: <span className="text-slate-600">{sem.sgpi || "-"}</span>
+                </span>
+                <span className="text-xs font-bold text-slate-500">
+                  CG: <span className="text-accent">{sem.cgpi ? cgValue(sem.cgpi) : "-"}</span>
+                </span>
+                <ChevronDown
+                  className={`w-4 h-4 text-slate-400 transition-transform ${expanded === sem.semester ? "rotate-180" : ""}`}
+                />
+              </div>
+            </button>
+            {expanded === sem.semester && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-white text-left text-[10px] uppercase tracking-wider text-slate-400">
+                      <th className="p-3">#</th>
+                      <th className="p-3">Subject</th>
+                      <th className="p-3">Code</th>
+                      <th className="p-3 text-center">Sub point</th>
+                      <th className="p-3 text-center">Grade</th>
+                      <th className="p-3 text-center">Sub GP</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {sem.subjects.map((sub, i) => (
+                      <tr key={i} className="border-t border-slate-50">
+                        <td className="p-3 text-slate-400 font-semibold">{i + 1}</td>
+                        <td className="p-3 font-bold text-slate-800">{sub.name}</td>
+                        <td className="p-3 text-slate-500 font-semibold">{sub.code}</td>
+                        <td className="p-3 text-center text-slate-500 font-semibold">{sub.subPoint}</td>
+                        <td className="p-3 text-center">
+                          <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${gradeColor(sub.grade)}`}>
+                            {sub.grade}
+                          </span>
+                        </td>
+                        <td className="p-3 text-center font-semibold text-slate-700">{sub.subGp}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        ))}
+        <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <p className="font-display font-bold text-slate-900">Target CG calculator</p>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">
+                Set the overall CG you want, see what SGPI you need in Sem {nextSem}.
+              </p>
+            </div>
+            <span className="hidden sm:inline-flex w-10 h-10 rounded-xl bg-white border border-slate-200 text-accent items-center justify-center shrink-0">
+              <Target className="w-5 h-5" />
+            </span>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 mt-4">
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              max={10}
+              step={0.01}
+              value={target}
+              onChange={(e) => setTarget(e.target.value)}
+              placeholder="Target CG, e.g. 9.0"
+              className="input flex-1"
+              aria-label="Target overall CG"
+            />
+            <span className="text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-3 text-center">
+              Current:{" "}
+              <span className="text-accent font-bold">
+                {completedSems > 0 ? (sumSgpi / completedSems).toFixed(2) : "-"}
+              </span>
+            </span>
+          </div>
+          {targetCalc && (
+            <p className="mt-4 text-sm font-semibold text-slate-700">
+              {targetCalc.required > 10 ? (
+                <>
+                  Not achievable. The best overall you can reach after Sem {nextSem} is{" "}
+                  <span className="text-accent font-bold">{targetCalc.maxReachable.toFixed(2)}</span>{" "}
+                  (needs a perfect 10 in Sem {nextSem}).
+                </>
+              ) : targetCalc.required <= 0 ? (
+                <>
+                  Already achieved. Even a{" "}
+                  <span className="text-accent font-bold">0 SGPI</span> in Sem {nextSem} keeps you at{" "}
+                  {(sumSgpi / (completedSems + 1)).toFixed(2)} overall.
+                </>
+              ) : (
+                <>
+                  You need <span className="text-accent font-bold">{targetCalc.required.toFixed(2)} SGPI</span>{" "}
+                  in Sem {nextSem} to finish with an overall CG of{" "}
+                  <span className="text-accent font-bold">{targetValue.toFixed(2)}</span>.
+                </>
+              )}
+            </p>
+          )}
+        </div>
+        <p className="text-[11px] text-slate-400 font-semibold">
+          Source: results.nith.ac.in · fetched {new Date(result.fetched_at).toLocaleString()}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function Results() {
+  const supabase = useMemo(() => createClient(), []);
+  const [query, setQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<ResultRow | null>(null);
+  const [rdResults, setRdResults] = useState<ResultRow[]>([]);
+  const [rdLoading, setRdLoading] = useState<string | null>(null);
+  const [rdError, setRdError] = useState<string | null>(null);
+  const [recent, setRecent] = useState<ResultRow[]>([]);
+
+  useEffect(() => {
+    let ignore = false;
+    (async () => {
+      const { data } = await supabase
+        .from("results")
+        .select("*")
+        .order("fetched_at", { ascending: false })
+        .limit(8);
+      if (!ignore && data) setRecent(data);
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [supabase]);
+
+  const loadRecent = useCallback(async () => {
+    const { data } = await supabase
+      .from("results")
+      .select("*")
+      .order("fetched_at", { ascending: false })
+      .limit(8);
+    if (data) setRecent(data);
+  }, [supabase]);
+
+  const loadRoll = useCallback(
+    async (roll: string, into: "main" | "rd") => {
+      const normalized = roll.trim().toLowerCase();
+      if (!normalized) return;
+      if (into === "main") {
+        setSearching(true);
+        setRdResults([]);
+        setRdLoading(null);
+        setRdError(null);
+      } else {
+        setRdLoading(normalized);
+        setRdError(null);
+      }
+      setError(null);
+
+      const deliver = (row: ResultRow) => {
+        if (into === "main") {
+          setResult(row);
+        } else {
+          setRdResults((prev) =>
+            prev.some((r) => r.roll_no === row.roll_no) ? prev : [...prev, row]
+          );
+        }
+      };
+
+      const { data: cached } = await supabase
+        .from("results")
+        .select("*")
+        .eq("roll_no", normalized)
+        .maybeSingle();
+      if (cached) {
+        deliver(cached);
+        if (into === "main") setSearching(false);
+        else setRdLoading(null);
+        return;
+      }
+
+      const res = await fetch("/api/results/scrape", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rollNo: normalized }),
+      });
+      const json = await res.json();
+      if (into === "main") setSearching(false);
+      else setRdLoading(null);
+
+      if (!res.ok) {
+        const msg = json.error ?? "Something went wrong.";
+        if (into === "main") setError(msg);
+        else setRdError(msg);
+        return;
+      }
+      deliver(json.data);
+      if (into === "main") void loadRecent();
+    },
+    [supabase, loadRecent]
+  );
+
+  const handleSearch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    void loadRoll(query, "main");
+  };
+
+  return (
+    <div className="flex flex-col gap-6 pb-20 max-w-4xl mx-auto w-full">
+      <div>
+        <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Results</h1>
+        <p className="text-slate-500 font-medium mt-1">
+          Scraped live from the official NITH results portal. Enter a roll number.
+        </p>
+      </div>
+
+      <form onSubmit={handleSearch} className="card p-5">
+        <label className="field-label">Search by roll number</label>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="e.g. 25bec102"
+              className="input pl-12 uppercase font-bold tracking-wide"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={searching || !query.trim()}
+            className="btn btn-ink px-8 py-3"
+          >
+            {searching ? "Fetching..." : "Search"}
+          </button>
+        </div>
+        {error && (
+          <p className="mt-3 text-sm font-semibold text-red-600 flex items-center gap-1.5">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            {error}
+          </p>
+        )}
+      </form>
+
+      {result && <ResultCard result={result} />}
+
+      {!result && !error && (
+        <div className="text-center py-14 card rounded-3xl">
+          <span className="inline-flex w-14 h-14 rounded-2xl bg-accent-soft text-accent items-center justify-center mb-4">
+            <GraduationCap className="w-7 h-7" />
+          </span>
+          <p className="font-bold text-slate-600">Every roll number on campus, in one search.</p>
+          <p className="text-sm text-slate-400 font-medium mt-1">First lookup is live, then it stays cached for everyone.</p>
+        </div>
+      )}
+
+      {result && (
+        <RollDecoder
+          key={result.roll_no}
+          initialRoll={result.roll_no}
+          onSelect={(roll) => void loadRoll(roll, "rd")}
+        />
+      )}
+
+      {rdLoading && (
+        <div className="card rounded-2xl p-5 flex items-center gap-3 text-sm font-semibold text-slate-500">
+          <span className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin shrink-0" />
+          Fetching {rdLoading.toUpperCase()}...
+        </div>
+      )}
+      {rdError && (
+        <p className="text-sm font-semibold text-red-600 flex items-center gap-1.5 px-1">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          {rdError}
+        </p>
+      )}
+      {rdResults.map((r) => (
+        <ResultCard key={r.roll_no} result={r} />
+      ))}
+
+      {recent.length > 0 && (
+        <div>
+          <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Recently searched</h3>
+          <div className="flex flex-wrap gap-2">
+            {recent.map((r) => (
+              <button
+                key={r.roll_no}
+                onClick={() => setQuery(r.roll_no)}
+                className="px-4 py-2.5 bg-white/70 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-600 hover:bg-white hover:text-accent transition"
+              >
+                {r.roll_no.toUpperCase()}
+                {r.student_name ? ` · ${r.student_name.split(" ")[0]}` : ""}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

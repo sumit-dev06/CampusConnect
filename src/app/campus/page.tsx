@@ -1,0 +1,99 @@
+import Link from "next/link";
+import { Newspaper } from "lucide-react";
+import Logo from "@/components/Logo";
+import CampusMirror, { type CampusNoticeRow } from "@/components/CampusMirror";
+import { CornerIllo } from "@/components/Illustrations";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata = {
+  title: "College Corner | CampusConnect NITH",
+  description:
+    "Announcements, academic notices, exam schedules, syllabus PDFs and timetables from NIT Hamirpur, mirrored and cached so they work even when nith.ac.in is down.",
+  openGraph: {
+    title: "College Corner | CampusConnect NITH",
+    description:
+      "NIT Hamirpur announcements, syllabus and timetables, mirrored from nith.ac.in.",
+    type: "website",
+    locale: "en_IN",
+  },
+};
+
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "CampusConnect College Corner",
+  applicationCategory: "EducationalApplication",
+  description:
+    "Mirror of the NIT Hamirpur college website: announcements, academic notices, exam schedules, syllabus and timetables.",
+  url: "https://campusconnect.in/campus",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+};
+
+export default async function CampusPage() {
+  const supabase = await createClient();
+  const { data: campusNotices } = await supabase
+    .from("campus_notices")
+    .select("id, category, title, source_url, file_url, notice_date, position, created_at")
+    .order("position", { ascending: true, nullsFirst: false })
+    .limit(500);
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const notices: CampusNoticeRow[] = campusNotices ?? [];
+
+  return (
+    <div className="min-h-screen flex flex-col text-slate-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
+
+      <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+          <Link href="/" aria-label="CampusConnect home">
+            <Logo />
+          </Link>
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-flex items-center gap-2 text-sm font-semibold text-slate-500">
+              <Newspaper className="w-4 h-4" />
+              Public college corner
+            </span>
+            {user ? (
+              <Link href="/dashboard" className="btn btn-ghost px-4 py-2 text-sm">
+                Dashboard
+              </Link>
+            ) : (
+              <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">
+                Sign in
+              </Link>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      <main className="flex-1 pt-24 pb-16 max-w-4xl mx-auto w-full px-4 sm:px-8">
+        <div className="mb-8 flex items-start justify-between gap-6">
+          <div>
+            <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">
+              College corner
+            </h1>
+            <p className="text-slate-500 font-medium mt-1">
+              Everything from nith.ac.in, cached on our own servers. Announcements,
+              academics, exam datesheets, syllabus PDFs and class timetables.
+            </p>
+          </div>
+          <div className="hidden sm:block w-28 lg:w-36 shrink-0 rotate-3">
+            <CornerIllo />
+          </div>
+        </div>
+        <CampusMirror notices={notices} />
+      </main>
+
+      <footer className="py-8 text-center text-xs font-semibold text-slate-400">
+        CampusConnect · NIT Hamirpur
+      </footer>
+    </div>
+  );
+}

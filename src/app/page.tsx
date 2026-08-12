@@ -1,163 +1,410 @@
-'use client';
-import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import { auth } from '@/lib/firebase';
-import { onAuthStateChanged } from 'firebase/auth';
+import Link from "next/link";
+import {
+  Terminal,
+  Store,
+  Compass,
+  GraduationCap,
+  BadgeCheck,
+  Lock,
+  LogIn,
+  Search,
+} from "lucide-react";
+import Logo from "@/components/Logo";
+import Hero from "@/components/Hero";
+import Reveal from "@/components/Reveal";
+import TiltCard from "@/components/TiltCard";
+import NewNoticeBanner from "@/components/NewNoticeBanner";
+import { createClient } from "@/lib/supabase/server";
+import {
+  TechCornerIllo,
+  MarketIllo,
+  LostFoundIllo,
+  CornerIllo,
+  ResultsIllo,
+} from "@/components/Illustrations";
 
-export default function LandingPage() {
-  const router = useRouter();
-  const [scrolled, setScrolled] = useState(false);
+export const metadata = {
+  title: "CampusConnect | NIT Hamirpur",
+  description:
+    "The student-only platform for NIT Hamirpur. A tech corner for discussions, build logs and collab requests, give & take items, lost & found, every NITH result, and announcements, syllabus and timetables mirrored from nith.ac.in.",
+  keywords: [
+    "NIT Hamirpur",
+    "NITH",
+    "results",
+    "roll number",
+    "exam results",
+    "syllabus",
+    "announcements",
+    "student portal",
+    "campus connect",
+  ],
+  openGraph: {
+    title: "CampusConnect | NIT Hamirpur",
+    description:
+      "Student-only platform for NIT Hamirpur. Results lookup, announcements, syllabus, marketplace and more.",
+    type: "website",
+    locale: "en_IN",
+  },
+  twitter: {
+    card: "summary",
+    title: "CampusConnect | NIT Hamirpur",
+    description:
+      "Student-only platform for NIT Hamirpur. Results, announcements, marketplace and more.",
+  },
+};
 
-  useEffect(() => {
-    // 1. Check if user is already logged in
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        router.push('/dashboard'); // 👈 AUTO REDIRECT
-      }
-    });
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "CampusConnect",
+  url: "https://campusconnect.in",
+  description:
+    "Student-only platform for NIT Hamirpur: results lookup, announcements, syllabus, timetables, marketplace and lost & found.",
+  inLanguage: "en-IN",
+  publisher: {
+    "@type": "Organization",
+    name: "CampusConnect",
+    description: "Unofficial student project at NIT Hamirpur",
+  },
+};
 
-    // 2. Scroll Effect
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      unsubscribe();
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [router]);
-
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) element.scrollIntoView({ behavior: 'smooth' });
-  };
+export default async function LandingPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: latestNotices } = await supabase
+    .from("campus_notices")
+    .select("id, category, title, created_at")
+    .order("created_at", { ascending: false })
+    .limit(3);
 
   return (
-    <div className="min-h-screen flex flex-col font-sans text-slate-900 overflow-x-hidden relative">
-      
-      {/* --- 🎨 ANIMATED BACKGROUND --- */}
-      <div className="fixed inset-0 -z-10">
-         <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-purple-400/30 rounded-full blur-[120px] animate-pulse"></div>
-         <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-blue-400/30 rounded-full blur-[120px] animate-pulse delay-700"></div>
-         <div className="absolute top-[40%] left-[40%] w-[400px] h-[400px] bg-pink-300/20 rounded-full blur-[100px]"></div>
-      </div>
+    <div className="min-h-screen flex flex-col text-slate-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
 
-      {/* --- NAVBAR --- */}
-      <nav className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled ? 'bg-white/70 backdrop-blur-xl border-b border-white/50 py-4 shadow-sm' : 'bg-transparent py-6'}`}>
-        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-gradient-to-tr from-blue-600 to-fuchsia-600 rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-lg">C</div>
-            <span className="font-black text-xl tracking-tight">Connect.</span>
+      <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+          <Logo />
+          <div className="hidden md:flex items-center gap-8">
+            <Link href="/results" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Results
+            </Link>
+            <Link href="/campus" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              College corner
+            </Link>
+            <a href="#inside" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Inside the app
+            </a>
+            <a href="#campus" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Campus only
+            </a>
           </div>
-
-          <div className="hidden md:flex gap-8">
-             <button onClick={() => scrollToSection('features')} className="text-sm font-bold text-slate-500 hover:text-slate-900 transition">Features</button>
-             <button onClick={() => scrollToSection('guidelines')} className="text-sm font-bold text-slate-500 hover:text-slate-900 transition">Guidelines</button>
-             <button onClick={() => scrollToSection('contact')} className="text-sm font-bold text-slate-500 hover:text-slate-900 transition">Contact</button>
-          </div>
-
-          <button 
-            onClick={() => router.push('/login')} 
-            className="bg-slate-900 hover:bg-black text-white px-6 py-2.5 rounded-full font-bold text-sm hover:scale-105 transition shadow-xl shadow-slate-900/20"
-          >
-            Launch App 🚀
-          </button>
+          {user ? (
+            <Link href="/dashboard" className="btn btn-ink px-5 py-2.5 text-sm">
+              Dashboard
+            </Link>
+          ) : (
+            <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">
+              Sign in
+            </Link>
+          )}
         </div>
       </nav>
 
-      {/* --- HERO SECTION --- */}
-      <main className="flex-1 flex flex-col items-center justify-center text-center px-4 pt-40 pb-20 relative">
-        <div className="animate-fade-in-up">
-           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 border border-white/60 shadow-sm backdrop-blur-md mb-8">
-              <span className="flex h-2 w-2 rounded-full bg-green-500 animate-pulse"></span>
-              <span className="text-xs font-bold text-slate-600 tracking-wide uppercase">Live at NIT Hamirpur</span>
-           </div>
-           
-           <h1 className="text-6xl md:text-8xl font-black tracking-tighter text-slate-900 leading-[0.9] mb-6">
-             Campus<br />
-             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-fuchsia-500 to-orange-500">
-               Marketplace.
-             </span>
-           </h1>
-           
-           <p className="text-lg md:text-xl text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed font-medium">
-             The exclusive platform for NITH students to buy, sell, and find items. 
-             <span className="text-slate-900 font-bold"> No middlemen. No spam. Just us.</span>
-           </p>
+      <main className="flex-1 pt-16">
+        <Hero />
+        <NewNoticeBanner notices={latestNotices ?? []} />
 
-           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-             <button 
-               onClick={() => router.push('/login')} 
-               className="px-8 py-4 bg-gradient-to-r from-blue-600 to-fuchsia-600 text-white rounded-2xl font-bold text-lg shadow-2xl shadow-blue-500/30 transition-all hover:-translate-y-1 hover:shadow-fuchsia-500/40 w-full sm:w-auto"
-             >
-               Connect Now
-             </button>
-             <button 
-               onClick={() => scrollToSection('features')}
-               className="px-8 py-4 bg-white/50 backdrop-blur-md border border-white/60 text-slate-700 rounded-2xl font-bold text-lg hover:bg-white transition-all w-full sm:w-auto"
-             >
-               See Features ↓
-             </button>
-           </div>
-        </div>
+        <section id="results" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <div>
+              <Reveal>
+                <h2 className="mt-5 font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
+                  Every result,
+                  <br />
+                  <span className="text-accent">every roll number.</span>
+                </h2>
+                <p className="mt-5 text-slate-600 font-medium leading-relaxed max-w-md text-lg">
+                  Type a roll number like 25BEC102 and get every semester, subject
+                  and grade instantly, cached so it works even when the portal is down.
+                </p>
+                <div className="mt-7">
+                  <Link href="/results" className="btn btn-ink px-7 py-3.5 text-base">
+                    Open the Results page
+                  </Link>
+                </div>
+              </Reveal>
+            </div>
+            <Reveal delay={0.12}>
+              <div className="card rounded-3xl p-6 sm:p-8 dot-grid relative overflow-hidden rotate-[1.2deg]">
+                <div className="flex flex-col sm:flex-row items-center gap-6">
+                  <div className="w-44 sm:w-52 shrink-0">
+                    <ResultsIllo />
+                  </div>
+                  <ul className="space-y-3.5 text-sm font-medium text-slate-700">
+                    <li className="flex items-start gap-3">
+                      <span className="mt-0.5 w-6 h-6 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                        <Search className="w-3.5 h-3.5" />
+                      </span>
+                      Every semester, subject and grade for any roll, cached campus-wide.
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="mt-0.5 w-6 h-6 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                        <GraduationCap className="w-3.5 h-3.5" />
+                      </span>
+                      No login, no noise: results stay open to the whole campus.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section id="inside" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
+          <Reveal className="mb-12">
+            <h2 className="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
+              Four tools,
+              <br />
+              <span className="text-accent">one campus.</span>
+            </h2>
+            <p className="mt-4 text-slate-600 font-medium max-w-xl text-lg">
+              Everything is tied to a real NITH account. Discuss, list, report, search.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <TiltCard className="card-hover md:col-span-2 p-7 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 min-h-[240px]">
+              <div className="flex-1">
+                <span className="inline-flex w-12 h-12 rounded-2xl bg-accent-soft text-accent items-center justify-center">
+                  <Terminal className="w-6 h-6" />
+                </span>
+                <h3 className="mt-5 font-display font-bold text-2xl sm:text-3xl">Tech Corner</h3>
+                <p className="mt-2 text-slate-600 leading-relaxed max-w-md">
+                  The coding corner of NITH: discussions, build logs and collab
+                  requests in markdown with code blocks, tags and upvotes. Post
+                  under a username, so your real name stays yours.
+                </p>
+                <p className="mt-5 text-sm font-semibold text-slate-400">
+                  Find a GSoC partner, show what you built, ask for feedback.
+                </p>
+              </div>
+              <div className="w-44 sm:w-56 shrink-0 -rotate-2">
+                <TechCornerIllo />
+              </div>
+            </TiltCard>
+
+            <TiltCard className="card-hover p-7 sm:p-8 flex flex-col justify-between min-h-[260px]">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 items-center justify-center">
+                    <Store className="w-6 h-6" />
+                  </span>
+                  <h3 className="mt-5 font-display font-bold text-2xl">Marketplace</h3>
+                </div>
+                <div className="w-24 sm:w-28 shrink-0 rotate-3">
+                  <MarketIllo />
+                </div>
+              </div>
+              <p className="mt-5 text-slate-600 leading-relaxed text-sm">
+                List what you don&apos;t use with a photo. Lab coat, mechanical
+                dress, cooler. Price ₹0 to give it away.
+              </p>
+              <p className="mt-5 text-sm font-semibold text-slate-400">
+                Recent: lab coat ₹0, cooler ₹500.
+              </p>
+            </TiltCard>
+
+            <TiltCard className="card-hover p-7 sm:p-8 flex flex-col justify-between min-h-[260px]">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="inline-flex w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 items-center justify-center">
+                    <Compass className="w-6 h-6" />
+                  </span>
+                  <h3 className="mt-5 font-display font-bold text-2xl">Lost & Found</h3>
+                </div>
+                <div className="w-24 sm:w-28 shrink-0 -rotate-3">
+                  <LostFoundIllo />
+                </div>
+              </div>
+              <p className="mt-5 text-slate-600 leading-relaxed text-sm">
+                Lost your ID card? Found a key? Post it, tag the location, and
+                reach the other person by email.
+              </p>
+              <p className="mt-5 text-sm font-semibold text-slate-400">
+                Tagged by campus location, not by chance.
+              </p>
+            </TiltCard>
+
+            <TiltCard className="card-hover md:col-span-2 p-7 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 min-h-[240px]">
+              <div className="w-44 sm:w-56 shrink-0 rotate-2">
+                <CornerIllo />
+              </div>
+              <div className="flex-1">
+                <span className="inline-flex w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 items-center justify-center">
+                  <GraduationCap className="w-6 h-6" />
+                </span>
+                <h3 className="mt-5 font-display font-bold text-2xl sm:text-3xl">
+                  <Link href="/campus" className="hover:text-accent transition-colors">
+                    College corner
+                  </Link>
+                </h3>
+                <p className="mt-2 text-slate-600 leading-relaxed max-w-md">
+                  Every department&apos;s course structure and syllabus, plus class
+                  timetables and exam schedules, mirrored so they open instantly
+                  even when nith.ac.in is down.
+                </p>
+                <p className="mt-5 text-sm font-semibold">
+                  <Link href="/campus" className="text-accent hover:text-accent-deep transition-colors">
+                    Browse the College corner page.
+                  </Link>
+                </p>
+              </div>
+            </TiltCard>
+          </div>
+        </section>
+
+        <section id="campus-mirror" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <Reveal className="order-2 lg:order-1">
+              <div className="card rounded-3xl p-6 sm:p-8 dot-grid relative overflow-hidden rotate-[-1.2deg]">
+                <div className="w-64 sm:w-72 mx-auto">
+                  <CornerIllo />
+                </div>
+                <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                  {["Announcements", "Syllabus PDFs", "Timetables"].map((c) => (
+                    <div key={c} className="bg-white/80 border border-slate-200/80 rounded-xl px-2 py-3">
+                      <p className="font-display font-bold text-lg text-slate-900 leading-none">
+                        {c === "Announcements" ? "16" : c === "Syllabus PDFs" ? "81" : "2"}
+                      </p>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-1.5">
+                        {c}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+                <p className="mt-3 text-center text-[11px] font-semibold text-slate-400">
+                  Copied from nith.ac.in and kept up to date.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={0.1} className="order-1 lg:order-2">
+              <h2 className="mt-5 font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
+                The college portal,
+                <br />
+                <span className="text-accent">cached for the campus.</span>
+              </h2>
+              <p className="mt-5 text-slate-600 font-medium leading-relaxed max-w-md text-lg">
+                Announcements, academic notices, exam schedules, syllabus PDFs and
+                timetables. Documents are mirrored, so they open fast and stay up
+                even when nith.ac.in is slow.
+              </p>
+              <div className="mt-7">
+                <Link href="/campus" className="btn btn-ink px-7 py-3.5 text-base">
+                  Open the College corner
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        <section id="campus" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
+          <Reveal>
+            <div className="card rounded-3xl overflow-hidden">
+              <div className="grid grid-cols-1 lg:grid-cols-2">
+                <div className="p-8 sm:p-12 bg-slate-900 text-white flex flex-col justify-center relative overflow-hidden">
+                  <div className="absolute inset-0 dot-grid opacity-30" />
+                  <div className="relative">
+                    <h2 className="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
+                      Campus only,
+                      <br />
+                      <span className="text-accent-light">by design.</span>
+                    </h2>
+                    <p className="mt-4 text-slate-300 leading-relaxed max-w-sm">
+                      No open signups, no outsiders, no spam. The barrier to entry is
+                      deliberately real: a college Google account plus your roll number.
+                    </p>
+                  </div>
+                </div>
+                <div className="p-8 sm:p-12 space-y-8 bg-white/70">
+                  <div className="flex gap-4">
+                    <span className="w-11 h-11 rounded-2xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                      <LogIn className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Sign in with your Google account</h3>
+                      <p className="mt-1 text-sm text-slate-500 font-medium">
+                        The account you already use for college.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="w-11 h-11 rounded-2xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                      <BadgeCheck className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Add your roll number and hostel</h3>
+                      <p className="mt-1 text-sm text-slate-500 font-medium">
+                        One-time setup. It tags everything you post.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="w-11 h-11 rounded-2xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                      <Lock className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="font-bold text-slate-900">Everything stays inside NITH</h3>
+                      <p className="mt-1 text-sm text-slate-500 font-medium">
+                        Contact happens by email, between students only.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
+        <section className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+          <Reveal>
+            <div className="card rounded-3xl bg-slate-900 text-white overflow-hidden relative">
+              <div className="absolute inset-0 dot-grid opacity-25" />
+              <div className="relative px-8 sm:px-14 py-14 sm:py-16 text-center">
+                <p className="text-[11px] font-bold uppercase tracking-widest text-accent-light">
+                  NIT Hamirpur, one login away
+                </p>
+                <h2 className="mt-4 font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
+                  Built by students,
+                  <br />
+                  for students.
+                </h2>
+                <p className="mt-5 text-slate-300 font-medium max-w-xl mx-auto leading-relaxed">
+                  Results are mirrored from the official portal, and everything else
+                  is posted by your own batchmates. Your roll number is the ticket in.
+                </p>
+                {user ? (
+                  <Link href="/dashboard" className="btn btn-accent mt-9 px-8 py-3.5 text-base">
+                    Open the dashboard
+                  </Link>
+                ) : (
+                  <Link href="/login" className="btn btn-accent mt-9 px-8 py-3.5 text-base">
+                    Sign in with Google
+                  </Link>
+                )}
+              </div>
+            </div>
+          </Reveal>
+        </section>
       </main>
 
-      {/* --- FEATURES SECTION --- */}
-      <section id="features" className="py-32 px-4 relative">
-         <div className="max-w-7xl mx-auto">
-            <h2 className="text-4xl md:text-5xl font-black text-center mb-16 text-slate-900 tracking-tight">Everything you need. <br/><span className="text-slate-400">Nothing you don't.</span></h2>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-               <div className="bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-[2rem] hover:shadow-xl transition-all hover:-translate-y-2 group">
-                  <div className="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition">🛒</div>
-                  <h3 className="text-2xl font-bold mb-3">Marketplace</h3>
-                  <p className="text-slate-500 leading-relaxed">Buy and sell coolers, drafters, and cycles. Chat instantly with sellers and meet at Nescafe to close the deal.</p>
-               </div>
-               
-               <div className="bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-[2rem] hover:shadow-xl transition-all hover:-translate-y-2 group">
-                  <div className="w-14 h-14 bg-rose-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition">📢</div>
-                  <h3 className="text-2xl font-bold mb-3">Lost & Found</h3>
-                  <p className="text-slate-500 leading-relaxed">Lost your ID card? Found a key? Post it here. Our smart system helps reunite items with owners quickly.</p>
-               </div>
-
-               <div className="bg-white/60 backdrop-blur-xl border border-white/50 p-8 rounded-[2rem] hover:shadow-xl transition-all hover:-translate-y-2 group">
-                  <div className="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition">💬</div>
-                  <h3 className="text-2xl font-bold mb-3">Secure Chat</h3>
-                  <p className="text-slate-500 leading-relaxed">No need to share phone numbers immediately. Chat securely within the app to negotiate prices.</p>
-               </div>
-            </div>
-         </div>
-      </section>
-
-      {/* --- GUIDELINES --- */}
-      <section id="guidelines" className="py-20 bg-slate-900 text-white rounded-[3rem] mx-4 mb-20 shadow-2xl relative overflow-hidden">
-         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]"></div>
-         <div className="max-w-4xl mx-auto px-6 relative z-10 text-center">
-            <span className="text-blue-400 font-bold tracking-widest uppercase text-xs">Community Safety</span>
-            <h2 className="text-3xl md:text-5xl font-black mt-4 mb-10">How we keep it safe.</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left">
-               <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
-                  <h4 className="font-bold text-xl mb-2 text-blue-300">✅ NITH Email Only</h4>
-                  <p className="text-slate-300 text-sm">You must have an @nith.ac.in email to create an account. No outsiders allowed.</p>
-               </div>
-               <div className="bg-white/10 p-6 rounded-2xl border border-white/10">
-                  <h4 className="font-bold text-xl mb-2 text-purple-300">📍 Public Meetings</h4>
-                  <p className="text-slate-300 text-sm">Always meet in public spots like Open Air Theatre (OAT) or Nescafe for exchanges.</p>
-               </div>
-            </div>
-         </div>
-      </section>
-
-      {/* --- FOOTER --- */}
-      <section id="contact" className="py-20 px-4 text-center">
-         <h2 className="text-4xl font-black text-slate-900 mb-8">Built by Students, for Students.</h2>
-         <a href="mailto:25bec102@nith.ac.in?subject=CampusConnect Inquiry" className="inline-flex items-center gap-4 bg-white border border-slate-200 px-8 py-6 rounded-2xl shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all group">
-            <div className="w-12 h-12 bg-slate-900 rounded-full flex items-center justify-center text-white text-2xl group-hover:rotate-12 transition">✉️</div>
-            <div className="text-left">
-               <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Have an issue?</p>
-               <p className="text-xl font-bold text-slate-900">Contact the Developers</p>
-            </div>
-         </a>
-      </section>
-
+      <footer className="py-8 text-center text-xs font-semibold text-slate-400">
+        CampusConnect · NIT Hamirpur
+      </footer>
     </div>
   );
 }

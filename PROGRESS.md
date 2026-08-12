@@ -1,0 +1,142 @@
+# PROGRESS.md — CampusConnect Rebuild (2026)
+
+> Track what's done, what's in progress, and what's next. Update after every major change.
+
+## Phase 0 — Foundation ✅
+
+- [x] Removed Firebase (uninstalled, `src/lib/firebase.ts` deleted)
+- [x] Installed `@supabase/supabase-js`, `@supabase/ssr`, `tsx`, `pdf-parse`
+- [x] `AGENTS.md`, `README.md`, `PROGRESS.md` written
+- [x] `.env` scaffolded with `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` (**values still pending — user must paste them**)
+- [x] `src/lib/supabase/client.ts` — browser client
+- [x] `src/lib/supabase/server.ts` — server client + cookie helpers
+- [x] `src/lib/supabase/middleware.ts` — session refresh helper
+- [x] `src/proxy.ts` — Next 16 middleware (auth refresh + route protection)
+- [x] `supabase/schema.sql` — profiles, items, lost_found, posts, post_likes, comments, results + RLS + storage buckets
+- [x] Deleted old Firebase pages (`verify`, `my-items`, `sell`, old `LostFound`)
+
+## Phase 1 — Auth ✅
+
+- [x] `/login` — Google OAuth (PKCE via `/auth/callback` route handler)
+- [x] First-login onboarding: roll no + hostel → `profiles` update
+- [x] Session handling + redirect rules (proxy redirects to `/login`, logged-in users away from `/login`)
+
+## Phase 2 — Dashboard shell ✅
+
+- [x] Sidebar (Connect / Marketplace / Lost & Found / Results)
+- [x] Header + user avatar + profile dropdown + logout
+- [x] Mobile responsive sidebar (hamburger + overlay)
+
+## Phase 3 — Features ✅ (code) / ⏳ (needs Supabase creds + SQL applied)
+
+- [x] **Connect** — `Feed.tsx`: posts + likes + comments (`posts`, `post_likes`, `comments` tables)
+- [x] **Marketplace** — `Marketplace.tsx`: item cards, search, category filter, detail modal, **photo upload** → `item-images` bucket, free/sale pricing
+- [x] **Lost & Found** — `LostFound.tsx`: lost/found tabs, category picker, contact-by-email, mark resolved
+- [x] **Results** — `api/results/scrape` + `Results.tsx`: live POST lookup on `results.nith.ac.in` (CSRF + roll number), parse semesters/subjects/grades/SGPI/CGPI, cached in `results` table
+- [x] **Bulk scraper** — `scripts/scrape-all.ts` (`npm run scrape:all`): enumerates all NITH rolls 2020–25 (12 branch codes, 001–100), polite delay, resume-aware, upserts to `results`
+- [x] Parser verified against real NITH HTML (25BEC102 → 2 semesters, 19 subjects, SGPI/CGPI correct)
+
+## Phase 4 — Landing page ✅
+
+- [x] Redesigned landing page (server component, SEO-friendly): Connect/Marketplace/Lost&Found/Results, how-it-works, safety, CTA
+
+## Phase 6 — Design system overhaul (anti-slop) ✅
+
+- [x] `lucide-react` installed; **all emoji-as-icons and text-glyph icons replaced** (❤️💬✕▼📦🔍 etc. → lucide)
+- [x] **All indigo→fuchsia gradients removed** (buttons, logo tile, blobs, text) — solid ink buttons + single indigo accent only
+- [x] Animated background blobs removed; single static `Background.tsx` component (rendered once in root layout)
+- [x] New `Logo.tsx` (ink tile + accent dot), used in landing nav, login, and dashboard sidebar
+- [x] Design tokens in `globals.css`: paper/ink/accent/accent-soft, Space Grotesk (display) + Inter (body)
+- [x] Shared primitives: `.btn` + variants (ink/accent/ghost/rose/emerald/teal/danger), `.card`, `.card-hover`, `.input`, `.field-label`, `.chip`, `.section-eyebrow`
+- [x] Radius discipline (xl/2xl/3xl only), shadow discipline (sm cards / lg floating), global `:focus-visible` ring, `prefers-reduced-motion` guard
+- [x] Landing redesigned: no 3-step "How it works", no em-dashes, real hostel chips as identity motif, bento feature grid with real content examples
+- [x] Login + onboarding redesigned (no emoji, no gradients, specific CTAs: "Continue with Google", "Save and continue")
+- [x] Dashboard shell redesigned (lucide nav icons, active-state pill, Escape closes sidebar/menu)
+- [x] Marketplace, Lost & Found, Results restyled: solid ink buttons, semantic status colors (emerald/rose/teal), Escape-closable dialogs with `role="dialog"`, empty states
+- [x] `npm run lint` — 0 errors; `npm run build` — passes; dev smoke test: `/` 200, `/login` 200, 0 gradients on landing HTML
+- [ ] Browser check pending: walk through dashboard tabs with a live session
+
+## Phase 5 — Polish ⏳
+
+- [x] **BUGFIX: post-login blank page / redirect loop.** `proxy.ts` bounced logged-in users off `/login` while `/dashboard` bounced users without `roll_no` back to `/login?onboard=true` → infinite redirect. Fixed in `lib/supabase/middleware.ts` (exempts `?onboard=true`) + `app/login/page.tsx` (only redirects to `/dashboard` when `profiles.roll_no` exists).
+- [x] **Results are now public.** `api/results/scrape` no longer requires auth (in-memory per-IP rate limit, 10 req/min). New public page `app/results/page.tsx` (server-rendered, session-aware nav). DashboardShell Results nav item → `/results`; landing Results card links there. Verified: anon `POST /api/results/scrape` returns data, `/results` 200.
+- [x] **Dedicated `/campus` route** — public college corner page (session-aware nav, JSON-LD), added to sitemap; dashboard sidebar now has a College corner nav item (`/campus`) with "Public" badge, so the dashboard only carries info entries that link to the public routes.
+- [x] **Privacy + CG-first results** — father's name is no longer extracted (parser, bulk script and API upserts drop it; old rows keep legacy data, UI no longer shows it). Results UI now shows CGPI as the primary metric: per-semester "CG" chip (accent) with SGPI secondary, plus an "Overall CG" stat (last semester's CGPI) in the result header.
+- [x] **RD (Roll Direct) section** — new `RollDecoder.tsx` in the Results UI: enter a roll (e.g. 26BEC100) and it maps every year of study (B.Tech 4 years: 26/25/24/23; Dual Degree DEC/DCS 5 years: 26/25/24/23/22), looks each year's roll up in `results` and shows that student's name; tapping a row opens their result. Prefills from the last searched roll.
+- [x] **Target CG calculator** — in every result card: enter target overall CG, get the required SGPI for the next semester (weighted-average formula, e.g. target 8.5 after 8.3 + 8.7 → 8.5 needed), plus "not achievable" (max reachable with a 10) and "already achieved" states.
+- [x] `npm run lint` — 0 errors (10 img warnings, fine for user-uploaded photos)
+- [x] `npm run build` — passes (Next 16, proxy convention)
+- [x] Credentials added to `.env` (publishable key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`; secret kept server-only)
+- [x] Schema applied directly via psql pooler (`aws-0-ap-southeast-1.pooler.supabase.com`) — all tables verified via API
+- [x] Bulk scraper tested: 198 rolls in test run → 196 saved, resume-skip confirmed; **192 results already in DB** (2020 batch, rolls 001–003 across all branches)
+- [x] Dev server smoke test: landing 200, login 200, dashboard 307→login (auth protection works)
+- [x] Enable Google provider in Supabase dashboard (user action — done)
+- [x] **Redirect URLs registered in Supabase** (incl. `http://**` wildcard) — verified with real Google login on localhost + LAN IP
+- [x] Full browser test: Google login → onboarding → dashboard → each section — **passes end-to-end** (user confirmed)
+- [x] **Full dataset scrape running** (6,410 pending rolls, ~1h, log at `/tmp/scrape-all.log`) — done when count ≈ 6,600 minus legitimately-empty rolls
+- [x] **FULL RESULTS DATASET DONE** — first pass (rolls 001–100) saved **4,623 students** across all B.Tech branches 2020–25 + dual degree 20–22 (portal exposes no dualdegree sections for 23–25).
+- [x] **Roll numbers go past 100** — user reported real rolls exceed 100 (25BEC101 exists). `scrape-all.ts` upgraded: per-branch dynamic probing up to roll 250 with **early stop after 15 consecutive misses** (`MAX_ROLL` ceiling + `STOP_AFTER` env vars). Extension run in progress (found 25BME up to 136 already).
+- [x] **Junk-row fix**: portal error pages ("Your result may be RL/RLL/UMC") could parse as fake roll numbers (`cc`, `yo`). `scrapeRoll` now validates the parsed roll against `^\d{2}[A-Z]{2,3}\d{1,4}$` and returns empty (treated as not-found) otherwise; junk rows deleted from DB. Note: the old "saved: 6385" counter was inflated by conflict-updates (throttled portal served cached pages); the table is the source of truth.
+
+## Phase 7 — Motion polish + public results + campus mirror ✅
+
+- [x] `framer-motion` → replaced by official **`motion`** package (`motion/react` imports). Global `MotionProvider` (`MotionConfig reducedMotion="user"`) in root layout — all animation auto-disables under `prefers-reduced-motion`.
+- [x] New motion components: `Hero.tsx` (staggered entrance, accent underline draw, chip cascade), `TiltCard.tsx` (3D tilt via motion values + springs, GPU-only), `Reveal.tsx` (whileInView scroll reveals).
+- [x] Landing rebuilt: animated hero, bento cards wrapped in TiltCard, section reveals, new **Results section** (public widget embedded on homepage) + new **Campus mirror section**.
+- [x] Dashboard tab switches now animate via `AnimatePresence` (fade/slide, 200ms).
+- [x] **Results public**: `api/results/scrape` open (per-IP rate limit 10/min), public `/results` page (session-aware nav), dashboard Results nav item navigates there.
+- [x] **Campus corner** (`src/lib/nith-scraper.ts` + `scripts/scrape-campus.ts`, `npm run scrape:campus`): scrapes nith.ac.in (homepage sections + all-announcements + academic-notices + examination-schedules + B.Tech/PG syllabus + class timetables), parses `<a class="notranslate">` + plain links, mirrors PDFs into `campus-docs` storage bucket, upserts into `campus_notices` (unique per category+source_url). Retry + backoff on PDF fetch; resume-aware for mirrors.
+- [x] **Schema**: `campus_notices` table + `campus-docs` public bucket + select/insert/update storage policies applied to live DB (via psql pooler).
+- [x] **SEO**: landing + results pages have full metadata + OpenGraph/Twitter + JSON-LD (WebSite / WebApplication); `sitemap.ts` + `robots.ts` live (build on `NEXT_PUBLIC_SITE_URL` for production).
+- [x] `npm run lint` — 0 errors; `npm run build` — passes; smoke test: `/` 200 (results widget + campus mirror + JSON-LD present), `/results` 200, `/login` 200, `/sitemap.xml` 200, `/robots.txt` 200, anon scrape API returns real data.
+- [x] **Campus corner populated** — `npm run scrape:campus` done: **281 notices** (announcements 16, academic 199, syllabus 81, timetable 2) + **272 PDFs mirrored** into `campus-docs` (9 non-PDF links stay on nith.ac.in). Exam datesheets live in the homepage Academics section (the exam page itself just redirects there), so `exam` category is empty by design.
+- [x] **Official order fix**: nith.ac.in pages show no dates, so `position` column added to `campus_notices`; `scrape-campus` now walks each listing page and assigns `position` (resets stale positions each run, homepage sections deduped/skipped), UI sorts by `position` (nulls last) — tabs now match the official site row-for-row (verified: announcements + academic first rows identical). Re-scrape applied live: 279 notices positioned, 0 errors.
+- [x] **Full results scrape done**: `npm run scrape:all` (extended run) finished — **696 more results saved, 0 errors** (total ≈ 5,319 rows).
+
+## Phase 8 — Landing clean-up + official order ✅
+
+- [x] **Hero decluttered**: floating sample cards (25BEC102 · 8.62 CG, "Found: cycle keys", "24 new notices") and the "All 10 hostels" chips removed — only the campus illustration remains.
+- [x] **Marquee ticker removed** (component + `.marquee`/`marquee-track` CSS + keyframes deleted).
+- [x] **Cycles removed everywhere**: `CampusScene` cycle redrawn as a books-and-shelf motif, `MarketIllo` cycle replaced with a box + price tag, "Cycle" marketplace category → "Stationery", placeholder + landing copy updated.
+- [x] **RD/CG mentions stripped from landing**: results paragraph + RD Roll Direct and Target CG calculator bullets replaced with real claims (cached, no login). RD chips in the result-card header removed (RollDecoder section below kept).
+- [x] **Landing nav links to pages**: nav "Results" → `/results`, "College corner" → `/campus` (was in-page anchors); college-corner card links updated too.
+- [x] **New-notice popup**: `NewNoticeBanner.tsx` (client, fixed bottom-right) on the landing page — shows the newest `campus_notices` row when under 14 days old and not dismissed (`localStorage` "cc-last-seen-notice"); dismissible, links to `/campus`. Verified: top 3 notices are from today so it fires.
+- [x] Lint 0 errors (React Compiler rules: lazy `useState` init + async effect for `RollDecoder` prefill, `RollDecoder` remounts via `key` per result, banner state reads moved into async effect), build passes, all routes 200.
+
+## Phase 9 — Session persistence + logged-in polish ✅
+
+- [x] **Sessions persist 30 days**: `cookieOptions: { maxAge: 30d }` on all three Supabase client factories (browser, server, middleware) — closing the browser no longer logs the user out.
+- [x] **Session-aware landing page**: server component calls `getUser()`; nav + bottom CTA show "Dashboard" / "Open the dashboard" for signed-in users instead of "Sign in". `/results` and `/campus` already followed this pattern.
+- [x] **Dashboard Home item**: sidebar NAV gains `{ id: "home", icon: Home, label: "Home", href: "/" }` so logged-in users can always get back to the landing page (no "Public" badge on it).
+- [x] **CornerIllo redrawn**: the megaphone+papers sketch replaced with a laptop showing a notice list + download badge (cached copies), a calendar and a pinned paper. Used on the landing campus-mirror section, the bento card and the `/campus` header.
+- [x] **Sketches in the logged-in app**: dashboard welcome banner (`CampusScene`, roll + hostel from profile, hidden on mobile) above the tabs; Connect/Marketplace/LostFound empty states now show `ConnectIllo` / `MarketIllo` / `LostFoundIllo` illustrations instead of plain icon tiles.
+- [x] Build + lint pass (0 errors), all routes 200 (`/dashboard` 307 → `/login` for anonymous as expected).
+
+## Phase 10 — Lamp login + details onboarding + visible logout ✅
+
+- [x] **Lamp login animation** (from user's `login_animation.zip`, adapted, not copied): two-column card with a dark slate-900 stage (dot-grid, indigo glow via blur + box-shadow) holding a clickable lamp; the lamp lights up and reveals the Google sign-in card (motion fade/rise, `aria-pressed` + keyboard accessible). Onboarding mode pre-lights the lamp.
+- [x] **Onboarding now collects**: full name (prefilled from Google metadata, editable), roll number, hostel, phone (optional) — saved to `profiles`; `phone` column added to `supabase/schema.sql` + applied live via psql.
+- [x] **Logout made visible**: sidebar gets a "Log out" button below "Sell an item" (avatar dropdown keeps its own).
+- [x] Build + lint pass (0 errors), `/login` 200.
+- [x] **Headless browser test (Playwright, chromium headless shell)**: lamp starts off with form hidden → hint "Click the lamp to begin" → click lights the lamp ("Access granted") and reveals the clickable Google button → clicking it redirects to `accounts.google.com` (Supabase OAuth config OK). Onboarding (`?onboard=true`, no session): form renders immediately, all 4 fields + required roll present, empty roll blocks submit, no JS errors. 13/13 checks pass. Remaining: real Google sign-in round trip (needs your account).
+- [ ] Consider: pagination/infinite scroll for Feed, real-time subscriptions (realtime channels)
+
+## Phase 11 — Tech Corner e2e pass + notification bugfix ⏳
+
+- [x] **Tech Corner feature built**: `TechCorner.tsx` (feed + detail + weekly prompt pinned post), `TechPostComposer.tsx` (3 types: discussion/build/collab, markdown body, up to 5 tags, text-only by design), `NotificationsBell.tsx` (bell + unread badge + collab-match notifications), markdown rendering with `react-markdown` + code blocks + external links, upvotes (`post_votes`), threaded comments, profile username + socials, collab request tagging → notifies students who upvoted/commented on posts sharing a tag (via `notify_collab_matches` RPC). Schema in `supabase/schema.sql` (tech_posts, tech_comments, post_votes, notifications).
+- [x] **e2e test harness** (`cc-e2e.mjs`, Playwright + injected session cookies for two test users dev@campus.test / peer@campus.test): dashboard load, weekly prompt auto-created, no photo upload in composer, type selector + markdown + tags submit → detail view, username/branch/year shown, code block + external link render, upvote, comment, profile rename + socials + username save, taken-username flag, collab post tagged DSA, notification badge + open collab post from bell. **12/13 steps pass**.
+- [x] **Bug fixed (test-found)**: `notify_collab_matches` referenced `c.user_id` but `tech_comments` uses `author_id` → RPC always errored (42703), collab notifications never created. Fixed in `supabase/schema.sql` AND applied live to the Supabase DB via psql pooler (`scripts/fix-notify-collab.sql`). Verified via API: RPC returns 1, the recipient sees "New collab request: DSA group for GSoC prep" (RLS-correct, only the matched user can read it).
+- [x] **e2e 13/13 green** — full `node cc-e2e.mjs` run passes every step including the bell badge + notification open flow.
+- [x] **Email gate confirmed unrestricted**: `ALLOWED_EMAIL_DOMAINS` in `.env` is empty (any Google email can sign in).
+- [x] Cleanup: temporary probe scripts removed; `scripts/fix-notify-collab.sql` kept as the record of the live-applied fix.
+- [x] **Landing page declutter**: removed the eyebrow chip ("Student-only, NIT Hamirpur"), the "Public, no login needed" and "Mirrored from nith.ac.in" chips, and the "Mirrored documents ... fetched in March 2026" caption; dashboard sidebar "Public" badges removed too.
+- [x] **RD section reworked**: no more auto-trace on every result (rows only appear after explicitly hitting Trace), moved between the search form and the result card so tapping a year loads that result directly below — no scrolling up. The clicked person's own RD is never auto-shown.
+
+## Remaining user actions
+
+1. ✅ Keys pasted — done
+2. ✅ Schema applied — done
+3. ✅ **Google provider enabled** in Supabase → Authentication → Providers → Google
+4. ✅ **Redirect URLs registered** in Supabase → Authentication → URL Configuration: added `http://**` (glob wildcard — matches any host/port/path, so `localhost`, future LAN IPs like `10.119.149.70:3000`, and any dev port all work forever). Site URL stays `http://localhost:3000`. When deploying later, set Site URL to the real domain and replace with `https://<domain>/**`.
+5. ✅ `npm run dev` → test login, marketplace upload, results lookup — **done, working**
+6. ⏳ Full `npm run scrape:all` running now (6,410 pending rolls, ~1h) — done when count ≈ 6,600

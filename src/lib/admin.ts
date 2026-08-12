@@ -1,0 +1,9 @@
+export const ADMIN_EMAILS = [
+  "sumitx0608@gmail.com",
+  "sumit7895651815@gmail.com",
+];
+
+export function isAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  return ADMIN_EMAILS.includes(email);
+}

@@ -1,11 +1,13 @@
-'use client';
-import { signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from 'firebase/auth'; // 👈 Added onAuthStateChanged
-import { auth, db } from '@/lib/firebase';
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+"use client";
 
-// 🏫 The Official Hostel List
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { User, GraduationCap, Building2, Phone, AtSign, Check } from "lucide-react";
+import { motion } from "motion/react";
+import { createClient } from "@/lib/supabase/client";
+import Logo from "@/components/Logo";
+
 const HOSTELS = [
   "Satpura Hostel",
   "Himgiri Hostel",
@@ -16,189 +18,287 @@ const HOSTELS = [
   "Ambika Hostel (Girls)",
   "Udaygiri Hostel",
   "Dhauladhar Hostel",
-  "Vindhyachal Hostel"
+  "Vindhyachal Hostel",
 ];
 
-export default function LoginPage() {
+type GoogleUser = {
+  email: string;
+  full_name: string;
+  avatar_url: string;
+};
+
+
+
+function LoginContent() {
   const router = useRouter();
-  const [loading, setLoading] = useState(true); // 👈 Default to true to check session first
-  const [isLogin, setIsLogin] = useState(true);
-  const [showOnboarding, setShowOnboarding] = useState(false);
-  
-  const [googleUser, setGoogleUser] = useState<any>(null);
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(true);
+  const [signingIn, setSigningIn] = useState(false);
+  const [error, setError] = useState(searchParams.get("error"));
+  const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
+  const [showOnboarding, setShowOnboarding] = useState(searchParams.get("onboard") === "true");
   const [formData, setFormData] = useState({
-    rollNo: '',
+    fullName: "",
+    username: "",
+    rollNo: "",
     hostel: HOSTELS[0],
-    phone: ''
+    phone: "",
   });
 
-  // 👇 NEW: Check if user is ALREADY logged in
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
+    const supabase = createClient();
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (user) {
-        // User is already logged in! Redirect to dashboard.
-        console.log("User found, redirecting...");
-        router.push('/dashboard');
-      } else {
-        // No user found, show the login form.
-        setLoading(false);
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("roll_no")
+          .eq("id", user.id)
+          .maybeSingle();
+        if (profile?.roll_no) {
+          router.replace("/dashboard");
+          return;
+        }
+        setGoogleUser({
+          email: user.email ?? "",
+          full_name: user.user_metadata?.full_name ?? user.user_metadata?.name ?? "",
+          avatar_url: user.user_metadata?.avatar_url ?? user.user_metadata?.picture ?? "",
+        });
       }
+      setLoading(false);
     });
-
-    // Cleanup subscription
-    return () => unsubscribe();
   }, [router]);
 
   const handleGoogleAuth = async () => {
-    setLoading(true);
-    const provider = new GoogleAuthProvider();
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-      
-      const userRef = doc(db, "users", user.uid);
-      const userSnap = await getDoc(userRef);
-
-      if (userSnap.exists()) {
-        router.push('/dashboard');
-      } else {
-        setGoogleUser(user);
-        setShowOnboarding(true);
-        setLoading(false);
-      }
-    } catch (error) {
-      console.error(error);
-      alert("Authentication Failed.");
-      setLoading(false);
+    setSigningIn(true);
+    setError(null);
+    const supabase = createClient();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    if (error) {
+      setError("Could not start Google sign-in. Is the Google provider enabled in Supabase?");
+      setSigningIn(false);
     }
   };
 
-  const handleFinalSubmit = async (e: React.FormEvent) => {
+  const handleOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.rollNo || !formData.hostel) return alert("Please fill required fields!");
-
+    if (!formData.rollNo) return;
     setLoading(true);
-    try {
-      await setDoc(doc(db, "users", googleUser.uid), {
-        email: googleUser.email,
-        fullName: googleUser.displayName,
-        photoURL: googleUser.photoURL,
-        rollNo: formData.rollNo,
-        hostel: formData.hostel,
-        phone: formData.phone || "Not Provided",
-        createdAt: serverTimestamp(),
-        role: 'student'
-      });
-      router.push('/dashboard');
-    } catch (error) {
-      alert("Error creating account: " + error);
+    const supabase = createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
       setLoading(false);
+      return;
     }
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        full_name: formData.fullName.trim() || googleUser?.full_name || null,
+        username: formData.username.trim().toLowerCase() || null,
+        roll_no: formData.rollNo.toLowerCase(),
+        hostel: formData.hostel,
+        phone: formData.phone.trim() || null,
+      })
+      .eq("id", user.id);
+    setLoading(false);
+    if (error) {
+      setError("Could not save your details.");
+      return;
+    }
+    router.replace("/dashboard");
   };
 
-  // --- RENDER: LOADING SPINNER (While checking session) ---
-  if (loading && !showOnboarding && !googleUser) {
+  if (loading && !showOnboarding) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="animate-spin h-10 w-10 border-4 border-blue-600 border-t-transparent rounded-full"></div>
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="animate-spin h-9 w-9 border-[3px] border-accent border-t-transparent rounded-full" />
       </div>
     );
   }
 
-  // --- RENDER: ONBOARDING FORM ---
-  if (showOnboarding) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50">
-        <div className="max-w-md w-full bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-8 animate-fade-in-up">
-          <div className="text-center mb-6">
-             <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl">📝</div>
-             <h2 className="text-2xl font-bold text-slate-900">One Last Step!</h2>
-             <p className="text-slate-500 text-sm">We need your campus details to verify you.</p>
-          </div>
+  const errorBanner = error && (
+    <div className="mb-5 bg-rose-50 border border-rose-100 text-rose-600 text-sm font-semibold rounded-xl p-3">
+      {error}
+    </div>
+  );
 
-          <form onSubmit={handleFinalSubmit} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Full Name</label>
-              <input disabled value={googleUser?.displayName} className="w-full bg-slate-100 p-3 rounded-xl border border-slate-200 text-slate-500 cursor-not-allowed" />
-            </div>
+  const topLabels: Record<string, string> = {
+    fullName: "Full name",
+    username: "Username (optional)",
+    rollNo: "Roll number",
+    hostel: "Hostel",
+    phone: "Phone number (optional)",
+  };
 
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Roll Number <span className="text-red-500">*</span></label>
-              <input 
-                required 
-                placeholder="e.g. 25bec102" 
-                value={formData.rollNo}
-                onChange={e => setFormData({...formData, rollNo: e.target.value})}
-                className="w-full bg-white p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none" 
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Hostel <span className="text-red-500">*</span></label>
-              <select 
-                value={formData.hostel}
-                onChange={e => setFormData({...formData, hostel: e.target.value})}
-                className="w-full bg-white p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none"
-              >
-                {HOSTELS.map(h => <option key={h} value={h}>{h}</option>)}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-500 uppercase mb-1">Phone Number (Optional)</label>
-              <input 
-                placeholder="+91..." 
-                value={formData.phone}
-                onChange={e => setFormData({...formData, phone: e.target.value})}
-                className="w-full bg-white p-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none" 
-              />
-            </div>
-
-            <button type="submit" disabled={loading} className="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition mt-4">
-              {loading ? "Creating Profile..." : "Complete Setup 🚀"}
-            </button>
-          </form>
-        </div>
-      </div>
-    );
-  }
-
-  // --- RENDER: LOGIN SCREEN ---
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative">
-       {/* Background Blobs (Matches Layout) */}
-       <div className="absolute top-[-10%] right-[-5%] h-[300px] w-[300px] rounded-full bg-purple-400/30 blur-[80px]"></div>
-       <div className="absolute bottom-[-10%] left-[-5%] h-[300px] w-[300px] rounded-full bg-blue-400/30 blur-[80px]"></div>
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-md card rounded-3xl overflow-hidden animate-fade-in-up shadow-lg">
+        <div className="p-7 sm:p-8 min-w-0">
+            <div className="flex justify-center mb-6">
+              <Logo size="lg" />
+            </div>
 
-      <div className="max-w-md w-full bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 p-8 relative overflow-hidden">
-        
-        {/* Toggle Tabs */}
-        <div className="flex bg-slate-100 p-1 rounded-xl mb-8">
-          <button onClick={() => setIsLogin(true)} className={`flex-1 py-3 rounded-lg text-sm font-bold transition-all ${isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>Existing User</button>
-          <button onClick={() => setIsLogin(false)} className={`flex-1 py-3 rounded-lg text-sm font-bold transition-all ${!isLogin ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}>New Student</button>
-        </div>
+            {showOnboarding ? (
+              <>
+                <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight text-center">
+                  One last step
+                </h1>
+                <p className="mt-2 text-sm text-slate-500 font-medium text-center">
+                  {googleUser?.full_name ? `Welcome, ${googleUser.full_name.split(" ")[0]}. ` : ""}
+                  Your campus details verify you as a student.
+                </p>
+                {errorBanner}
+                <form onSubmit={handleOnboarding} className="mt-6 space-y-4">
+                  <div>
+                    <label className="field-label">{topLabels.fullName}</label>
+                    <div className="relative">
+                      <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
+                      <input
+                        value={formData.fullName || googleUser?.full_name || ""}
+                        placeholder="Your full name"
+                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                        className="input pl-11"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="field-label">{topLabels.username}</label>
+                    <div className="relative">
+                      <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
+                      <input
+                        value={formData.username}
+                        onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                        placeholder="pick a handle"
+                        className="input pl-11"
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[11px] font-semibold text-slate-400">
+                      Optional. This is what people in the community see instead of your real name.
+                    </p>
+                  </div>
+                  <div>
+                    <label className="field-label">
+                      {topLabels.rollNo} <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <GraduationCap className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
+                      <input
+                        required
+                        placeholder="e.g. 25bec102"
+                        value={formData.rollNo}
+                        onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
+                        className="input pl-11 uppercase font-bold tracking-wide"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="field-label">
+                      {topLabels.hostel} <span className="text-rose-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
+                      <select
+                        value={formData.hostel}
+                        onChange={(e) => setFormData({ ...formData, hostel: e.target.value })}
+                        className="input bg-white pl-11"
+                      >
+                        {HOSTELS.map((h) => (
+                          <option key={h} value={h}>
+                            {h}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="field-label">{topLabels.phone}</label>
+                    <div className="relative">
+                      <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
+                      <input
+                        placeholder="+91..."
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="input pl-11"
+                      />
+                    </div>
+                  </div>
+                  <button type="submit" disabled={loading} className="btn btn-ink w-full py-3.5 mt-2">
+                    {loading ? "Saving..." : "Save and continue"}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <h1 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight text-center">
+                  Welcome to CampusConnect
+                </h1>
+                <p className="mt-2 text-sm text-slate-500 font-medium text-center">
+                  Sign in with your NITH Google account.
+                </p>
+                {errorBanner}
 
-        <div className="text-center mb-8 animate-fade-in-up">
-          <div className="w-16 h-16 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-500/30 text-white text-3xl font-bold">C</div>
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">{isLogin ? "Welcome Back!" : "Join CampusConnect"}</h1>
-          <p className="text-slate-500 mt-2">{isLogin ? "Login to access your dashboard" : "The exclusive marketplace for NIT Hamirpur"}</p>
-        </div>
+                <div className="space-y-4 mt-8">
+                  <button
+                    onClick={handleGoogleAuth}
+                    disabled={signingIn}
+                    className="w-full group flex items-center justify-center gap-3 bg-white border-2 border-slate-200 p-4 rounded-xl hover:border-accent hover:bg-accent-soft/40 transition-all duration-200 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:border-slate-200 disabled:hover:bg-white"
+                  >
+                    {signingIn ? (
+                      <span className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <svg className="w-5 h-5" viewBox="0 0 48 48">
+                          <path
+                            fill="#FFC107"
+                            d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+                          />
+                          <path
+                            fill="#FF3D00"
+                            d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z"
+                          />
+                          <path
+                            fill="#4CAF50"
+                            d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z"
+                          />
+                          <path
+                            fill="#1976D2"
+                            d="M43.611 20.083H42V20H24v8h11.303c-.792 2.237-2.231 4.166-4.087 5.571.001-.001.002-.001.003-.002l6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
+                          />
+                        </svg>
+                        <span className="font-bold text-slate-700 group-hover:text-accent transition">
+                          {signingIn ? "Signing you in..." : "Continue with Google"}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                  <p className="text-center text-[11px] font-medium text-slate-400 px-4">
+                    By continuing, you agree to CampusConnect&apos;s{" "}
+                    <a href="/privacy" className="text-accent hover:underline">
+                      privacy policy
+                    </a>
+                    .
+                  </p>
+                </div>
 
-        <button onClick={handleGoogleAuth} disabled={loading} className="w-full group relative flex items-center justify-center gap-3 bg-white border-2 border-slate-100 p-4 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-300 shadow-sm">
-          {loading ? (
-             <span className="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span>
-          ) : (
-            <>
-              <img src="https://www.svgrepo.com/show/475656/google-color.svg" className="w-6 h-6" alt="Google" />
-              <span className="font-bold text-slate-700 group-hover:text-blue-700 transition">
-                {isLogin ? "Continue with Google" : "Create Account with Google"}
-              </span>
-            </>
-          )}
-        </button>
-        
-        <p className="text-center text-xs text-slate-400 mt-8">Only for students of <strong>NIT Hamirpur</strong></p>
+                <p className="text-center text-xs text-slate-400 mt-6 font-medium">
+                  Google account plus a roll number. Only NITH students get in.
+                </p>
+              </>
+            )}
+          </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginContent />
+    </Suspense>
   );
 }

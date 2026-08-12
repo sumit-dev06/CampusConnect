@@ -1,0 +1,5 @@
+BEC,DEC,BCS,DCS,BME,BCE,BEE,BMA,BMS,BAR,BPH,BCH
+the roll number order are like YY-BRANCHCODE-ROLL.NO (for example 25BEC101)
+here 25 is year name ec is branch code and 101 is roll no . 
+target url --> results.nith.ac.in
+i want result back from 2020 till 25 .

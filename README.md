@@ -1,37 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CampusConnect — NIT Hamirpur
 
-## Getting Started
+**Your campus, connected.** A student-only platform for NIT Hamirpur where students can communicate freely, share unused items, report lost & found, and look up exam results.
 
-First, run the development server:
+## Why this rebuild?
+
+The old version (2025) was built on Firebase and was a simple marketplace. This 2026 rebuild:
+
+- **Moved from Firebase → Supabase** (Postgres, RLS security, Google OAuth, file storage).
+- **Runs on Next.js App Router** (server components, faster loads, SEO-friendly, crawler-friendly).
+- **Adds a social feed ("Connect")** so students can talk freely, not just buy/sell.
+- **Adds a Results section** that scrapes NIT Hamirpur's publicly published exam results — **public, no login**, and pre-populated for ~6,400 students (2020–25).
+- **Adds a College corner** — announcements, syllabus, timetables and exam schedules cached from nith.ac.in, PDFs mirrored so they work even when the college site is down.
+- **Adds image upload** to marketplace listings (click a photo, post it).
+
+## What's inside
+
+| Section | What it does |
+|---|---|
+| **Results** | Public NITH results lookup by roll number (cached for the whole campus) |
+| **College corner** | Announcements, academic notices, exam schedules, syllabus PDFs, timetables — mirrored from nith.ac.in |
+| **Connect** | Free-form posts, likes, comments — campus-wide communication |
+| **Marketplace** | Give & take / sell items (lab coats, mechanical dress, coolers, cycles...). Upload photos. Price `₹0` = free |
+| **Lost & Found** | Report lost items or announce found ones; contact the poster |
+| **Dashboard** | Single shell with sidebar navigation between all sections |
+
+## Login
+
+Google-only (Supabase Auth). Your first login asks for roll number + hostel, then drops you into the dashboard. Everything is restricted to NITH students via Google OAuth + profile verification.
+
+## Design system
+
+The UI follows a documented design system: "evolved glass" (light, frosted surfaces, one accent color, disciplined typography). See `AGENTS.md` → "Design system" for tokens, fonts, and rules. Key points:
+
+- Fonts: **Space Grotesk** (display/headings) + **Inter** (body/UI) via `next/font/google`.
+- One accent color (indigo `#4f46e5`) plus semantic status colors (emerald = free/sold/resolved, rose = lost, teal = found, grade colors in Results).
+- Real icons from `lucide-react` (no emoji-as-icons), no gradients, no decorative glows.
+- Shared primitives in `src/app/globals.css`: `.btn` + variants, `.card`, `.card-hover`, `.input`, `.field-label`, `.chip`, `.section-eyebrow`.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run lint     # eslint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Setup checklist (one-time)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy Supabase keys into `.env` (see `AGENTS.md`).
+2. Run `supabase/schema.sql` in Supabase SQL editor (creates tables + RLS + storage).
+3. Enable Google provider in Supabase → Authentication → Providers.
+4. Set Site URL / redirect URL: `http://localhost:3000` and `http://localhost:3000/auth/callback`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Fill the data
 
-## Learn More
+```bash
+npm run scrape:all      # all NITH results 2020–25 → results table (~6,400 rows)
+npm run scrape:campus   # nith.ac.in notices + PDFs → campus_notices (campus mirror)
+```
 
-To learn more about Next.js, take a look at the following resources:
+Both are resume-aware and safe to re-run any time (already-scraped rolls and already-mirrored PDFs are skipped).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docs
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-Update trigger
+- `AGENTS.md` — technical overview for AI agents / future devs
+- `PROGRESS.md` — what's done, what's next

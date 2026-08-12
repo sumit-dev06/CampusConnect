@@ -1,26 +1,186 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fafaf9;
+  --foreground: #0f172a;
+}
+
+.dark {
+  --background: #0f172a;
+  --foreground: #fafaf9;
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #fafaf9;
+  --color-ink: #0f172a;
+  --color-ink-soft: #1e293b;
+  --color-accent: #4f46e5;
+  --color-accent-deep: #4338ca;
+  --color-accent-soft: #eef2ff;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-space-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-deep);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .dot-grid {
+    background-image: radial-gradient(circle, rgba(15, 23, 42, 0.12) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+
+  .ruled-paper {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgba(79, 70, 229, 0.14) 27px,
+      rgba(79, 70, 229, 0.14) 28px
+    );
+  }
+
+  .animate-float-slow {
+    animation: float-slow 7s ease-in-out infinite;
+  }
+  .animate-float-fast {
+    animation: float-slow 5s ease-in-out infinite reverse;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-bold transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border: var(--btn-border);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--btn-bg-hover);
+  }
+
+  .btn-ink {
+    --btn-bg: #0f172a;
+    --btn-fg: #ffffff;
+    --btn-bg-hover: #1e293b;
+  }
+  .btn-accent {
+    --btn-bg: #4f46e5;
+    --btn-fg: #ffffff;
+    --btn-bg-hover: #4338ca;
+  }
+  .btn-ghost {
+    --btn-bg: rgba(255, 255, 255, 0.8);
+    --btn-fg: #334155;
+    --btn-bg-hover: #ffffff;
+    --btn-border: 1px solid rgba(203, 213, 225, 0.8);
+  }
+  .btn-rose {
+    --btn-bg: #f43f5e;
+    --btn-fg: #ffffff;
+    --btn-bg-hover: #e11d48;
+  }
+  .btn-emerald {
+    --btn-bg: #10b981;
+    --btn-fg: #ffffff;
+    --btn-bg-hover: #059669;
+  }
+  .btn-teal {
+    --btn-bg: #14b8a6;
+    --btn-fg: #ffffff;
+    --btn-bg-hover: #0d9488;
+  }
+  .btn-danger {
+    --btn-bg: #fff1f2;
+    --btn-fg: #e11d48;
+    --btn-bg-hover: #ffe4e6;
+  }
+
+  .card {
+    @apply bg-white/80 border border-white/60 rounded-2xl shadow-sm;
+  }
+  .card-hover {
+    @apply bg-white/80 border border-white/60 rounded-2xl shadow-sm hover:-translate-y-0.5 hover:shadow-md transition-all duration-200;
+  }
+
+  .input {
+    @apply w-full bg-white/85 border border-slate-200 rounded-xl px-4 py-3 text-slate-800 font-medium placeholder:text-slate-400 focus:border-accent focus:ring-2 focus:ring-accent/15 outline-none transition;
+  }
+
+  .field-label {
+    @apply block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold;
+  }
+
+  .section-eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full bg-white/80 border border-slate-200/80 px-3.5 py-1.5 text-[11px] font-bold text-slate-600 shadow-sm;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.3s ease-out both;
+}
+
+.animate-scale-up {
+  animation: scale-up 0.2s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,12 +1,19 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import Background from "@/components/Background";
+import MotionProvider from "@/components/MotionProvider";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+});
 
 export const metadata: Metadata = {
-  title: "CampusConnect - NITH",
-  description: "The Vibrant Marketplace for NIT Hamirpur",
+  title: "CampusConnect | NIT Hamirpur",
+  description:
+    "The student platform for NIT Hamirpur. A tech corner for discussions and collab requests, a marketplace, lost & found, exam results and college notices, campus-only.",
 };
 
 export default function RootLayout({
@@ -16,19 +23,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.className} min-h-screen relative overflow-x-hidden selection:bg-fuchsia-300 selection:text-fuchsia-900`}>
-        
-        {/* --- 🎨 THE NEW FANCY BACKGROUND --- */}
-        <div className="fixed inset-0 -z-10 h-full w-full bg-slate-50">
-          {/* Top Right Blob (Purple/Pink) */}
-          <div className="absolute top-[-10%] right-[-5%] h-[500px] w-[500px] rounded-full bg-purple-400/40 blur-[100px] animate-pulse"></div>
-          {/* Bottom Left Blob (Blue/Cyan) */}
-          <div className="absolute bottom-[-10%] left-[-5%] h-[500px] w-[500px] rounded-full bg-blue-400/40 blur-[100px] animate-pulse delay-1000"></div>
-          {/* Center Subtle Blob */}
-          <div className="absolute top-[40%] left-[40%] h-[300px] w-[300px] rounded-full bg-pink-300/30 blur-[80px]"></div>
-        </div>
-        
-        {children}
+      <body
+        className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen relative overflow-x-hidden antialiased`}
+      >
+        <Background />
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
