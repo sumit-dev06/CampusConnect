@@ -16,8 +16,6 @@ export const metadata: Metadata = {
     "The student platform for NIT Hamirpur. A tech corner for discussions and collab requests, a marketplace, lost & found, exam results and college notices, campus-only.",
 };
 
-export const runtime = "edge";
-
 export default function RootLayout({
   children,
 }: Readonly<{
