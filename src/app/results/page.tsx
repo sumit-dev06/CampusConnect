@@ -29,6 +29,37 @@ const JSON_LD = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
 };
 
+const FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "How to check NIT Hamirpur results?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "You can check NIT Hamirpur (NITH) results by simply entering a student's roll number in the search bar above. Our platform instantly fetches and caches the official results from results.nith.ac.in, allowing you to view semester-wise SGPI, overall CGPA, and individual subject grades.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How is CGPA calculated at NITH?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "At NITH, your CGPA is calculated based on the credit-weighted average of your grade points across all completed semesters. Our built-in CG Calculator also lets you set a target overall CGPA to instantly find out what SGPI you need in your next semester to achieve it.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What is CampusConnect?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "CampusConnect is a student-built platform exclusive to NIT Hamirpur. Alongside exam results, it provides a community tech corner for discussions, a campus marketplace, a lost and found portal, and mirrored college announcements.",
+      },
+    },
+  ],
+};
+
 export default async function ResultsPage() {
   const supabase = await createClient();
   const {
@@ -40,6 +71,10 @@ export default async function ResultsPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
@@ -80,6 +115,32 @@ export default async function ResultsPage() {
           </div>
         </div>
         <Results />
+        
+        <div className="mt-20 border-t border-slate-200/60 pt-12">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight mb-8">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-6">
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">How to check NIT Hamirpur results?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                You can check NIT Hamirpur (NITH) results by simply entering a student&apos;s roll number in the search bar above. Our platform instantly fetches and caches the official results from results.nith.ac.in, allowing you to view semester-wise SGPI, overall CGPA, and individual subject grades.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">How is CGPA calculated at NITH?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                At NITH, your CGPA is calculated based on the credit-weighted average of your grade points across all completed semesters. Our built-in CG Calculator also lets you set a target overall CGPA to instantly find out what SGPI you need in your next semester to achieve it.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">What is CampusConnect?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                CampusConnect is a student-built platform exclusive to NIT Hamirpur. Alongside exam results, it provides a community tech corner for discussions, a campus marketplace, a lost and found portal, and mirrored college announcements.
+              </p>
+            </div>
+          </div>
+        </div>
       </main>
 
       <footer className="py-8 text-center text-xs font-semibold text-slate-400">
