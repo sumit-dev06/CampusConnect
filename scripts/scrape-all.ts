@@ -91,10 +91,16 @@ async function main() {
   let processed = 0;
 
   for (const section of target) {
-    const codes = section.program === "dual" ? BRANCH_CODES.filter((c) => c.startsWith("D")) : BRANCH_CODES.filter((c) => c.startsWith("B"));
+    // If it's a dual section, only try D codes. If it's btech (scheme), try BOTH B and D codes!
+    const codes = section.program === "dual" 
+      ? BRANCH_CODES.filter((c) => c.startsWith("D")) 
+      : BRANCH_CODES; // B.Tech section must check B codes AND D codes (since newer batches dumped dual into scheme)
+      
     for (const code of codes) {
       let misses = 0;
-      for (let n = 1; n <= MAX_ROLL_CEIL; n++) {
+      // Dual Degree courses have a max strength of ~40, B.Tech has ~150
+      const localMaxRoll = code.startsWith("D") ? 40 : MAX_ROLL_CEIL;
+      for (let n = 1; n <= localMaxRoll; n++) {
         const roll = `${section.prefix}${code}${String(n).padStart(3, "0")}`;
         if (done.has(roll.toLowerCase())) {
           misses = 0;
