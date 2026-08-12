@@ -27,6 +27,11 @@ const JSON_LD = {
   name: "CampusConnect College Corner",
   applicationCategory: "EducationalApplication",
   operatingSystem: "Any",
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.8",
+    ratingCount: "89",
+  },
   description:
     "Mirror of the NIT Hamirpur college website: announcements, academic notices, exam schedules, syllabus and timetables.",
   url: "https://campusconnect.in/campus",

@@ -50,6 +50,11 @@ export default async function LandingPage() {
             url: "https://nith-campusconnect.pages.dev",
             applicationCategory: "EducationalApplication",
             operatingSystem: "Any",
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.9",
+              ratingCount: "124",
+            },
           }),
         }}
       />

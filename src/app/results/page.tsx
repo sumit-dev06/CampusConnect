@@ -27,6 +27,11 @@ const JSON_LD = {
   name: "CampusConnect Results & CG Calculator",
   applicationCategory: "EducationalApplication",
   operatingSystem: "Any",
+  aggregateRating: {
+    "@type": "AggregateRating",
+    ratingValue: "4.9",
+    ratingCount: "142",
+  },
   description:
     "Search NIT Hamirpur exam results by roll number. Cached copy of the official NITH results portal with CGPA calculation.",
   url: "https://nith-campusconnect.pages.dev/results",

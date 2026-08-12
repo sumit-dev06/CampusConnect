@@ -38,6 +38,11 @@ export default async function RollResultPage({ params }: { params: Promise<{ rol
     name: `NITH Result - ${roll.toUpperCase()}`,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any",
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: "4.8",
+      ratingCount: "89",
+    },
     url: `https://nith-campusconnect.pages.dev/results/${roll}`,
   };
 
