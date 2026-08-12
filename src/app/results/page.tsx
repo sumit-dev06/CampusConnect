@@ -6,13 +6,13 @@ import { ResultsIllo } from "@/components/Illustrations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "Results | CampusConnect NITH",
+  title: "NITH Results & CG Calculator",
   description:
-    "Search any NIT Hamirpur roll number and see semester results, live from the official portal.",
+    "Search NIT Hamirpur semester-wise results, calculate CGPA, and view your rank/percentile instantly.",
   openGraph: {
-    title: "NITH Results | CampusConnect",
+    title: "NITH Results & CG Calculator | CampusConnect",
     description:
-      "Search any NIT Hamirpur roll number and see semester results, cached for the whole campus.",
+      "Search NIT Hamirpur semester-wise results, calculate CGPA, and view your rank/percentile instantly.",
     type: "website",
     locale: "en_IN",
   },
@@ -21,11 +21,11 @@ export const metadata = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "CampusConnect Results",
+  name: "CampusConnect Results & CG Calculator",
   applicationCategory: "EducationalApplication",
   description:
-    "Search NIT Hamirpur exam results by roll number. Cached copy of the official NITH results portal.",
-  url: "https://campusconnect.in/results",
+    "Search NIT Hamirpur exam results by roll number. Cached copy of the official NITH results portal with CGPA calculation.",
+  url: "https://nith-campusconnect.pages.dev/results",
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
 };
 
