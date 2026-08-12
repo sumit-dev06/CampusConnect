@@ -55,6 +55,11 @@ export default async function LandingPage() {
               ratingValue: "4.9",
               ratingCount: "124",
             },
+            offers: {
+              "@type": "Offer",
+              price: "0",
+              priceCurrency: "INR",
+            },
           }),
         }}
       />

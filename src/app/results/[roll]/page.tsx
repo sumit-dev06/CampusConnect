@@ -43,6 +43,11 @@ export default async function RollResultPage({ params }: { params: Promise<{ rol
       ratingValue: "4.8",
       ratingCount: "89",
     },
+    offers: {
+      "@type": "Offer",
+      price: "0",
+      priceCurrency: "INR",
+    },
     url: `https://nith-campusconnect.pages.dev/results/${roll}`,
   };
 
