@@ -25,20 +25,7 @@ import {
 
 
 
-const JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "CampusConnect",
-  url: "https://nith-campusconnect.pages.dev",
-  description:
-    "Student-only platform for NIT Hamirpur: results lookup, CGPA calculator, announcements, syllabus, timetables, marketplace and lost & found.",
-  inLanguage: "en-IN",
-  publisher: {
-    "@type": "Organization",
-    name: "CampusConnect",
-    description: "Unofficial student project at NIT Hamirpur",
-  },
-};
+
 
 export default async function LandingPage() {
   const supabase = await createClient();
@@ -55,7 +42,15 @@ export default async function LandingPage() {
     <div className="min-h-screen flex flex-col text-slate-900">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            name: "CampusConnect",
+            url: "https://nith-campusconnect.pages.dev",
+            applicationCategory: "EducationalApplication",
+          }),
+        }}
       />
 
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">

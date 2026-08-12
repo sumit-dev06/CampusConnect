@@ -51,6 +51,21 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "CampusConnect",
+              url: "https://nith-campusconnect.pages.dev",
+              description:
+                "NIT Hamirpur results, CGPA calculator, and rank/percentile tool for NITH students.",
+            }),
+          }}
+        />
+      </head>
       <body
         className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen relative overflow-x-hidden antialiased`}
       >
