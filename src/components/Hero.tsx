@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogIn } from "lucide-react";
+import { Search, LayoutDashboard } from "lucide-react";
 import { motion } from "motion/react";
 import { CampusScene } from "./Illustrations";
 
@@ -19,7 +19,7 @@ const item = {
   },
 };
 
-export default function Hero() {
+export default function Hero({ hasUser }: { hasUser?: boolean }) {
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-12 sm:pb-20">
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-8 items-center">
@@ -51,10 +51,17 @@ export default function Hero() {
           </motion.p>
           <motion.div variants={item} className="mt-8 flex flex-col sm:flex-row gap-3">
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
-              <Link href="/login" className="btn btn-ink px-7 py-3.5 text-base">
-                <LogIn className="w-5 h-5" />
-                Sign in with Google
-              </Link>
+              {hasUser ? (
+                <Link href="/dashboard" className="btn btn-ink px-7 py-3.5 text-base">
+                  <LayoutDashboard className="w-5 h-5 mr-1.5" />
+                  Open Dashboard
+                </Link>
+              ) : (
+                <Link href="/results" className="btn btn-ink px-7 py-3.5 text-base">
+                  <Search className="w-5 h-5 mr-1.5" />
+                  See Results
+                </Link>
+              )}
             </motion.div>
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
               <a href="#inside" className="btn btn-ghost px-7 py-3.5 text-base">

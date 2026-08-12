@@ -116,7 +116,7 @@ export default async function LandingPage() {
       </nav>
 
       <main className="flex-1 pt-16">
-        <Hero />
+        <Hero hasUser={!!user} />
         <NewNoticeBanner notices={latestNotices ?? []} />
 
         <section id="results" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
