@@ -41,6 +41,7 @@ type Profile = {
   phone: string | null;
   avatar_url: string | null;
   socials: Record<string, string>;
+  role?: string | null;
 };
 
 const NAV = [

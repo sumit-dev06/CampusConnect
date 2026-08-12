@@ -27,6 +27,7 @@ type ProfileData = {
   phone: string | null;
   avatar_url: string | null;
   socials: Record<string, string>;
+  role?: string | null;
 };
 
 const SOCIAL_FIELDS: { key: string; label: string; icon: typeof Link2; placeholder: string }[] = [
