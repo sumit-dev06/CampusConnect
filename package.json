@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "next build",
-    "deploy": "next build && npx @cloudflare/next-on-pages@1 && wrangler pages deploy .vercel/output/static --project-name campusconnect",
+    "deploy": "next build && npx @cloudflare/next-on-pages@1 && wrangler pages deploy .vercel/output/static --project-name nith-campusconnect",
     "dev": "next dev --turbopack",
     "start": "next start",
     "lint": "eslint",
