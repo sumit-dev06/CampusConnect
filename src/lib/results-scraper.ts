@@ -45,26 +45,38 @@ export function detectSectionForRoll(rollNo: string): Section | null {
   if (!m) return null;
   const year = m[1];
   const code = m[2];
-  const isDual = code.startsWith("D");
   const isMtech = code.startsWith("M") && !code.startsWith("MB");
   const isMba = code.startsWith("MB");
 
-  const program = isDual ? "dual" : isMtech ? "mtech" : isMba ? "mba" : "btech";
+  // Dual degree (DCS, DEC) is hosted under the standard "scheme" (B.Tech) URL for that year.
+  const program = isMtech ? "mtech" : isMba ? "mba" : "btech";
   return {
     prefix: upper.slice(0, 2),
     program,
-    url: `http://results.nith.ac.in/${isDual ? "dualdegree" : isMtech ? "mtech" : isMba ? "mba" : "scheme"}${year}/studentresult`,
+    url: `http://results.nith.ac.in/${isMtech ? "mtech" : isMba ? "mba" : "scheme"}${year}/studentresult`,
   };
 }
 
 export function buildCandidates(sections: Section[], maxRoll = 100): string[] {
   const candidates: string[] = [];
   for (const section of sections) {
-    if (section.program === "mtech" || section.program === "msc" || section.program === "mba") continue;
-    const codes = section.program === "dual" ? BRANCH_CODES.filter((c) => c.startsWith("D")) : BRANCH_CODES.filter((c) => c.startsWith("B"));
-    for (const code of codes) {
-      for (let n = 1; n <= maxRoll; n++) {
-        candidates.push(`${section.prefix}${code}${String(n).padStart(3, "0")}`);
+    if (section.program === "mtech" || section.program === "msc" || section.program === "mba" || section.program === "dual") continue;
+    
+    if (section.program === "btech") {
+      // 1. Generate standard B.Tech rolls (up to maxRoll)
+      const bCodes = BRANCH_CODES.filter((c) => c.startsWith("B"));
+      for (const code of bCodes) {
+        for (let n = 1; n <= maxRoll; n++) {
+          candidates.push(`${section.prefix}${code}${String(n).padStart(3, "0")}`);
+        }
+      }
+      
+      // 2. Generate Dual Degree rolls (only DEC and DCS, max 40 students)
+      const dCodes = ["DEC", "DCS"];
+      for (const code of dCodes) {
+        for (let n = 1; n <= 40; n++) {
+          candidates.push(`${section.prefix}${code}${String(n).padStart(3, "0")}`);
+        }
       }
     }
   }
