@@ -11,9 +11,35 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "CampusConnect | NIT Hamirpur",
-  description:
-    "The student platform for NIT Hamirpur. A tech corner for discussions and collab requests, a marketplace, lost & found, exam results and college notices, campus-only.",
+  metadataBase: new URL("https://nith-campusconnect.pages.dev"),
+  title: {
+    default: "CampusConnect | NIT Hamirpur Results, CG Calculator & Rank Predictor",
+    template: "%s | CampusConnect"
+  },
+  description: "Check NIT Hamirpur (NITH) semester results, CGPA/CG calculator, rank & percentile breakdown. Join the campus marketplace, tech corner, and lost & found.",
+  keywords: [
+    "NITH results", 
+    "NIT Hamirpur results", 
+    "NITH CG calculator", 
+    "NIT Hamirpur", 
+    "campusconnect", 
+    "campus connect nit hamirpur",
+    "NITH marketplace",
+    "NITH college notices"
+  ],
+  openGraph: {
+    title: "CampusConnect | NIT Hamirpur Results & CG Calculator",
+    description: "Check NIT Hamirpur semester results, CGPA calculator, rank/percentile breakdown, and student marketplace.",
+    url: "https://nith-campusconnect.pages.dev",
+    siteName: "CampusConnect",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CampusConnect | NIT Hamirpur Results",
+    description: "Student-only platform for NIT Hamirpur. Results, announcements, marketplace and more.",
+  },
 };
 
 export const runtime = "edge";

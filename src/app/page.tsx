@@ -23,43 +23,15 @@ import {
   ResultsIllo,
 } from "@/components/Illustrations";
 
-export const metadata = {
-  title: "CampusConnect | NIT Hamirpur",
-  description:
-    "The student-only platform for NIT Hamirpur. A tech corner for discussions, build logs and collab requests, give & take items, lost & found, every NITH result, and announcements, syllabus and timetables mirrored from nith.ac.in.",
-  keywords: [
-    "NIT Hamirpur",
-    "NITH",
-    "results",
-    "roll number",
-    "exam results",
-    "syllabus",
-    "announcements",
-    "student portal",
-    "campus connect",
-  ],
-  openGraph: {
-    title: "CampusConnect | NIT Hamirpur",
-    description:
-      "Student-only platform for NIT Hamirpur. Results lookup, announcements, syllabus, marketplace and more.",
-    type: "website",
-    locale: "en_IN",
-  },
-  twitter: {
-    card: "summary",
-    title: "CampusConnect | NIT Hamirpur",
-    description:
-      "Student-only platform for NIT Hamirpur. Results, announcements, marketplace and more.",
-  },
-};
+
 
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "CampusConnect",
-  url: "https://campusconnect.in",
+  url: "https://nith-campusconnect.pages.dev",
   description:
-    "Student-only platform for NIT Hamirpur: results lookup, announcements, syllabus, timetables, marketplace and lost & found.",
+    "Student-only platform for NIT Hamirpur: results lookup, CGPA calculator, announcements, syllabus, timetables, marketplace and lost & found.",
   inLanguage: "en-IN",
   publisher: {
     "@type": "Organization",
