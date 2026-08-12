@@ -37,6 +37,7 @@ export default async function RollResultPage({ params }: { params: Promise<{ rol
     "@type": "WebApplication",
     name: `NITH Result - ${roll.toUpperCase()}`,
     applicationCategory: "EducationalApplication",
+    operatingSystem: "Any",
     url: `https://nith-campusconnect.pages.dev/results/${roll}`,
   };
 

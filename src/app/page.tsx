@@ -49,6 +49,7 @@ export default async function LandingPage() {
             name: "CampusConnect",
             url: "https://nith-campusconnect.pages.dev",
             applicationCategory: "EducationalApplication",
+            operatingSystem: "Any",
           }),
         }}
       />
