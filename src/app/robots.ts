@@ -4,12 +4,11 @@ export default function robots(): MetadataRoute.Robots {
   const baseUrl = "https://nith-campusconnect.pages.dev";
 
   return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: ["/", "/results", "/campus", "/login", "/privacy"],
-      },
-    ],
+    rules: {
+      userAgent: "*",
+      allow: "/",
+      disallow: ["/api/", "/dashboard/", "/auth/"],
+    },
     sitemap: `${baseUrl}/sitemap.xml`,
   };
 }
