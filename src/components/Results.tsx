@@ -208,6 +208,12 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
   const [rdLoading, setRdLoading] = useState<string | null>(null);
   const [rdError, setRdError] = useState<string | null>(null);
   const [recent, setRecent] = useState<ResultRow[]>([]);
+  const [suggestions, setSuggestions] = useState<{roll_no: string, student_name: string | null}[]>([]);
+  
+  const [leaderBatch, setLeaderBatch] = useState("25");
+  const [leaderBranch, setLeaderBranch] = useState("BEC");
+  const [leaderboard, setLeaderboard] = useState<ResultRow[]>([]);
+  const [loadingLb, setLoadingLb] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -232,6 +238,46 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
       .limit(8);
     if (data) setRecent(data);
   }, [supabase]);
+
+  useEffect(() => {
+    const searchName = async () => {
+      const q = query.trim();
+      if (q.length >= 3 && !q.match(/\d/)) {
+        const { data } = await supabase
+          .from("results")
+          .select("roll_no, student_name")
+          .ilike("student_name", `%${q}%`)
+          .limit(5);
+        setSuggestions(data || []);
+      } else {
+        setSuggestions([]);
+      }
+    };
+    const t = setTimeout(searchName, 300);
+    return () => clearTimeout(t);
+  }, [query, supabase]);
+
+  useEffect(() => {
+    const fetchLb = async () => {
+      setLoadingLb(true);
+      const prefix = `${leaderBatch}${leaderBranch}`;
+      const { data } = await supabase
+        .from("results")
+        .select("*")
+        .ilike("roll_no", `${prefix}%`);
+      
+      if (data) {
+        const sorted = data.sort((a, b) => {
+          const cgA = a.details.length ? parseFloat(cgValue([...a.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
+          const cgB = b.details.length ? parseFloat(cgValue([...b.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
+          return cgB - cgA;
+        });
+        setLeaderboard(sorted.slice(0, 10));
+      }
+      setLoadingLb(false);
+    };
+    fetchLb();
+  }, [leaderBatch, leaderBranch, supabase]);
 
   const loadRoll = useCallback(
     async (roll: string, into: "main" | "rd") => {
@@ -307,10 +353,7 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
   return (
     <div className="flex flex-col gap-6 pb-20 max-w-4xl mx-auto w-full">
       <div>
-        <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Results</h1>
-        <p className="text-slate-500 font-medium mt-1">
-          Scraped live from the official NITH results portal. Enter a roll number.
-        </p>
+        <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Results & Leaderboard</h1>
       </div>
 
       <form onSubmit={handleSearch} className="card p-5">
@@ -321,9 +364,28 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="e.g. 25bec102"
+              placeholder="e.g. 25bec102 or Rahul"
               className="input pl-12 uppercase font-bold tracking-wide"
             />
+            {suggestions.length > 0 && (
+              <div className="absolute top-full mt-2 w-full bg-white border border-slate-200 shadow-xl rounded-2xl overflow-hidden z-50">
+                {suggestions.map(s => (
+                  <button
+                    key={s.roll_no}
+                    type="button"
+                    onClick={() => {
+                      setQuery(s.roll_no);
+                      setSuggestions([]);
+                      router.push(`/results/${s.roll_no}`);
+                    }}
+                    className="w-full text-left px-5 py-3 hover:bg-slate-50 border-b border-slate-100 last:border-0 flex justify-between items-center transition"
+                  >
+                    <span className="font-bold text-slate-800 capitalize">{s.student_name?.toLowerCase()}</span>
+                    <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-1 rounded-md uppercase">{s.roll_no}</span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
           <button
             type="submit"
@@ -344,12 +406,58 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
       {result && <ResultCard result={result} />}
 
       {!result && !error && (
-        <div className="text-center py-14 card rounded-3xl">
-          <span className="inline-flex w-14 h-14 rounded-2xl bg-accent-soft text-accent items-center justify-center mb-4">
-            <GraduationCap className="w-7 h-7" />
-          </span>
-          <p className="font-bold text-slate-600">Every roll number on campus, in one search.</p>
-          <p className="text-sm text-slate-400 font-medium mt-1">First lookup is live, then it stays cached for everyone.</p>
+        <div className="card rounded-3xl p-6 sm:p-8">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="font-display font-bold text-2xl text-slate-900">Branch Leaderboard</h2>
+              <p className="text-slate-500 text-sm font-medium mt-1">Top 10 CGPAs by batch and branch.</p>
+            </div>
+            <div className="flex gap-2">
+              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
+                <option value="26">2026</option>
+                <option value="25">2025</option>
+                <option value="24">2024</option>
+                <option value="23">2023</option>
+                <option value="22">2022</option>
+              </select>
+              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
+                <option value="BCS">CSE</option>
+                <option value="BEC">ECE</option>
+                <option value="BEE">EE</option>
+                <option value="BME">ME</option>
+                <option value="BCE">Civil</option>
+                <option value="BAR">Arch</option>
+                <option value="DCS">Dual CSE</option>
+                <option value="DEC">Dual ECE</option>
+              </select>
+            </div>
+          </div>
+
+          {loadingLb ? (
+             <div className="py-12 flex justify-center"><span className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" /></div>
+          ) : (
+             <div className="space-y-2">
+               {leaderboard.map((r, i) => {
+                 const cg = r.details.length ? cgValue([...r.details].reverse().find(s => s.cgpi)?.cgpi || "") : "";
+                 return (
+                   <button key={r.roll_no} onClick={() => router.push(`/results/${r.roll_no}`)} className="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group">
+                     <div className="flex items-center gap-4">
+                       <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>{i + 1}</span>
+                       <div>
+                         <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize">{r.student_name?.toLowerCase() || "Unknown"}</p>
+                         <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
+                       </div>
+                     </div>
+                     <div className="text-right">
+                       <p className="font-display font-bold text-xl text-accent leading-none">{cg}</p>
+                       <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
+                     </div>
+                   </button>
+                 );
+               })}
+               {leaderboard.length === 0 && <p className="text-center text-slate-500 py-8 font-medium">No results found for this batch/branch yet.</p>}
+             </div>
+          )}
         </div>
       )}
 
