@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+export const runtime = "edge";
 import { detectSectionForRoll, scrapeRoll } from "@/lib/results-scraper";
 
 const MAX_PER_MINUTE = 10;
