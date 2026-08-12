@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 
-const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = "https://nith-campusconnect.pages.dev";
+
   return {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/results", "/login"],
+        allow: ["/", "/results", "/campus", "/login", "/privacy"],
       },
     ],
-    sitemap: `${BASE}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }
