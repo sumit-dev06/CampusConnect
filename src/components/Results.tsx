@@ -195,12 +195,15 @@ function ResultCard({ result }: { result: ResultRow }) {
   );
 }
 
-export default function Results() {
+import { useRouter } from "next/navigation";
+
+export default function Results({ initialRoll, initialData }: { initialRoll?: string; initialData?: ResultRow | null }) {
+  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialRoll || "");
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<ResultRow | null>(null);
+  const [result, setResult] = useState<ResultRow | null>(initialData || null);
   const [rdResults, setRdResults] = useState<ResultRow[]>([]);
   const [rdLoading, setRdLoading] = useState<string | null>(null);
   const [rdError, setRdError] = useState<string | null>(null);
@@ -290,8 +293,16 @@ export default function Results() {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    void loadRoll(query, "main");
+    if (query.trim()) {
+      router.push(`/results/${query.trim().toLowerCase()}`);
+    }
   };
+
+  useEffect(() => {
+    if (initialRoll && !initialData) {
+      void loadRoll(initialRoll, "main");
+    }
+  }, [initialRoll, initialData, loadRoll]);
 
   return (
     <div className="flex flex-col gap-6 pb-20 max-w-4xl mx-auto w-full">
@@ -373,7 +384,7 @@ export default function Results() {
             {recent.map((r) => (
               <button
                 key={r.roll_no}
-                onClick={() => setQuery(r.roll_no)}
+                onClick={() => router.push(`/results/${r.roll_no}`)}
                 className="px-4 py-2.5 bg-white/70 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-600 hover:bg-white hover:text-accent transition"
               >
                 {r.roll_no.toUpperCase()}
