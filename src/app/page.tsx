@@ -104,11 +104,11 @@ export default async function LandingPage() {
             </a>
           </div>
           {user ? (
-            <Link href="/dashboard" className="btn btn-ink px-5 py-2.5 text-sm">
+            <Link href="/dashboard" className="btn btn-ink px-3 py-1.5 text-xs sm:px-5 sm:py-2.5 sm:text-sm">
               Dashboard
             </Link>
           ) : (
-            <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">
+            <Link href="/login" className="btn btn-ink px-3 py-1.5 text-xs sm:px-5 sm:py-2.5 sm:text-sm">
               Sign in
             </Link>
           )}
