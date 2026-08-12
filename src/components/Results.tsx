@@ -212,6 +212,7 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
   
   const [leaderBatch, setLeaderBatch] = useState("25");
   const [leaderBranch, setLeaderBranch] = useState("BEC");
+  const [leaderSort, setLeaderSort] = useState<"cgpa" | "roll">("cgpa");
   const [leaderboard, setLeaderboard] = useState<ResultRow[]>([]);
   const [loadingLb, setLoadingLb] = useState(false);
 
@@ -268,16 +269,20 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
       
       if (data) {
         const sorted = data.sort((a, b) => {
-          const cgA = a.details.length ? parseFloat(cgValue([...a.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
-          const cgB = b.details.length ? parseFloat(cgValue([...b.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
-          return cgB - cgA;
+          if (leaderSort === "cgpa") {
+            const cgA = a.details.length ? parseFloat(cgValue([...a.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
+            const cgB = b.details.length ? parseFloat(cgValue([...b.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
+            return cgB - cgA;
+          } else {
+            return a.roll_no.localeCompare(b.roll_no);
+          }
         });
-        setLeaderboard(sorted.slice(0, 10));
+        setLeaderboard([...sorted]); // Remove the top 10 limit to show full directory
       }
       setLoadingLb(false);
     };
     fetchLb();
-  }, [leaderBatch, leaderBranch, supabase]);
+  }, [leaderBatch, leaderBranch, leaderSort, supabase]);
 
   const loadRoll = useCallback(
     async (roll: string, into: "main" | "rd") => {
@@ -339,8 +344,16 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) {
-      router.push(`/results/${query.trim().toLowerCase()}`);
+    const q = query.trim().toLowerCase();
+    if (q) {
+      if (q.match(/^\d{2}[a-z]{3,4}\d+$/)) {
+        router.push(`/results/${q}`);
+      } else if (suggestions.length > 0) {
+        // If they typed a name and hit enter, take them to the best match
+        setQuery(suggestions[0].roll_no);
+        setSuggestions([]);
+        router.push(`/results/${suggestions[0].roll_no}`);
+      }
     }
   };
 
@@ -407,20 +420,20 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
 
       {!result && !error && (
         <div className="card rounded-3xl p-6 sm:p-8">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="font-display font-bold text-2xl text-slate-900">Branch Leaderboard</h2>
-              <p className="text-slate-500 text-sm font-medium mt-1">Top 10 CGPAs by batch and branch.</p>
+              <h2 className="font-display font-bold text-2xl text-slate-900">Directory & Leaderboard</h2>
+              <p className="text-slate-500 text-sm font-medium mt-1">Explore all students by branch.</p>
             </div>
-            <div className="flex gap-2">
-              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
+            <div className="flex flex-wrap gap-2">
+              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
                 <option value="26">2026</option>
                 <option value="25">2025</option>
                 <option value="24">2024</option>
                 <option value="23">2023</option>
                 <option value="22">2022</option>
               </select>
-              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
+              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
                 <option value="BCS">CSE</option>
                 <option value="BEC">ECE</option>
                 <option value="BEE">EE</option>
@@ -430,32 +443,38 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
                 <option value="DCS">Dual CSE</option>
                 <option value="DEC">Dual ECE</option>
               </select>
+              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm font-bold text-accent" value={leaderSort} onChange={e => setLeaderSort(e.target.value as "cgpa" | "roll")}>
+                <option value="cgpa">Sort: Rank (CGPA)</option>
+                <option value="roll">Sort: Roll No.</option>
+              </select>
             </div>
           </div>
 
           {loadingLb ? (
              <div className="py-12 flex justify-center"><span className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" /></div>
           ) : (
-             <div className="space-y-2">
+             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
                {leaderboard.map((r, i) => {
                  const cg = r.details.length ? cgValue([...r.details].reverse().find(s => s.cgpi)?.cgpi || "") : "";
                  return (
                    <button key={r.roll_no} onClick={() => router.push(`/results/${r.roll_no}`)} className="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group">
                      <div className="flex items-center gap-4">
-                       <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>{i + 1}</span>
-                       <div>
-                         <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize">{r.student_name?.toLowerCase() || "Unknown"}</p>
+                       <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+                         {leaderSort === "cgpa" ? i + 1 : "-"}
+                       </span>
+                       <div className="min-w-0">
+                         <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
                          <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
                        </div>
                      </div>
-                     <div className="text-right">
-                       <p className="font-display font-bold text-xl text-accent leading-none">{cg}</p>
+                     <div className="text-right shrink-0">
+                       <p className="font-display font-bold text-xl text-accent leading-none">{cg || "N/A"}</p>
                        <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
                      </div>
                    </button>
                  );
                })}
-               {leaderboard.length === 0 && <p className="text-center text-slate-500 py-8 font-medium">No results found for this batch/branch yet.</p>}
+               {leaderboard.length === 0 && <p className="text-center text-slate-500 py-8 font-medium">No results found for this branch yet.</p>}
              </div>
           )}
         </div>
