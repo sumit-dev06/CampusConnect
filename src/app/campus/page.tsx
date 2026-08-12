@@ -16,6 +16,9 @@ export const metadata = {
     type: "website",
     locale: "en_IN",
   },
+  alternates: {
+    canonical: "/campus",
+  },
 };
 
 const JSON_LD = {

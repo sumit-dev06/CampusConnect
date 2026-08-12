@@ -18,6 +18,9 @@ export async function generateMetadata({ params }: { params: Promise<{ roll: str
   return {
     title,
     description: `Check the NIT Hamirpur semester result for ${roll}. Calculate CGPA and view rank instantly on CampusConnect.`,
+    alternates: {
+      canonical: `/results/${roll.toLowerCase()}`,
+    },
   };
 }
 

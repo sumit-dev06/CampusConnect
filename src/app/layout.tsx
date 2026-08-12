@@ -40,6 +40,20 @@ export const metadata: Metadata = {
     title: "CampusConnect | NIT Hamirpur Results",
     description: "Student-only platform for NIT Hamirpur. Results, announcements, marketplace and more.",
   },
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 export const runtime = "edge";
