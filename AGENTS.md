@@ -182,4 +182,5 @@ npm run scrape:campus # campus mirror: nith.ac.in notices + PDFs → campus_noti
 - Server-only calls (scraping, auth callback) via `@/lib/supabase/server`.
 - Tailwind utility classes inline; use the primitives in `globals.css` (`.btn*`, `.card`, `.input`, ...) before hand-rolling. Follow the Design system section above.
 - No comments in code unless asked.
+- **CRITICAL SEO RULE**: Do not delete or modify the Google Search Console verification meta tag (`google-site-verification`) in `src/app/layout.tsx`. Do not make any changes that could negatively harm search ranking or SEO without explicit user approval.
 - Keep this file, `README.md`, and `PROGRESS.md` in sync with reality after each major change.

@@ -19,6 +19,7 @@ const HOSTELS = [
   "Udaygiri Hostel",
   "Dhauladhar Hostel",
   "Vindhyachal Hostel",
+  "Himadri Hostel",
 ];
 
 type GoogleUser = {
