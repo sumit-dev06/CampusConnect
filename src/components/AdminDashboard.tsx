@@ -28,7 +28,7 @@ export default function AdminDashboard() {
     try {
       const data = await getAllUsersAsAdmin();
       if (data) setUsers(data);
-    } catch (err: Record<string, unknown> | null) {
+    } catch (err: unknown) {
       console.error(err);
     }
     setLoading(false);
@@ -45,8 +45,8 @@ export default function AdminDashboard() {
     try {
       await deleteUserAsAdmin(id);
       await loadUsers();
-    } catch (err: any) {
-      alert("Failed to delete user: " + err.message);
+    } catch (err: unknown) {
+      alert("Failed to delete user: " + (err instanceof Error ? err.message : String(err)));
     }
   };
 

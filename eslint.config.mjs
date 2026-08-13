@@ -11,7 +11,7 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   {
-    ignores: [".vercel/**", ".next/**", "out/**", "build/**", "test-search.js", "update-hostels.js"],
+    ignores: [".vercel/**", ".next/**", "out/**", "build/**", "test-search.js", "update-hostels.js", ".open-next/**"],
   },
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
