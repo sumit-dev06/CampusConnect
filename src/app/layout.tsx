@@ -27,6 +27,10 @@ export const metadata: Metadata = {
     "NITH marketplace",
     "NITH college notices"
   ],
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
   applicationName: "CampusConnect-nith",
   openGraph: {
     title: "CampusConnect | NIT Hamirpur Results & CG Calculator",

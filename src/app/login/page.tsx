@@ -11,11 +11,11 @@ import Logo from "@/components/Logo";
 const HOSTELS = [
   "Satpura Hostel",
   "Himgiri Hostel",
-  "Kailash Hostel (Girls)",
+  "Kailash Hostel",
   "Mani Mahesh Hostel",
   "Neelkanth Hostel",
-  "Parvati Hostel (Girls)",
-  "Ambika Hostel (Girls)",
+  "Parvati Hostel",
+  "Ambika Hostel",
   "Udaygiri Hostel",
   "Dhauladhar Hostel",
   "Vindhyachal Hostel",
@@ -94,6 +94,22 @@ function LoginContent() {
     if (!user) {
       setLoading(false);
       return;
+    }
+    
+    if (formData.username.trim()) {
+      const uname = formData.username.trim().toLowerCase();
+      const { data: existingUser } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("username", uname)
+        .neq("id", user.id)
+        .maybeSingle();
+        
+      if (existingUser) {
+        setError("This username is already taken. Please choose another one.");
+        setLoading(false);
+        return;
+      }
     }
     const { error } = await supabase
       .from("profiles")
