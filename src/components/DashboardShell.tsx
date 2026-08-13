@@ -64,6 +64,12 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
   const [isMobile, setIsMobile] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(true);
+
+  useEffect(() => {
+    const t = setTimeout(() => setShowWelcome(false), 3000);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -307,22 +313,31 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
         </header>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-8">
-          <div className="card rounded-2xl p-5 sm:p-6 mb-6 flex items-center justify-between gap-6 overflow-hidden">
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
-                {activeNav.id === "home" ? "Dashboard" : activeNav.label}
-              </p>
-              <h2 className="mt-1 font-display font-bold text-xl sm:text-2xl text-slate-900 tracking-tight truncate">
-                Hey {profile.full_name?.split(" ")[0] ?? "there"}, welcome back
-              </h2>
-              <p className="mt-1.5 text-sm font-semibold text-slate-400">
-                {profile.roll_no?.toUpperCase() ?? "Roll not set"} · {profile.hostel ?? "NIT Hamirpur"}
-              </p>
-            </div>
-            <div className="hidden md:block w-44 shrink-0 -rotate-2">
-              <CampusScene />
-            </div>
-          </div>
+          <AnimatePresence>
+            {showWelcome && (
+              <motion.div
+                initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                animate={{ opacity: 1, height: "auto", marginBottom: 24 }}
+                exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                className="card rounded-2xl p-5 sm:p-6 flex items-center justify-between gap-6 overflow-hidden"
+              >
+                <div className="min-w-0">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                    {activeNav.id === "home" ? "Dashboard" : activeNav.label}
+                  </p>
+                  <h2 className="mt-1 font-display font-bold text-xl sm:text-2xl text-slate-900 tracking-tight truncate">
+                    Hey {profile.full_name?.split(" ")[0] ?? "there"}, welcome back
+                  </h2>
+                  <p className="mt-1.5 text-sm font-semibold text-slate-400">
+                    {profile.roll_no?.toUpperCase() ?? "Roll not set"} · {profile.hostel ?? "NIT Hamirpur"}
+                  </p>
+                </div>
+                <div className="hidden md:block w-44 shrink-0 -rotate-2">
+                  <CampusScene />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <AnimatePresence mode="wait">
             <motion.div
