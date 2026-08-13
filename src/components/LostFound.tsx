@@ -134,11 +134,11 @@ export default function LostFound({ isAdmin = false }: { isAdmin?: boolean }) {
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this report?")) return;
-    let error: string | null = null;
+    let error: unknown = null;
     if (isAdmin) {
       try {
         await deleteReportAsAdmin(id);
-      } catch (e: string | null) {
+      } catch (e: unknown) {
         error = e;
       }
     } else {
