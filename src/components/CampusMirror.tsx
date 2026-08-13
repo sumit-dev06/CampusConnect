@@ -39,6 +39,33 @@ function formatDate(iso: string | null): string {
   return d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function NoticeItem({ n }: { n: CampusNoticeRow }) {
+  return (
+    <li>
+      <a
+        href={n.file_url ?? n.source_url}
+        target={n.file_url ? "_blank" : undefined}
+        rel="noreferrer"
+        className="flex items-start gap-3.5 p-3.5 rounded-2xl border border-slate-200/70 bg-white/70 hover:border-accent/40 hover:shadow-sm hover:-translate-y-px transition-all duration-200 group"
+      >
+        <span className="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+          <FileText className="w-5 h-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-accent transition-colors">
+            {n.title}
+          </span>
+          <span className="mt-1.5 flex items-center gap-2 text-[11px] font-bold text-slate-400">
+            {n.notice_date && <span>{formatDate(n.notice_date)}</span>}
+            {n.file_url && <span className="text-emerald-600">Mirrored PDF</span>}
+          </span>
+        </span>
+        <ExternalLink className="w-4 h-4 text-slate-300 group-hover:text-accent shrink-0 mt-1 transition-colors" />
+      </a>
+    </li>
+  );
+}
+
 export default function CampusMirror({ notices }: { notices: CampusNoticeRow[] }) {
   const [active, setActive] = useState<(typeof TABS)[number]["id"]>("announcements");
 
@@ -98,56 +125,71 @@ export default function CampusMirror({ notices }: { notices: CampusNoticeRow[] }
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.ul
+        <motion.div
           key={active}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-          className="px-5 sm:px-7 pb-5 sm:pb-6 space-y-2.5"
+          className="px-5 sm:px-7 pb-5 sm:pb-6"
         >
           {current.items.length === 0 && (
-            <li className="py-10 text-center text-sm font-semibold text-slate-400">
-              Nothing here yet. Run <code className="bg-slate-100 rounded px-1.5 py-0.5">npm run scrape:campus</code> to fill this section.
-            </li>
+            <div className="py-10 text-center text-sm font-semibold text-slate-400">
+              No updates available at the moment.
+            </div>
           )}
-          {current.items.slice(0, 8).map((n) => (
-            <li key={n.id}>
-              <a
-                href={n.file_url ?? n.source_url}
-                target={n.file_url ? "_blank" : undefined}
-                rel="noreferrer"
-                className="flex items-start gap-3.5 p-3.5 rounded-2xl border border-slate-200/70 bg-white/70 hover:border-accent/40 hover:shadow-sm hover:-translate-y-px transition-all duration-200 group"
-              >
-                <span className="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
-                  <FileText className="w-5 h-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-accent transition-colors">
-                    {n.title}
-                  </span>
-                  <span className="mt-1.5 flex items-center gap-2 text-[11px] font-bold text-slate-400">
-                    {n.notice_date && <span>{formatDate(n.notice_date)}</span>}
-                    {n.file_url && <span className="text-emerald-600">Mirrored PDF</span>}
-                  </span>
-                </span>
-                <ExternalLink className="w-4 h-4 text-slate-300 group-hover:text-accent shrink-0 mt-1 transition-colors" />
-              </a>
-            </li>
-          ))}
-          {current.items.length > 8 && (
-            <li className="text-center pt-1">
-              <a
-                href="https://nith.ac.in"
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm font-bold text-accent hover:text-accent-deep transition-colors"
-              >
-                View all {current.items.length} on nith.ac.in
-              </a>
-            </li>
-          )}
-        </motion.ul>
+          
+          {(() => {
+            if (current.items.length === 0) return null;
+            
+            // Grouping logic for Syllabus
+            if (active === "syllabus") {
+              const grouped: Record<string, CampusNoticeRow[]> = {
+                "B.Tech / B.Arch": [],
+                "M.Tech / M.Arch": [],
+                "Dual Degree": [],
+                "Other Programs": [],
+                "General": []
+              };
+              
+              current.items.forEach(item => {
+                const t = item.title.toLowerCase();
+                if (t.includes("b.tech") || t.includes("b.arch") || t.includes("bachelor") || t.includes("ug")) {
+                  grouped["B.Tech / B.Arch"].push(item);
+                } else if (t.includes("m.tech") || t.includes("m.arch") || t.includes("master") || t.includes("pg") || t.includes("mtech")) {
+                  grouped["M.Tech / M.Arch"].push(item);
+                } else if (t.includes("dual degree") || t.includes("dual")) {
+                  grouped["Dual Degree"].push(item);
+                } else if (t.includes("mba") || t.includes("m.sc") || t.includes("msc") || t.includes("phd") || t.includes("ph.d")) {
+                  grouped["Other Programs"].push(item);
+                } else {
+                  grouped["General"].push(item);
+                }
+              });
+
+              return (
+                <div className="space-y-8">
+                  {Object.entries(grouped).filter(([_, arr]) => arr.length > 0).map(([groupName, items]) => (
+                    <div key={groupName}>
+                      <h3 className="font-display font-bold text-lg text-slate-900 mb-3">{groupName}</h3>
+                      <ul className="space-y-2.5">
+                        {items.map(n => <NoticeItem key={n.id} n={n} />)}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              );
+            }
+            
+            // For other tabs, just list them (they are already sorted by position/date)
+            // But we will remove the artificial 8 limit so users can actually see everything.
+            return (
+              <ul className="space-y-2.5">
+                {current.items.map(n => <NoticeItem key={n.id} n={n} />)}
+              </ul>
+            );
+          })()}
+        </motion.div>
       </AnimatePresence>
     </div>
   );
