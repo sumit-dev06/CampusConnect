@@ -6,13 +6,13 @@ import { CornerIllo } from "@/components/Illustrations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "Explore NITH | CampusConnect",
+  title: "Explore NITH Clubs & Societies | CampusConnect",
   description:
-    "Discover all the technical clubs, cultural societies, major fests, and events at NIT Hamirpur. Your complete guide to NIMBUS, Hill'ffair, and campus life.",
+    "Discover all the technical clubs, cultural societies, major fests, and events at NIT Hamirpur. Your complete guide to NIMBUS, Hill'ffair, best nits, nit hamirpur ranking, and campus placement nit hamirpur stats.",
   openGraph: {
-    title: "Explore NITH | CampusConnect",
+    title: "Explore NITH Clubs & Societies | CampusConnect",
     description:
-      "Discover all the technical clubs, cultural societies, major fests, and events at NIT Hamirpur.",
+      "Discover all the technical clubs, cultural societies, major fests, and events at NIT Hamirpur. Your complete guide to NIMBUS, Hill'ffair, best nits, nit hamirpur ranking, and campus placement nit hamirpur stats.",
     type: "website",
     locale: "en_IN",
   },

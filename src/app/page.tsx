@@ -68,28 +68,36 @@ export default async function LandingPage() {
               mainEntity: [
                 {
                   "@type": "Question",
-                  name: "What is Campus Connect NIT Hamirpur?",
+                  name: "What is CampusConnect NITH?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "CampusConnect is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates the official NITH semester results, a student marketplace, a lost and found hub, and a technical discussion forum into a single dashboard for B.Tech, M.Tech, B.Arch, and PhD students.",
+                    text: "The CampusConnect app is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates everything you need: a nit hamirpur portal mirror for academic updates, a fast way to check NITH results, and a student marketplace. It is the best place to track NIT Hamirpur grading system updates and connect with the community.",
                   },
                 },
                 {
                   "@type": "Question",
-                  name: "How do the NITH Results work?",
+                  name: "How to see semester results of NIT Hamirpur?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "We maintain a cached, highly optimized mirror of the official results.nith.ac.in portal. You can check your NIT Hamirpur college results, calculate your CGPA, and track your semester-wise academic rank instantly.",
+                    text: "Checking your nith semester results is instant on our platform. We maintain a highly optimized mirror of the official results portal. Simply enter your roll number to view your college result nit hamirpur. You can also securely calculate your cg nit hamirpur style using our built-in target CG calculator, which automatically understands the NIT Hamirpur grading system.",
                   },
                 },
                 {
                   "@type": "Question",
-                  name: "How can I join clubs and societies at NIT Hamirpur?",
+                  name: "Where can I find NITH academic notices and syllabus?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "You can discover all active clubs and technical societies through the Explore NITH directory on CampusConnect. Find their focus areas, social media handles, and learn about the differences between year-round societies and fest-focused technical clubs participating in NIMBUS.",
+                    text: "Our College Corner caches the NITH latest announcements and NITH academic notices so they load instantly even if the main site is down. You can seamlessly browse the NIT Hamirpur academic calendar, check the NIT Hamirpur class timetable, and download your complete NIT Hamirpur syllabus directly from the dashboard.",
                   },
                 },
+                {
+                  "@type": "Question",
+                  name: "Why choose NIT Hamirpur?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "As one of the best NITs in India, the nit hamirpur ranking consistently places it among top engineering institutions. With excellent campus placement nit hamirpur statistics and affordable nit hamirpur fees, it offers incredible ROI. Platforms like NITH Campus Connect (Campus Connect NIT Hamirpur) make student life even better by connecting you with seniors and batchmates.",
+                  },
+                }
               ],
             },
           ]),
@@ -415,27 +423,27 @@ export default async function LandingPage() {
             </h2>
             <div className="space-y-6">
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">What is Campus Connect NIT Hamirpur?</h3>
+                <h3 className="font-bold text-lg text-slate-900">What is CampusConnect NITH?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  CampusConnect is the ultimate student-built platform for the <strong>National Institute of Technology, Hamirpur</strong>. Whether you are pursuing a B.Tech in Computer Science, M.Tech in Mechanical Engineering, Bachelor of Architecture (B.Arch), or a PhD, this platform is built to unite the college. It integrates the official NITH semester results, a student marketplace, a lost and found hub, and a technical discussion forum (Tech Corner) into a single, unified dashboard.
+                  The <strong>CampusConnect app</strong> is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates everything you need: a <strong>nit hamirpur portal</strong> mirror for academic updates, a fast way to check <strong>NITH results</strong>, and a student marketplace. It is the best place to track <strong>NIT Hamirpur grading system</strong> updates and connect with the community.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">How do the NITH Results work?</h3>
+                <h3 className="font-bold text-lg text-slate-900">How to see semester results of NIT Hamirpur?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  We maintain a cached, highly optimized mirror of the official <code>results.nith.ac.in</code> portal. This means you can check your NIT Hamirpur college results, calculate your CGPA, and track your semester-wise academic rank instantly, even during peak server loads when the main NITH website is down. The result database covers all engineering, architecture, and science departments at NIT Hamirpur.
+                  Checking your <strong>nith semester results</strong> is instant on our platform. We maintain a highly optimized mirror of the official results portal. Simply enter your roll number to view your <strong>college result nit hamirpur</strong>. You can also securely <strong>calculate your cg nit hamirpur</strong> style using our built-in target CG calculator, which automatically understands the <strong>NIT Hamirpur grading system</strong>.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">Who can use the Tech Corner and Marketplace?</h3>
+                <h3 className="font-bold text-lg text-slate-900">Where can I find NITH academic notices and syllabus?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  The Tech Corner and Marketplace are exclusive to verified students of NIT Hamirpur. You must sign in using your official college Google account. In the Tech Corner, you can discuss algorithms, share your <code>github.com</code> repositories, find hackathon teammates, or ask for resume reviews. In the Marketplace, you can buy or sell textbooks, engineering drawing instruments, lab coats, and electronics directly with your batchmates.
+                  Our College Corner caches the <strong>NITH latest announcements</strong> and <strong>NITH academic notices</strong> so they load instantly even if the main site is down. You can seamlessly browse the <strong>NIT Hamirpur academic calendar</strong>, check the <strong>NIT Hamirpur class timetable</strong>, and download your complete <strong>NIT Hamirpur syllabus</strong> directly from the dashboard.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">Is this affiliated with the National Institute of Technology Hamirpur administration?</h3>
+                <h3 className="font-bold text-lg text-slate-900">Why choose NIT Hamirpur?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  No, CampusConnect is an independent, open-source initiative built entirely by students, for students. While it relies on publicly available data from the college portal (like the NITH semester results and academic notices), it is not officially managed by the NITH administration. It operates as a secure, decentralized tool for the campus community.
+                  As one of the <strong>best NITs</strong> in India, the <strong>nit hamirpur ranking</strong> consistently places it among top engineering institutions. With excellent <strong>campus placement nit hamirpur</strong> statistics and affordable <strong>nit hamirpur fees</strong>, it offers incredible ROI. Platforms like <strong>NITH Campus Connect</strong> (Campus Connect NIT Hamirpur) make student life even better by connecting you with seniors and batchmates.
                 </p>
               </div>
             </div>
@@ -476,6 +484,9 @@ export default async function LandingPage() {
 
       <footer className="py-8 text-center text-xs font-semibold text-slate-400">
         CampusConnect · NIT Hamirpur
+        <span className="block mt-1 text-[10px] text-slate-300">
+          Created by Sumit Singh, NIT Hamirpur
+        </span>
       </footer>
     </div>
   );

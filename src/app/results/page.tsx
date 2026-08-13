@@ -8,11 +8,11 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = {
   title: "NIT Hamirpur Results & CGPA Calculator | NITH Semester Results",
   description:
-    "Learn everything about nith results. Comprehensive guide covering key concepts, best practices, and actionable tips. Check your NITH semester results and CGPA.",
+    "Looking for how to see semester results of nit hamirpur? Check your nith result instantly on the NITH Campus Connect portal. Enter your roll number for your college result nit hamirpur and calculate your cg nit hamirpur style.",
   openGraph: {
     title: "NIT Hamirpur Results & CGPA Calculator | Campus Connect NITH",
     description:
-      "Learn everything about nith results. Comprehensive guide covering key concepts, best practices, and actionable tips. Check your NITH semester results and CGPA.",
+      "Looking for how to see semester results of nit hamirpur? Check your nith result instantly on the NITH Campus Connect portal. Enter your roll number for your college result nit hamirpur and calculate your cg nit hamirpur style.",
     type: "website",
     locale: "en_IN",
   },

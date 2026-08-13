@@ -8,11 +8,11 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = {
   title: "College Corner | CampusConnect NITH",
   description:
-    "Announcements, academic notices, exam schedules, syllabus PDFs and timetables from NIT Hamirpur, mirrored and cached so they work even when nith.ac.in is down.",
+    "Find NITH latest announcements, NITH academic notices, exam schedules, NIT Hamirpur syllabus, NIT Hamirpur academic calendar, and NIT Hamirpur class timetable mirrored directly from the nit hamirpur portal.",
   openGraph: {
     title: "College Corner | CampusConnect NITH",
     description:
-      "NIT Hamirpur announcements, syllabus and timetables, mirrored from nith.ac.in.",
+      "Find NITH latest announcements, NITH academic notices, exam schedules, NIT Hamirpur syllabus, NIT Hamirpur academic calendar, and NIT Hamirpur class timetable mirrored directly from the nit hamirpur portal.",
     type: "website",
     locale: "en_IN",
   },
