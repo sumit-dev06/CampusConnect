@@ -14,6 +14,13 @@ CampusConnect is an unofficial student-run platform offering a marketplace, resu
 ## Access Policy
 The platform is accessible exclusively to students of NIT Hamirpur using their official institute Google account (`@nith.ac.in` / `@am.nith.ac.in`).
 
+## Useful Links
+- [CampusConnect Homepage](https://nith-campusconnect.pages.dev/)
+- [NIT Hamirpur Results Portal](https://nith-campusconnect.pages.dev/results)
+- [College Corner / Campus Mirror](https://nith-campusconnect.pages.dev/campus)
+- [Explore Clubs & Societies](https://nith-campusconnect.pages.dev/explore)
+- [Official NIT Hamirpur Website](https://nith.ac.in)
+
 ## Contact
 Email: contact@campusconnect.in
-Website: https://nith-campusconnect.pages.dev
+Website: [https://nith-campusconnect.pages.dev](https://nith-campusconnect.pages.dev)
