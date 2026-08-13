@@ -343,12 +343,12 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
               />
               <div className="grid grid-cols-2 gap-4">
                 <input
-                  type="number"
-                  min="0"
-                  step="any"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   placeholder="Price (₹0 = free)"
                   value={form.price}
-                  onChange={(e) => setForm({ ...form, price: e.target.value })}
+                  onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^0-9]/g, '') })}
                   className="input"
                 />
                 <select

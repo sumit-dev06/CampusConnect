@@ -29,7 +29,6 @@ import ProfileSection from "@/components/ProfileSection";
 import NotificationsBell from "@/components/NotificationsBell";
 import AdminDashboard from "@/components/AdminDashboard";
 import Logo from "@/components/Logo";
-import Lamp from "@/components/Lamp";
 import { CampusScene } from "@/components/Illustrations";
 
 type Profile = {
@@ -233,7 +232,6 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
           </div>
 
           <div className="flex items-center gap-2">
-            <Lamp />
             <NotificationsBell />
             <div className="relative">
               <button

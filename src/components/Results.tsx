@@ -28,7 +28,7 @@ const cgValue = (cgpi: string) => {
   return m ? m[1] : cgpi;
 };
 
-function ResultCard({ result }: { result: ResultRow }) {
+function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalculator?: boolean }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [target, setTarget] = useState("");
 
@@ -131,62 +131,64 @@ function ResultCard({ result }: { result: ResultRow }) {
             )}
           </div>
         ))}
-        <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <p className="font-display font-bold text-slate-900">Target CG calculator</p>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Set the overall CG you want, see what SGPI you need in Sem {nextSem}.
-              </p>
-            </div>
-            <span className="hidden sm:inline-flex w-10 h-10 rounded-xl bg-white border border-slate-200 text-accent items-center justify-center shrink-0">
-              <Target className="w-5 h-5" />
-            </span>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3 mt-4">
-            <input
-              type="number"
-              inputMode="decimal"
-              min={0}
-              max={10}
-              step={0.01}
-              value={target}
-              onChange={(e) => setTarget(e.target.value)}
-              placeholder="Target CG, e.g. 9.0"
-              className="input flex-1"
-              aria-label="Target overall CG"
-            />
-            <span className="text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-3 text-center">
-              Current:{" "}
-              <span className="text-accent font-bold">
-                {completedSems > 0 ? (sumSgpi / completedSems).toFixed(2) : "-"}
+        {!hideCalculator && (
+          <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-display font-bold text-slate-900">Target CG calculator</p>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">
+                  Set the overall CG you want, see what SGPI you need in Sem {nextSem}.
+                </p>
+              </div>
+              <span className="hidden sm:inline-flex w-10 h-10 rounded-xl bg-white border border-slate-200 text-accent items-center justify-center shrink-0">
+                <Target className="w-5 h-5" />
               </span>
-            </span>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 mt-4">
+              <input
+                type="number"
+                inputMode="decimal"
+                min={0}
+                max={10}
+                step={0.01}
+                value={target}
+                onChange={(e) => setTarget(e.target.value)}
+                placeholder="Target CG, e.g. 9.0"
+                className="input flex-1"
+                aria-label="Target overall CG"
+              />
+              <span className="text-sm font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl px-4 py-3 text-center">
+                Current:{" "}
+                <span className="text-accent font-bold">
+                  {completedSems > 0 ? (sumSgpi / completedSems).toFixed(2) : "-"}
+                </span>
+              </span>
+            </div>
+            {targetCalc && (
+              <p className="mt-4 text-sm font-semibold text-slate-700">
+                {targetCalc.required > 10 ? (
+                  <>
+                    Not achievable. The best overall you can reach after Sem {nextSem} is{" "}
+                    <span className="text-accent font-bold">{targetCalc.maxReachable.toFixed(2)}</span>{" "}
+                    (needs a perfect 10 in Sem {nextSem}).
+                  </>
+                ) : targetCalc.required <= 0 ? (
+                  <>
+                    Already achieved. Even a{" "}
+                    <span className="text-accent font-bold">0 SGPI</span> in Sem {nextSem} keeps you at{" "}
+                    {(sumSgpi / (completedSems + 1)).toFixed(2)} overall.
+                  </>
+                ) : (
+                  <>
+                    You need <span className="text-accent font-bold">{targetCalc.required.toFixed(2)} SGPI</span>{" "}
+                    in Sem {nextSem} to finish with an overall CG of{" "}
+                    <span className="text-accent font-bold">{targetValue.toFixed(2)}</span>.
+                  </>
+                )}
+              </p>
+            )}
           </div>
-          {targetCalc && (
-            <p className="mt-4 text-sm font-semibold text-slate-700">
-              {targetCalc.required > 10 ? (
-                <>
-                  Not achievable. The best overall you can reach after Sem {nextSem} is{" "}
-                  <span className="text-accent font-bold">{targetCalc.maxReachable.toFixed(2)}</span>{" "}
-                  (needs a perfect 10 in Sem {nextSem}).
-                </>
-              ) : targetCalc.required <= 0 ? (
-                <>
-                  Already achieved. Even a{" "}
-                  <span className="text-accent font-bold">0 SGPI</span> in Sem {nextSem} keeps you at{" "}
-                  {(sumSgpi / (completedSems + 1)).toFixed(2)} overall.
-                </>
-              ) : (
-                <>
-                  You need <span className="text-accent font-bold">{targetCalc.required.toFixed(2)} SGPI</span>{" "}
-                  in Sem {nextSem} to finish with an overall CG of{" "}
-                  <span className="text-accent font-bold">{targetValue.toFixed(2)}</span>.
-                </>
-              )}
-            </p>
-          )}
-        </div>
+        )}
         <p className="text-[11px] text-slate-400 font-semibold">
           Source: results.nith.ac.in · fetched {new Date(result.fetched_at).toLocaleString()}
         </p>
@@ -303,9 +305,7 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
         if (into === "main") {
           setResult(row);
         } else {
-          setRdResults((prev) =>
-            prev.some((r) => r.roll_no === row.roll_no) ? prev : [...prev, row]
-          );
+          setRdResults([row]);
         }
       };
 
@@ -504,7 +504,7 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
         </p>
       )}
       {rdResults.map((r) => (
-        <ResultCard key={r.roll_no} result={r} />
+        <ResultCard key={r.roll_no} result={r} hideCalculator={true} />
       ))}
 
       {recent.length > 0 && (
