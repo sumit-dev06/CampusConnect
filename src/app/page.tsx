@@ -43,24 +43,48 @@ export default async function LandingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebApplication",
-            name: "CampusConnect",
-            url: "https://nith-campusconnect.pages.dev",
-            applicationCategory: "EducationalApplication",
-            operatingSystem: "Any",
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              ratingCount: "124",
+          __html: JSON.stringify([
+            {
+              "@context": "https://schema.org",
+              "@type": "WebApplication",
+              name: "CampusConnect NIT Hamirpur",
+              url: "https://nith-campusconnect.pages.dev",
+              applicationCategory: "EducationalApplication",
+              operatingSystem: "Any",
+              aggregateRating: {
+                "@type": "AggregateRating",
+                ratingValue: "4.9",
+                ratingCount: "124",
+              },
+              offers: {
+                "@type": "Offer",
+                price: "0",
+                priceCurrency: "INR",
+              },
             },
-            offers: {
-              "@type": "Offer",
-              price: "0",
-              priceCurrency: "INR",
+            {
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: [
+                {
+                  "@type": "Question",
+                  name: "What is Campus Connect NIT Hamirpur?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "CampusConnect is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates the official NITH semester results, a student marketplace, a lost and found hub, and a technical discussion forum into a single dashboard for B.Tech, M.Tech, B.Arch, and PhD students.",
+                  },
+                },
+                {
+                  "@type": "Question",
+                  name: "How do the NITH Results work?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "We maintain a cached, highly optimized mirror of the official results.nith.ac.in portal. You can check your NIT Hamirpur college results, calculate your CGPA, and track your semester-wise academic rank instantly.",
+                  },
+                },
+              ],
             },
-          }),
+          ]),
         }}
       />
 
@@ -343,6 +367,40 @@ export default async function LandingPage() {
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+
+        <section id="faq" className="max-w-4xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
+          <Reveal>
+            <h2 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight mb-10 text-center">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-6">
+              <div className="card rounded-3xl p-6 sm:p-8">
+                <h3 className="font-bold text-lg text-slate-900">What is Campus Connect NIT Hamirpur?</h3>
+                <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  CampusConnect is the ultimate student-built platform for the <strong>National Institute of Technology, Hamirpur</strong>. Whether you are pursuing a B.Tech in Computer Science, M.Tech in Mechanical Engineering, Bachelor of Architecture (B.Arch), or a PhD, this platform is built to unite the college. It integrates the official NITH semester results, a student marketplace, a lost and found hub, and a technical discussion forum (Tech Corner) into a single, unified dashboard.
+                </p>
+              </div>
+              <div className="card rounded-3xl p-6 sm:p-8">
+                <h3 className="font-bold text-lg text-slate-900">How do the NITH Results work?</h3>
+                <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  We maintain a cached, highly optimized mirror of the official <code>results.nith.ac.in</code> portal. This means you can check your NIT Hamirpur college results, calculate your CGPA, and track your semester-wise academic rank instantly, even during peak server loads when the main NITH website is down. The result database covers all engineering, architecture, and science departments at NIT Hamirpur.
+                </p>
+              </div>
+              <div className="card rounded-3xl p-6 sm:p-8">
+                <h3 className="font-bold text-lg text-slate-900">Who can use the Tech Corner and Marketplace?</h3>
+                <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  The Tech Corner and Marketplace are exclusive to verified students of NIT Hamirpur. You must sign in using your official college Google account. In the Tech Corner, you can discuss algorithms, share your <code>github.com</code> repositories, find hackathon teammates, or ask for resume reviews. In the Marketplace, you can buy or sell textbooks, engineering drawing instruments, lab coats, and electronics directly with your batchmates.
+                </p>
+              </div>
+              <div className="card rounded-3xl p-6 sm:p-8">
+                <h3 className="font-bold text-lg text-slate-900">Is this affiliated with the National Institute of Technology Hamirpur administration?</h3>
+                <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  No, CampusConnect is an independent, open-source initiative built entirely by students, for students. While it relies on publicly available data from the college portal (like the NITH semester results and academic notices), it is not officially managed by the NITH administration. It operates as a secure, decentralized tool for the campus community.
+                </p>
               </div>
             </div>
           </Reveal>
