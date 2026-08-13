@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { User, GraduationCap, Building2, Phone, AtSign, Check } from "lucide-react";
-import { motion } from "motion/react";
+import { User, GraduationCap, Building2, Phone, AtSign } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import Logo from "@/components/Logo";
 
@@ -37,7 +36,7 @@ function LoginContent() {
   const [signingIn, setSigningIn] = useState(false);
   const [error, setError] = useState(searchParams.get("error"));
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
-  const [showOnboarding, setShowOnboarding] = useState(searchParams.get("onboard") === "true");
+  const showOnboarding = searchParams.get("onboard") === "true";
   const [formData, setFormData] = useState({
     fullName: "",
     username: "",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, AlertCircle, ChevronDown, GraduationCap, Target } from "lucide-react";
+import { Search, AlertCircle, ChevronDown, Target } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import RollDecoder from "./RollDecoder";
 

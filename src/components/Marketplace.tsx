@@ -168,11 +168,11 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this listing?")) return;
-    let error = null;
+    let error: unknown = null;
     if (isAdmin) {
       try {
         await deleteItemAsAdmin(id);
-      } catch (e: any) {
+      } catch (e: unknown) {
         error = e;
       }
     } else {

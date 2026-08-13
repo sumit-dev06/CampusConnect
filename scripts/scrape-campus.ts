@@ -14,7 +14,6 @@ import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import {
   CAMPUS_SOURCES,
-  NITH_BASE,
   scrapeCampusSource,
   scrapeHomepageSections,
   type CampusNotice,
@@ -22,6 +21,7 @@ import {
 
 const MAX_PDF_BYTES = 15 * 1024 * 1024;
 const BUCKET = "campus-docs";
+const DB_TABLE = 'campus_notices';
 
 function loadEnv() {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL && existsSync(".env")) {

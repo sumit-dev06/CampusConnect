@@ -28,7 +28,7 @@ export default function AdminDashboard() {
     try {
       const data = await getAllUsersAsAdmin();
       if (data) setUsers(data);
-    } catch (err) {
+    } catch (err: Record<string, unknown> | null) {
       console.error(err);
     }
     setLoading(false);
