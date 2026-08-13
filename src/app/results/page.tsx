@@ -6,13 +6,13 @@ import { ResultsIllo } from "@/components/Illustrations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "NITH Results & CG Calculator",
+  title: "NIT Hamirpur Results & CGPA Calculator | NITH Semester Results",
   description:
-    "Search NIT Hamirpur semester-wise results, calculate CGPA, and view your rank/percentile instantly.",
+    "Check NIT Hamirpur (NITH) semester results instantly. Search exam results by roll number, calculate CGPA, and view college rank at Campus Connect NIT Hamirpur.",
   openGraph: {
-    title: "NITH Results & CG Calculator | CampusConnect",
+    title: "NIT Hamirpur Results & CGPA Calculator | Campus Connect NITH",
     description:
-      "Search NIT Hamirpur semester-wise results, calculate CGPA, and view your rank/percentile instantly.",
+      "Check NIT Hamirpur (NITH) semester results instantly. Search exam results by roll number, calculate CGPA, and view college rank at Campus Connect.",
     type: "website",
     locale: "en_IN",
   },
@@ -24,7 +24,7 @@ export const metadata = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "CampusConnect Results & CG Calculator",
+  name: "NIT Hamirpur Results & CGPA Calculator",
   applicationCategory: "EducationalApplication",
   operatingSystem: "Any",
   aggregateRating: {
@@ -33,7 +33,7 @@ const JSON_LD = {
     ratingCount: "142",
   },
   description:
-    "Search NIT Hamirpur exam results by roll number. Cached copy of the official NITH results portal with CGPA calculation.",
+    "Search NIT Hamirpur exam results by roll number. Cached copy of the official NITH semester results portal with CGPA calculation and rank predictor.",
   url: "https://nith-campusconnect.pages.dev/results",
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
 };
