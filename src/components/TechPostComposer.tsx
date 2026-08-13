@@ -40,12 +40,14 @@ const PRESET_TAGS = [
 export default function TechPostComposer({
   onClose,
   onPosted,
+  initialType = "discussion",
 }: {
   onClose: () => void;
   onPosted: (postId: string, isCollab: boolean) => void;
+  initialType?: PostType;
 }) {
   const supabase = createClient();
-  const [type, setType] = useState<PostType>("discussion");
+  const [type, setType] = useState<PostType>(initialType);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [tags, setTags] = useState<string[]>([]);

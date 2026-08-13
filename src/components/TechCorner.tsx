@@ -347,7 +347,10 @@ export default function TechCorner({ initialPostId = null, isAdmin = false }: { 
                 {filter === "all" ? "No posts yet." : "Nothing in this tab yet."}
               </p>
               <p className="text-sm text-slate-400 font-medium mt-1">
-                Start a discussion, or share what you are building today.
+                {filter === "all" && "Start a discussion, or share what you are building today."}
+                {filter === "discussion" && "Start a new discussion and talk to the community."}
+                {filter === "build" && "Share your latest project or build log here."}
+                {filter === "collab" && "Looking for teammates? Post a collab request."}
               </p>
             </div>
           ) : (
@@ -413,6 +416,7 @@ export default function TechCorner({ initialPostId = null, isAdmin = false }: { 
 
       {composerOpen && (
         <TechPostComposer
+          initialType={filter === "all" ? "discussion" : filter}
           onClose={() => setComposerOpen(false)}
           onPosted={async (postId, isCollab) => {
             setComposerOpen(false);
