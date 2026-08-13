@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     default: "CampusConnect | NIT Hamirpur Results, CG Calculator & Rank Predictor",
     template: "%s | CampusConnect"
   },
-  description: "Check NIT Hamirpur (NITH) semester results, CGPA/CG calculator, rank & percentile breakdown. Join the campus marketplace, tech corner, and lost & found.",
+  description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
   keywords: [
     "NITH results", 
     "NIT Hamirpur results", 
@@ -27,18 +27,19 @@ export const metadata: Metadata = {
     "NITH marketplace",
     "NITH college notices"
   ],
+  applicationName: "CampusConnect-nith",
   openGraph: {
     title: "CampusConnect | NIT Hamirpur Results & CG Calculator",
-    description: "Check NIT Hamirpur semester results, CGPA calculator, rank/percentile breakdown, and student marketplace.",
+    description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
     url: "https://nith-campusconnect.pages.dev",
-    siteName: "CampusConnect",
+    siteName: "CampusConnect-nith",
     locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "CampusConnect | NIT Hamirpur Results",
-    description: "Student-only platform for NIT Hamirpur. Results, announcements, marketplace and more.",
+    description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
   },
   alternates: {
     canonical: "/",
@@ -75,10 +76,11 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "CampusConnect",
+              name: "CampusConnect-nith",
+              alternateName: "CampusConnect",
               url: "https://nith-campusconnect.pages.dev",
               description:
-                "NIT Hamirpur results, CGPA calculator, and rank/percentile tool for NITH students.",
+                "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
             }),
           }}
         />
