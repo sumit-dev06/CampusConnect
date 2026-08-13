@@ -23,11 +23,8 @@ export default function Hero({ hasUser }: { hasUser?: boolean }) {
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-12 sm:pb-20">
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-8 items-center">
-        <motion.div variants={container} initial="hidden" animate="show" className="max-w-2xl">
-          <motion.h1
-            variants={item}
-            className="font-display font-bold text-5xl sm:text-6xl lg:text-[4.4rem] tracking-tight leading-[1.02] text-slate-900"
-          >
+        <div className="max-w-2xl">
+          <h1 className="font-display font-bold text-5xl sm:text-6xl lg:text-[4.4rem] tracking-tight leading-[1.02] text-slate-900 animate-fade-in-up">
             NIT Hamirpur
             <br />
             <span className="relative inline-block">
@@ -36,18 +33,15 @@ export default function Hero({ hasUser }: { hasUser?: boolean }) {
                 aria-hidden
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 0.7, delay: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.7, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
                 className="absolute left-0 -bottom-2 h-1.5 w-full origin-left rounded-full bg-accent/20"
               />
             </span>
-          </motion.h1>
-          <motion.p
-            variants={item}
-            className="mt-6 text-lg sm:text-xl text-slate-600 font-medium leading-relaxed max-w-xl"
-          >
+          </h1>
+          <p className="mt-6 text-lg sm:text-xl text-slate-600 font-medium leading-relaxed max-w-xl animate-fade-in-up" style={{ animationDelay: '150ms' }}>
             Check NITH semester results, calculate your CGPA, join the campus marketplace, and discuss in the tech corner. One place for the whole college.
-          </motion.p>
-          <motion.div variants={item} className="mt-8 flex flex-col sm:flex-row gap-3">
+          </p>
+          <div className="mt-8 flex flex-col sm:flex-row gap-3 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>
               {hasUser ? (
                 <Link href="/dashboard" className="btn btn-ink px-7 py-3.5 text-base">
@@ -66,8 +60,8 @@ export default function Hero({ hasUser }: { hasUser?: boolean }) {
                 See what&apos;s inside
               </a>
             </motion.div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 34, rotate: -2 }}
