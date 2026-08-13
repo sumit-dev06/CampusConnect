@@ -51,11 +51,20 @@ export const metadata: Metadata = {
     siteName: "CampusConnect-nith",
     locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: "https://nith-campusconnect.pages.dev/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CampusConnect NIT Hamirpur",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "CampusConnect | NIT Hamirpur Results",
     description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
+    images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {
     canonical: "/",
@@ -68,7 +77,6 @@ export const metadata: Metadata = {
       follow: true,
       "max-video-preview": -1,
       "max-image-preview": "large",
-      "max-snippet": -1,
     },
   },
   other: {

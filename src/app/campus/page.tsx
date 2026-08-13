@@ -99,8 +99,18 @@ export default async function CampusPage() {
         <CampusMirror notices={notices} />
       </main>
 
-      <footer className="py-8 text-center text-xs font-semibold text-slate-400">
-        CampusConnect · NIT Hamirpur
+      <footer className="py-8 border-t border-slate-200/50 mt-10">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-xs font-semibold text-slate-400">
+            CampusConnect · NIT Hamirpur
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+            <Link href="/#faq" className="hover:text-slate-900 transition">About</Link>
+            <Link href="mailto:contact@campusconnect.in" className="hover:text-slate-900 transition">Contact</Link>
+            <Link href="/privacy" className="hover:text-slate-900 transition">Privacy Policy</Link>
+            <Link href="/privacy" className="hover:text-slate-900 transition">Terms of Service</Link>
+          </div>
+        </div>
       </footer>
     </div>
   );
