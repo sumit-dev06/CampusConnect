@@ -41,6 +41,15 @@ export default function NewNoticeBanner({ notices }: { notices: CampusNoticeLite
       setSeen(seenStored);
       setFresh(Date.now() - new Date(latest.created_at).getTime() < FRESH_MS);
       setChecked(true);
+
+      if (!seenStored) {
+        setTimeout(() => {
+          setSeen(true);
+          try {
+            localStorage.setItem(STORAGE_KEY, latest.id);
+          } catch {}
+        }, 3000);
+      }
     };
     void run();
   }, [latest]);
