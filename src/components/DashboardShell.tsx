@@ -17,6 +17,7 @@ import {
   BadgeCheck,
   UserCircle,
   Shield,
+  Building,
 } from "lucide-react";
 import { isAdminEmail } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -49,6 +50,7 @@ const NAV = [
   { id: "tech", icon: Terminal, label: "Tech Corner" },
   { id: "market", icon: Store, label: "Marketplace" },
   { id: "lost-found", icon: Compass, label: "Lost & Found" },
+  { id: "explore", icon: Building, label: "Explore NITH", href: "/explore" },
   { id: "results", icon: GraduationCap, label: "Results", href: "/results" },
   { id: "campus", icon: Newspaper, label: "College corner", href: "/campus" },
   { id: "profile", icon: UserCircle, label: "Profile" },
