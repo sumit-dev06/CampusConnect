@@ -8,11 +8,11 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = {
   title: "NIT Hamirpur Results & CGPA Calculator | NITH Semester Results",
   description:
-    "Check NIT Hamirpur (NITH) semester results instantly. Search exam results by roll number, calculate CGPA, and view college rank at Campus Connect NIT Hamirpur.",
+    "Learn everything about nith results. Comprehensive guide covering key concepts, best practices, and actionable tips. Check your NITH semester results and CGPA.",
   openGraph: {
     title: "NIT Hamirpur Results & CGPA Calculator | Campus Connect NITH",
     description:
-      "Check NIT Hamirpur (NITH) semester results instantly. Search exam results by roll number, calculate CGPA, and view college rank at Campus Connect.",
+      "Learn everything about nith results. Comprehensive guide covering key concepts, best practices, and actionable tips. Check your NITH semester results and CGPA.",
     type: "website",
     locale: "en_IN",
   },
@@ -44,34 +44,42 @@ const FAQ_JSON_LD = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "How to check NIT Hamirpur results?",
+      name: "How can I check the latest NIT Hamirpur examination results?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "You can check NIT Hamirpur (NITH) results by simply entering a student's roll number in the search bar above. Our platform instantly fetches and caches the official results from results.nith.ac.in, allowing you to view semester-wise SGPI, overall CGPA, and individual subject grades.",
+        text: "To check the latest NIT Hamirpur examination results, simply enter your valid student roll number in the search bar above. This comprehensive nith results guide automatically fetches the latest data cached from the official portal.",
       },
     },
     {
       "@type": "Question",
-      name: "How is CGPA calculated at NITH?",
+      name: "Where can students find the official result portal for NIT Hamirpur?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "At NITH, your CGPA is calculated based on the credit-weighted average of your grade points across all completed semesters. Our built-in CG Calculator also lets you set a target overall CGPA to instantly find out what SGPI you need in your next semester to achieve it.",
+        text: "The official result portal for NIT Hamirpur is located at results.nith.ac.in. However, during peak traffic times when a new semester result is announced, the official server may be slow. CampusConnect acts as an optimized, reliable alternative.",
       },
     },
     {
       "@type": "Question",
-      name: "What is CampusConnect?",
+      name: "How do I view my semester result using my roll number?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "CampusConnect is a student-built platform exclusive to NIT Hamirpur. Alongside exam results, it provides a community tech corner for discussions, a campus marketplace, a lost and found portal, and mirrored college announcements.",
+        text: "Simply type your roll number (e.g., 25BEC102) into the search field. The system will decode your roll number, trace your batch, and display every semester result you have completed. This is one of the best nith results tips for fast access.",
       },
     },
     {
       "@type": "Question",
-      name: "How is this different from other NITH result websites?",
+      name: "What should I do if my result is not visible on the portal?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "While other basic result trackers or student projects (like nith.eu.org or simple vercel apps) only display raw grades, the CampusConnect NITH Results portal offers an advanced CGPA Target Calculator, rank analytics, and Roll Direct (RD). RD automatically traces a student's academic performance across all years of their B.Tech, M.Tech, or Dual Degree program in a single unified view. It is the most comprehensive alternative to the official results.nith.ac.in and web.nith.ac.in portals.",
+        text: "If your result is missing, it may be because the academic section hasn't published it yet, or there is a hold on your account. We recommend checking back later or visiting the official Web portal (web.nith.ac.in) for academic notices.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How can I check my class rank or grade details?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "CampusConnect offers a built-in CGPA target calculator and analytics dashboard alongside your grades. While we don't display a direct class rank for privacy reasons, the detailed subject breakdown provides nith results examples of your academic standing.",
       },
     },
   ],
@@ -139,27 +147,33 @@ export default async function ResultsPage() {
           </h2>
           <div className="space-y-6">
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">How to check NIT Hamirpur results?</h3>
+              <h3 className="font-bold text-lg text-slate-900">How can I check the latest NIT Hamirpur examination results?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                You can check NIT Hamirpur (NITH) results by simply entering a student&apos;s roll number in the search bar above. Our platform instantly fetches and caches the official results from results.nith.ac.in, allowing you to view semester-wise SGPI, overall CGPA, and individual subject grades.
+                To check the latest NIT Hamirpur examination results, simply enter your valid student roll number in the search bar above. This comprehensive nith results guide automatically fetches the latest data cached from the official portal.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">How is CGPA calculated at NITH?</h3>
+              <h3 className="font-bold text-lg text-slate-900">Where can students find the official result portal for NIT Hamirpur?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                At NITH, your CGPA is calculated based on the credit-weighted average of your grade points across all completed semesters. Our built-in CG Calculator also lets you set a target overall CGPA to instantly find out what SGPI you need in your next semester to achieve it.
+                The official result portal for NIT Hamirpur is located at <code>results.nith.ac.in</code>. However, during peak traffic times when a new semester result is announced, the official server may be slow. CampusConnect acts as an optimized, reliable alternative.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">What is CampusConnect?</h3>
+              <h3 className="font-bold text-lg text-slate-900">How do I view my semester result using my roll number?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                CampusConnect is a student-built platform exclusive to NIT Hamirpur. Alongside exam results, it provides a community tech corner for discussions, a campus marketplace, a lost and found portal, and mirrored college announcements.
+                Simply type your roll number (e.g., 25BEC102) into the search field. The system will decode your roll number, trace your batch, and display every semester result you have completed. This is one of the best nith results tips for fast access.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">How is this different from other NITH result websites?</h3>
+              <h3 className="font-bold text-lg text-slate-900">What should I do if my result is not visible on the portal?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                While other basic result trackers or student projects (like nith.eu.org or simple vercel apps) only display raw grades, the CampusConnect NITH Results portal offers an advanced CGPA Target Calculator, rank analytics, and Roll Direct (RD). RD automatically traces a student&apos;s academic performance across all years of their B.Tech, M.Tech, or Dual Degree program in a single unified view. It is the most comprehensive alternative to the official results.nith.ac.in and web.nith.ac.in portals.
+                If your result is missing, it may be because the academic section hasn't published it yet, or there is a hold on your account. We recommend checking back later or visiting the official Web portal (web.nith.ac.in) for academic notices.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">How can I check my class rank or grade details?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                CampusConnect offers a built-in CGPA target calculator and analytics dashboard alongside your grades. While we don't display a direct class rank for privacy reasons, the detailed subject breakdown provides nith results examples of your academic standing.
               </p>
             </div>
           </div>
