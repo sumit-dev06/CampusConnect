@@ -66,6 +66,14 @@ const FAQ_JSON_LD = {
         text: "CampusConnect is a student-built platform exclusive to NIT Hamirpur. Alongside exam results, it provides a community tech corner for discussions, a campus marketplace, a lost and found portal, and mirrored college announcements.",
       },
     },
+    {
+      "@type": "Question",
+      name: "How is this different from other NITH result websites?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "While other basic result trackers or student projects (like nith.eu.org or simple vercel apps) only display raw grades, the CampusConnect NITH Results portal offers an advanced CGPA Target Calculator, rank analytics, and Roll Direct (RD). RD automatically traces a student's academic performance across all years of their B.Tech, M.Tech, or Dual Degree program in a single unified view. It is the most comprehensive alternative to the official results.nith.ac.in and web.nith.ac.in portals.",
+      },
+    },
   ],
 };
 
@@ -146,6 +154,12 @@ export default async function ResultsPage() {
               <h3 className="font-bold text-lg text-slate-900">What is CampusConnect?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                 CampusConnect is a student-built platform exclusive to NIT Hamirpur. Alongside exam results, it provides a community tech corner for discussions, a campus marketplace, a lost and found portal, and mirrored college announcements.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">How is this different from other NITH result websites?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                While other basic result trackers or student projects (like nith.eu.org or simple vercel apps) only display raw grades, the CampusConnect NITH Results portal offers an advanced CGPA Target Calculator, rank analytics, and Roll Direct (RD). RD automatically traces a student&apos;s academic performance across all years of their B.Tech, M.Tech, or Dual Degree program in a single unified view. It is the most comprehensive alternative to the official results.nith.ac.in and web.nith.ac.in portals.
               </p>
             </div>
           </div>
