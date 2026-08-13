@@ -484,9 +484,6 @@ export default async function LandingPage() {
 
       <footer className="py-8 text-center text-xs font-semibold text-slate-400">
         CampusConnect · NIT Hamirpur
-        <span className="block mt-1 text-[10px] text-slate-300">
-          Created by Sumit Singh, NIT Hamirpur
-        </span>
       </footer>
     </div>
   );

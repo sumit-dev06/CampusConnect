@@ -6,18 +6,18 @@ import { ResultsIllo } from "@/components/Illustrations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "NIT Hamirpur Results & CGPA Calculator | NITH Semester Results",
+  title: "NIT Hamirpur Results | NITH Semester Scores",
   description:
     "Looking for how to see semester results of nit hamirpur? Check your nith result instantly on the NITH Campus Connect portal. Enter your roll number for your college result nit hamirpur and calculate your cg nit hamirpur style.",
   openGraph: {
-    title: "NIT Hamirpur Results & CGPA Calculator | Campus Connect NITH",
+    title: "NIT Hamirpur Results | Campus Connect NITH",
     description:
       "Looking for how to see semester results of nit hamirpur? Check your nith result instantly on the NITH Campus Connect portal. Enter your roll number for your college result nit hamirpur and calculate your cg nit hamirpur style.",
     type: "website",
     locale: "en_IN",
   },
   alternates: {
-    canonical: "/results",
+    canonical: "https://nith-campusconnect.pages.dev/results",
   },
 };
 

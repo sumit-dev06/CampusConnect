@@ -41,8 +41,7 @@ export const metadata: Metadata = {
     "best nits",
     "nit hamirpur ranking",
     "campus placement nit hamirpur",
-    "nit hamirpur fees",
-    "sumit singh nit hamirpur"
+    "nit hamirpur fees"
   ],
   applicationName: "CampusConnect-nith",
   openGraph: {

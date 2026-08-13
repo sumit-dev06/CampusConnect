@@ -17,7 +17,7 @@ export const metadata = {
     locale: "en_IN",
   },
   alternates: {
-    canonical: "/campus",
+    canonical: "https://nith-campusconnect.pages.dev/campus",
   },
 };
 
@@ -34,7 +34,7 @@ const JSON_LD = {
   },
   description:
     "Mirror of the NIT Hamirpur college website: announcements, academic notices, exam schedules, syllabus and timetables.",
-  url: "https://campusconnect.in/campus",
+  url: "https://nith-campusconnect.pages.dev/campus",
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
 };
 
@@ -88,9 +88,8 @@ export default async function CampusPage() {
             <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">
               College corner
             </h1>
-            <p className="text-slate-500 font-medium mt-1">
-              Everything from nith.ac.in, cached on our own servers. Announcements,
-              academics, exam datesheets, syllabus PDFs and class timetables.
+            <p className="text-slate-500 font-medium mt-3">
+              Everything from nith.ac.in, cached on our own servers. Welcome to the centralized hub for the National Institute of Technology, Hamirpur. This page provides a seamless, fast-loading mirror of the official NIT Hamirpur portal. Whether you are looking for the latest NITH academic notices, exam schedules, B.Tech and M.Tech syllabus PDFs, or the official class timetables, you can find them here instantly. By keeping a cached copy, we ensure that students always have uninterrupted access to crucial college announcements and the academic calendar, even during high traffic periods when the main website might experience downtime.
             </p>
           </div>
           <div className="hidden sm:block w-28 lg:w-36 shrink-0 rotate-3">

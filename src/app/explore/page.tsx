@@ -17,7 +17,7 @@ export const metadata = {
     locale: "en_IN",
   },
   alternates: {
-    canonical: "/explore",
+    canonical: "https://nith-campusconnect.pages.dev/explore",
   },
 };
 
@@ -75,8 +75,8 @@ export default async function ExplorePage() {
             <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">
               Explore NITH
             </h1>
-            <p className="text-slate-500 font-medium mt-1">
-              Discover technical teams, cultural clubs, societies, and major fests at NIT Hamirpur. Everything you need to know about campus life outside the classroom.
+            <p className="text-slate-500 font-medium mt-3">
+              Discover technical teams, cultural clubs, societies, and major fests at NIT Hamirpur. Everything you need to know about campus life outside the classroom is right here. NIT Hamirpur boasts a vibrant extracurricular scene that complements its rigorous academics. Whether you are passionate about coding, robotics, literature, dance, or photography, there is a community waiting for you. Get involved in the annual technical fest NIMBUS or the cultural fest Hill'ffair. Learn the crucial difference between year-round societies and technical clubs. Participating in these activities not only enriches your college experience but also helps you build a strong resume, leading to better campus placement nit hamirpur opportunities. Explore the directory below to find your perfect fit and make the most out of your time at one of the best NITs in India.
             </p>
           </div>
           <div className="hidden sm:block w-28 lg:w-36 shrink-0 rotate-3">
