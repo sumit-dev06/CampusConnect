@@ -167,13 +167,13 @@ export default async function ResultsPage() {
             <div className="card rounded-3xl p-6 sm:p-8">
               <h3 className="font-bold text-lg text-slate-900">What should I do if my result is not visible on the portal?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                If your result is missing, it may be because the academic section hasn't published it yet, or there is a hold on your account. We recommend checking back later or visiting the official Web portal (web.nith.ac.in) for academic notices.
+                If your result is missing, it may be because the academic section hasn&apos;t published it yet, or there is a hold on your account. We recommend checking back later or visiting the official Web portal (web.nith.ac.in) for academic notices.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
               <h3 className="font-bold text-lg text-slate-900">How can I check my class rank or grade details?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                CampusConnect offers a built-in CGPA target calculator and analytics dashboard alongside your grades. While we don't display a direct class rank for privacy reasons, the detailed subject breakdown provides nith results examples of your academic standing.
+                CampusConnect offers a built-in CGPA target calculator and analytics dashboard alongside your grades. While we don&apos;t display a direct class rank for privacy reasons, the detailed subject breakdown provides nith results examples of your academic standing.
               </p>
             </div>
           </div>

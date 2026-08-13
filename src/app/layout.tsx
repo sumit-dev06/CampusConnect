@@ -44,6 +44,8 @@ export const metadata: Metadata = {
     "nit hamirpur fees"
   ],
   applicationName: "CampusConnect-nith",
+  authors: [{ name: "CampusConnect Team", url: "https://nith-campusconnect.pages.dev" }],
+  publisher: "CampusConnect",
   openGraph: {
     title: "CampusConnect | NIT Hamirpur Results & CG Calculator",
     description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
@@ -67,7 +69,7 @@ export const metadata: Metadata = {
     images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {
-    canonical: "/",
+    canonical: "https://nith-campusconnect.pages.dev",
   },
   robots: {
     index: true,

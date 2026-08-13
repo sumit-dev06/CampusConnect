@@ -1,0 +1,19 @@
+# CampusConnect NITH
+
+> A digital platform built exclusively for students of the National Institute of Technology, Hamirpur (NIT Hamirpur or NITH).
+
+## About
+CampusConnect is an unofficial student-run platform offering a marketplace, results portal, college notice mirror, and a developer-focused tech corner.
+
+## Key Features
+- **NITH Results & Target CG Calculator**: Search by roll number for instant semester results, SGPI, and CGPI. Cached for fast access.
+- **College Corner**: A mirror of the official nith.ac.in portal including Academic Notices, Announcements, Timetables, and Syllabus PDFs.
+- **Marketplace & Lost and Found**: A free platform for students to buy/sell unused items or report lost items.
+- **Tech Corner**: A community forum for discussing coding, GSoC, building projects, and finding collaborators.
+
+## Access Policy
+The platform is accessible exclusively to students of NIT Hamirpur using their official institute Google account (`@nith.ac.in` / `@am.nith.ac.in`).
+
+## Contact
+Email: contact@campusconnect.in
+Website: https://nith-campusconnect.pages.dev

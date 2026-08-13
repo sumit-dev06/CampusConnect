@@ -9,7 +9,6 @@ import {
   CalendarClock,
   FileText,
   ExternalLink,
-  RefreshCw,
   Search,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -140,7 +139,7 @@ export default function CampusMirror({ notices }: { notices: CampusNoticeRow[] }
       ) : (
         <div className="px-5 sm:px-7 py-5">
           <h3 className="text-sm font-bold text-slate-500">
-            Found {searchResults.length} {searchResults.length === 1 ? "result" : "results"} for "{searchQuery}"
+            Found {searchResults.length} {searchResults.length === 1 ? "result" : "results"} for &quot;{searchQuery}&quot;
           </h3>
         </div>
       )}
@@ -198,7 +197,7 @@ export default function CampusMirror({ notices }: { notices: CampusNoticeRow[] }
 
                 return (
                   <div className="space-y-8">
-                    {Object.entries(grouped).filter(([_, arr]) => arr.length > 0).map(([groupName, items]) => (
+                    {Object.entries(grouped).filter(([, arr]) => arr.length > 0).map(([groupName, items]) => (
                       <div key={groupName}>
                         <h3 className="font-display font-bold text-lg text-slate-900 mb-3">{groupName}</h3>
                         <ul className="space-y-2.5">

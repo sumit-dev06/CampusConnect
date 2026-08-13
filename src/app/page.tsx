@@ -425,13 +425,19 @@ export default async function LandingPage() {
               <div className="card rounded-3xl p-6 sm:p-8">
                 <h3 className="font-bold text-lg text-slate-900">What is CampusConnect NITH?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  The <strong>CampusConnect app</strong> is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates everything you need: a <strong>nit hamirpur portal</strong> mirror for academic updates, a fast way to check <strong>NITH results</strong>, and a student marketplace. It is the best place to track <strong>NIT Hamirpur grading system</strong> updates and connect with the community.
+                  The <strong>CampusConnect app</strong> is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates everything you need: a <strong>nit hamirpur portal</strong> mirror for academic updates, a fast way to check <strong>NITH results</strong>, and a student marketplace. It is the best place to track <strong>NIT Hamirpur grading system</strong> updates, discuss coding projects in the Tech Corner, and connect with the community.
+                </p>
+                <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  Unlike official college portals which are often slow or restricted to internal networks, CampusConnect is designed from the ground up to be mobile-friendly, blazingly fast, and completely accessible anywhere.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
                 <h3 className="font-bold text-lg text-slate-900">How to see semester results of NIT Hamirpur?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Checking your <strong>nith semester results</strong> is instant on our platform. We maintain a highly optimized mirror of the official results portal. Simply enter your roll number to view your <strong>college result nit hamirpur</strong>. You can also securely <strong>calculate your cg nit hamirpur</strong> style using our built-in target CG calculator, which automatically understands the <strong>NIT Hamirpur grading system</strong>.
+                  Checking your <strong>nith semester results</strong> is instant on our platform. We maintain a highly optimized mirror of the official results portal. Simply enter your roll number to view your <strong>college result nit hamirpur</strong> instantly. You can easily view past semesters, track improvements, and securely <strong>calculate your cg nit hamirpur</strong> style using our built-in target CG calculator.
+                </p>
+                <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  This calculator automatically understands the complex <strong>NIT Hamirpur grading system</strong>, letting you know exactly what SGPI you need in upcoming semesters to achieve your dream CGPI before placements begin.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
@@ -439,11 +445,17 @@ export default async function LandingPage() {
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                   Our College Corner caches the <strong>NITH latest announcements</strong> and <strong>NITH academic notices</strong> so they load instantly even if the main site is down. You can seamlessly browse the <strong>NIT Hamirpur academic calendar</strong>, check the <strong>NIT Hamirpur class timetable</strong>, and download your complete <strong>NIT Hamirpur syllabus</strong> directly from the dashboard.
                 </p>
+                <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  The documents are neatly categorized into Announcements, Academics, Exams, and Syllabus, making it far easier to find exactly what you need without manually downloading and searching through dozens of separate PDF files on the official website.
+                </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
                 <h3 className="font-bold text-lg text-slate-900">Why choose NIT Hamirpur?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  As one of the <strong>best NITs</strong> in India, the <strong>nit hamirpur ranking</strong> consistently places it among top engineering institutions. With excellent <strong>campus placement nit hamirpur</strong> statistics and affordable <strong>nit hamirpur fees</strong>, it offers incredible ROI. Platforms like <strong>NITH Campus Connect</strong> (Campus Connect NIT Hamirpur) make student life even better by connecting you with seniors and batchmates.
+                  As one of the <strong>best NITs</strong> in India, the <strong>nit hamirpur ranking</strong> consistently places it among top engineering institutions. With excellent <strong>campus placement nit hamirpur</strong> statistics and affordable <strong>nit hamirpur fees</strong>, it offers an incredible return on investment. The beautiful Himalayan campus offers a unique environment for engineering and architecture students.
+                </p>
+                <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  Student-led platforms like <strong>NITH Campus Connect</strong> (Campus Connect NIT Hamirpur) make student life even better by connecting you with seniors and batchmates, fostering a culture of collaboration, open-source development, and tight-knit community bonding that you won&apos;t find anywhere else.
                 </p>
               </div>
             </div>
@@ -485,7 +497,10 @@ export default async function LandingPage() {
       <footer className="py-8 border-t border-slate-200/50 mt-10">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs font-semibold text-slate-400">
-            CampusConnect · NIT Hamirpur
+            CampusConnect · <a href="https://nith.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 transition">NIT Hamirpur</a>
+            <span className="ml-2 font-normal text-slate-400/80">
+              (Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })})
+            </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
             <Link href="/#faq" className="hover:text-slate-900 transition">About</Link>
