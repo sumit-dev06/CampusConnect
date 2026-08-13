@@ -28,10 +28,10 @@ export default function Hero({ hasUser }: { hasUser?: boolean }) {
             variants={item}
             className="font-display font-bold text-5xl sm:text-6xl lg:text-[4.4rem] tracking-tight leading-[1.02] text-slate-900"
           >
-            Your campus,
+            NIT Hamirpur
             <br />
             <span className="relative inline-block">
-              <span className="text-accent">connected.</span>
+              <span className="text-accent">Results & Campus.</span>
               <motion.span
                 aria-hidden
                 initial={{ scaleX: 0 }}
@@ -45,9 +45,7 @@ export default function Hero({ hasUser }: { hasUser?: boolean }) {
             variants={item}
             className="mt-6 text-lg sm:text-xl text-slate-600 font-medium leading-relaxed max-w-xl"
           >
-            Give away what you don&apos;t need, find what you&apos;ve lost, talk to your
-            batchmates, and look up results. One place for the whole campus,
-            and no one else.
+            Check NITH semester results, calculate your CGPA, join the campus marketplace, and discuss in the tech corner. One place for the whole college.
           </motion.p>
           <motion.div variants={item} className="mt-8 flex flex-col sm:flex-row gap-3">
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.97 }}>

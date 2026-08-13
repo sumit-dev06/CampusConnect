@@ -13,19 +13,19 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL("https://nith-campusconnect.pages.dev"),
   title: {
-    default: "CampusConnect | NIT Hamirpur Results, CG Calculator & Rank Predictor",
-    template: "%s | CampusConnect"
+    default: "NIT Hamirpur Results & CampusConnect | NITH CG Calculator",
+    template: "%s | CampusConnect NITH"
   },
-  description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
+  description: "Check NIT Hamirpur (NITH) results instantly. Search semester-wise results, calculate CGPA, check rank, and explore the CampusConnect NITH marketplace.",
   keywords: [
-    "NITH results", 
-    "NIT Hamirpur results", 
-    "NITH CG calculator", 
-    "NIT Hamirpur", 
-    "campusconnect", 
+    "nit hamirpur results",
+    "results nith",
+    "nith results",
+    "nit hamirpur cgpa calculator",
+    "nith rank",
     "campus connect nit hamirpur",
-    "NITH marketplace",
-    "NITH college notices"
+    "nith marketplace",
+    "nith college notices"
   ],
   icons: {
     icon: "/favicon.ico",
