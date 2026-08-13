@@ -82,6 +82,14 @@ export default async function LandingPage() {
                     text: "We maintain a cached, highly optimized mirror of the official results.nith.ac.in portal. You can check your NIT Hamirpur college results, calculate your CGPA, and track your semester-wise academic rank instantly.",
                   },
                 },
+                {
+                  "@type": "Question",
+                  name: "How can I join clubs and societies at NIT Hamirpur?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "You can discover all active clubs and technical societies through the Explore NITH directory on CampusConnect. Find their focus areas, social media handles, and learn about the differences between year-round societies and fest-focused technical clubs participating in NIMBUS.",
+                  },
+                },
               ],
             },
           ]),
@@ -97,6 +105,9 @@ export default async function LandingPage() {
             </Link>
             <Link href="/campus" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
               College corner
+            </Link>
+            <Link href="/explore" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Explore NITH
             </Link>
             <a href="#inside" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
               Inside the app
@@ -170,7 +181,7 @@ export default async function LandingPage() {
         <section id="inside" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
           <Reveal className="mb-12">
             <h2 className="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
-              Four tools,
+              Five tools,
               <br />
               <span className="text-accent">one campus.</span>
             </h2>
@@ -267,6 +278,31 @@ export default async function LandingPage() {
                 </p>
               </div>
             </TiltCard>
+            
+            <TiltCard className="card-hover md:col-span-2 p-7 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 min-h-[240px]">
+              <div className="flex-1">
+                <span className="inline-flex w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 items-center justify-center">
+                  <BadgeCheck className="w-6 h-6" />
+                </span>
+                <h3 className="mt-5 font-display font-bold text-2xl sm:text-3xl">
+                  <Link href="/explore" className="hover:text-accent transition-colors">
+                    Explore NITH
+                  </Link>
+                </h3>
+                <p className="mt-2 text-slate-600 leading-relaxed max-w-md">
+                  A comprehensive directory of every student club, technical society, and major fest at NIT Hamirpur. Find official Instagram pages, learn their focus areas, and discover campus communities.
+                </p>
+                <p className="mt-5 text-sm font-semibold">
+                  <Link href="/explore" className="text-accent hover:text-accent-deep transition-colors">
+                    Explore societies and clubs.
+                  </Link>
+                </p>
+              </div>
+              <div className="w-44 sm:w-56 shrink-0 rotate-2">
+                <MarketIllo />
+              </div>
+            </TiltCard>
+
           </div>
         </section>
 
