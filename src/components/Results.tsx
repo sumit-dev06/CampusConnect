@@ -527,19 +527,18 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
             </select>
             <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => { setLeaderBranch(e.target.value); setResult(null); }}>
               <option value="all">All branches (B.Tech & Dual)</option>
-              <option value="CS">CSE</option>
-              <option value="EC">ECE</option>
-              <option value="EE">EE</option>
-              <option value="ME">ME</option>
-              <option value="CE">Civil</option>
-              <option value="CH">Chemical</option>
-              <option value="MNC">MNC</option>
-              <option value="MA">MA</option>
-              <option value="EP">Engineering Physics</option>
-              <option value="MS">Material Science</option>
-              <option value="AR">Arch</option>
-              <option value="DCS">Dual CSE</option>
-              <option value="DEC">Dual ECE</option>
+              <option value="BCS">CSE</option>
+              <option value="BEC">ECE</option>
+              <option value="BEE">EE</option>
+              <option value="BME">ME</option>
+              <option value="BCE">Civil (CE)</option>
+              <option value="BCH">Chemical</option>
+              <option value="BMA">MNC / MA</option>
+              <option value="BPH">Engineering Physics (EP)</option>
+              <option value="BMS">Material Science (MS)</option>
+              <option value="BAR">Arch (AR)</option>
+              <option value="DCS">Dual CSE (DCS)</option>
+              <option value="DEC">Dual ECE (DEC)</option>
             </select>
             <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm font-bold text-accent" value={leaderSort} onChange={e => { setLeaderSort(e.target.value as "cgpa" | "roll"); setResult(null); }}>
               <option value="cgpa">Sort: Rank (CGPA)</option>
