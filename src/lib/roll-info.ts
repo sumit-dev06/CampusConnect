@@ -7,10 +7,10 @@ const BRANCH_CODES: Record<string, { short: string; name: string }> = {
   BCE: { short: "CE", name: "Civil Engineering" },
   BEE: { short: "EE", name: "Electrical Engineering" },
   BAR: { short: "Arch", name: "Architecture" },
-  BMA: { short: "MSME", name: "Materials Science & Engineering" },
-  BMS: { short: "M&CC", name: "Mathematics & Computing" },
+  BMA: { short: "MnC", name: "Mathematics & Computing" },
+  BMS: { short: "MSME", name: "Materials Science & Engineering" },
   BPH: { short: "Physics", name: "Physics" },
-  BCH: { short: "Chemistry", name: "Chemistry" },
+  BCH: { short: "Chemical", name: "Chemical Engineering" },
 };
 
 export function describeRoll(roll: string | null | undefined) {

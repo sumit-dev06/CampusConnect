@@ -439,9 +439,10 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
                 <option value="BEE">EE</option>
                 <option value="BME">ME</option>
                 <option value="BCE">Civil</option>
-                <option value="BMS">MnC</option>
+                <option value="BCH">Chemical</option>
+                <option value="BMA">MnC</option>
                 <option value="BPH">Eng. Physics</option>
-                <option value="BMA">Material Science</option>
+                <option value="BMS">Material Science</option>
                 <option value="BAR">Arch</option>
                 <option value="DCS">Dual CSE</option>
                 <option value="DEC">Dual ECE</option>
