@@ -155,6 +155,16 @@
 - [x] **Duplicate h1 removed** on public `/results` ("Results & Leaderboard" from the component vs page h1) via `hideHeading` prop; dashboard keeps its h1. Single "NIT Hamirpur Results" h1 verified in static HTML.
 - [x] **`sitemap.xml` is build-time static** (507 URLs: 7 core + 500 most-recent rolls, `fetched_at` order) — no per-request DB hit for crawlers; refreshes on each deploy.
 - [x] Lint 0 errors; `next build` + `npx @cloudflare/next-on-pages@1` both pass; static assets verified (sitemap locs, single h1, JSON-LD, verification meta tag intact).
+## Phase 14 — Gmail quick-mail on results ✅
+
+- [x] **Gmail icon on every result person**: new `GmailLink.tsx` derives the student email (`<roll>@nith.ac.in`) from the roll number. Icon added to the result card header (next to roll no) and every RD year row. Clicking opens Gmail compose with the recipient prefilled — Gmail app (`googlegmail://co?to=`) on mobile with web-compose fallback, web compose in a new tab on desktop. Real `<a href>` (works without JS, crawlable); no metadata/schema/sitemap changes; `/results` still static, lint 0 errors, build passes.
+
+## Phase 15 — Overall B.Tech leaderboard (paginated) ✅ / ⏳ (needs `scripts/add-results-cg.sql` applied once)
+
+- [x] **Gmail icons removed from leaderboard rows** (kept on result cards + RD rows) — rows stay clean tap-to-open navigation.
+- [x] **Overall B.Tech leaderboard**: leaderboard filters gained "All batches" / "All branches (B.Tech)". When either is "all", it ranks every `B*` roll by CG with **server-side pagination** — 100 rows per page via PostgREST `.range()`, infinite scroll (IntersectionObserver on the scroll container), ~10 KB/page (only `roll_no, student_name, cg`). No full-table fetch, no lag.
+- [x] **`results.cg` generated column**: `public.result_cg(details)` (immutable SQL fn, latest-semester CGPI) + `cg numeric generated always as ... stored` + `results_cg_idx (cg desc nulls last)`. In `supabase/schema.sql` for fresh installs and `scripts/add-results-cg.sql` for the live DB — **paste into the Supabase SQL editor** to enable true CG-ranked pages. Without it the UI auto-falls back (PGRST204) to roll-ordered pages of `details` with client-side CG sort + a hint note.
+- [x] Specific batch+branch combos unchanged (single fetch, client sort). Lint 0 errors, build passes, route map identical (SEO untouched).
 
 ## Remaining user actions
 

@@ -268,12 +268,28 @@ grant execute on function public.notify_collab_matches(uuid) to anon, authentica
 -- ---------- RESULTS (scraped from NITH public results portal) ----------
 -- One row per roll number. `details` is a JSONB array of semesters, each with
 -- subjects + grades + SGPI/CGPI. Fetched via POST to results.nith.ac.in.
+-- `cg` is a generated column (latest semester CGPI) used by the overall
+-- B.Tech leaderboard for server-side ranking; see scripts/add-results-cg.sql
+-- for the live-DB migration.
+create or replace function public.result_cg(details jsonb)
+returns numeric
+language sql
+immutable
+as $$
+  select (regexp_match(e->>'cgpi', '=([\d.]+)'))[1]::numeric
+  from jsonb_array_elements(details) with ordinality as t(e, ord)
+  where e->>'cgpi' is not null
+  order by ord desc
+  limit 1
+$$;
+
 create table if not exists public.results (
   id uuid primary key default gen_random_uuid(),
   roll_no text not null unique,
   student_name text,
   father_name text,
   details jsonb not null default '[]'::jsonb,
+  cg numeric generated always as (public.result_cg(details)) stored,
   fetched_at timestamptz not null default now()
 );
 
@@ -281,6 +297,9 @@ alter table public.results enable row level security;
 
 create policy "results are viewable by everyone"
   on public.results for select using (true);
+
+create index if not exists results_cg_idx
+  on public.results (cg desc nulls last);
 
 -- ---------- CAMPUS NOTICES (mirror of nith.ac.in) ----------
 -- One row per notice/document found on the college website. Categories:

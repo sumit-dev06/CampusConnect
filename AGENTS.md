@@ -110,6 +110,7 @@ src/
 scripts/
   scrape-all.ts         # Bulk results scraper: all rolls → results table (npm run scrape:all)
   scrape-campus.ts      # Campus mirror: nith.ac.in notices + PDFs → campus_notices (npm run scrape:campus)
+  add-results-cg.sql    # Live-DB migration: adds generated `results.cg` column (paste into SQL editor)
 supabase/
   schema.sql            # Full database schema (run in Supabase SQL editor)
 ```
@@ -123,6 +124,8 @@ The official portal `results.nith.ac.in` is a **per-roll-number lookup** (POST f
 4. Upsert into the `results` table (`roll_no` unique). Resume-aware: already-scraped rolls are skipped. **No father's name is extracted** (privacy); UI shows per-semester CG (CGPI) as the primary grade metric, SGPI secondary, plus overall CG from the last semester.
 5. **RD (Roll Direct)** (`RollDecoder.tsx`, below the result card in the Results UI): auto-traces the current result's roll across years of study — B.Tech (`B*` codes) runs 4 years (`26/25/24/23` prefixes), Dual Degree (`DEC`/`DCS`) runs 5 (`26/25/24/23/22`) — and shows each year row with that student's name (looked up in `results`). Tapping a row loads that person's result into a **new card stacked directly below the RD rows** (the original result stays untouched; duplicates are skipped; a fetch placeholder + error row live beside the RD section). The RD box's own input still works for arbitrary traces.
 6. **Target CG calculator** (in each result card): type a target overall CG, and it computes the SGPI needed in the next semester (`required = target × (sems+1) − ΣSGPI`), with a not-achievable guard (max reachable with a perfect 10) and an already-achieved message.
+7. **Gmail quick-mail** (`GmailLink.tsx`): every shown person (result card header, RD year rows) has a small mail icon that opens Gmail compose prefilled with `<roll>@nith.ac.in` — Gmail app scheme on mobile (`googlegmail://co?to=` with web-compose fallback), web compose in a new tab on desktop. Email is derived from the roll number only (no stored PII). Not shown in the leaderboard (rows stay clean navigation).
+8. **Overall B.Tech leaderboard** (leaderboard filter "All batches" / "All branches (B.Tech)"): ranks every `B*` roll by CG. Server-side: `results.cg` is a **generated column** (latest-semester CGPI, `public.result_cg(details)`; see `scripts/add-results-cg.sql` — paste into the Supabase SQL editor once) so pages of 100 rows can be `ORDER BY cg DESC NULLS LAST` + `.range()` — no full-table fetch, ~10 KB/page. Infinite scroll via IntersectionObserver on the scroll container. If the column is missing (PGRST204), it falls back to roll-ordered pages of `details` with client-side CG sort and shows a hint note. Specific batch+branch combos keep the old single-fetch client-sort path.
 
 **Run the bulk scrape:** `npm run scrape:all` (add `MAX_ROLL=80 DELAY_MS=300` to tweak). The single-roll lookup also runs on demand from the Results UI via `POST /api/results/scrape`.
 

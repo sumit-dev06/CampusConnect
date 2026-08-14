@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, AlertCircle, ChevronDown, Target } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import RollDecoder from "./RollDecoder";
+import GmailLink from "./GmailLink";
 
 type Subject = { name: string; code: string; subPoint: string; grade: string; subGp: string };
 type Semester = { semester: string; sgpi: string; cgpi: string; subjects: Subject[] };
@@ -55,9 +56,10 @@ function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalcula
         <p className="text-[11px] font-bold uppercase tracking-wider opacity-70">Result</p>
         <h2 className="font-display font-bold text-2xl mt-1">{result.student_name ?? "Student"}</h2>
         <div className="flex flex-wrap gap-x-8 gap-y-1 mt-3 text-sm">
-          <p>
-            <span className="opacity-70 font-semibold">Roll no:</span>{" "}
+          <p className="flex items-center gap-2">
+            <span className="opacity-70 font-semibold">Roll no:</span>
             <span className="font-bold uppercase">{result.roll_no}</span>
+            <GmailLink rollNo={result.roll_no} light />
           </p>
           <p>
             <span className="opacity-70 font-semibold">Semesters:</span>{" "}
@@ -218,6 +220,102 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [leaderboard, setLeaderboard] = useState<ResultRow[]>([]);
   const [loadingLb, setLoadingLb] = useState(false);
 
+  const isOverall = leaderBatch === "all" || leaderBranch === "all";
+  type OverallRow = { roll_no: string; student_name: string | null; cg: number | null };
+  const [overallRows, setOverallRows] = useState<OverallRow[]>([]);
+  const [overallLoading, setOverallLoading] = useState(false);
+  const [overallDone, setOverallDone] = useState(false);
+  const [overallError, setOverallError] = useState<string | null>(null);
+  const [overallCgColumn, setOverallCgColumn] = useState<boolean | null>(null);
+  const overallRowsRef = useRef(0);
+  const overallDoneRef = useRef(false);
+  const overallCgColumnRef = useRef<boolean | null>(null);
+  const overallBusy = useRef(false);
+  const overallScrollRef = useRef<HTMLDivElement>(null);
+  const overallSentinelRef = useRef<HTMLDivElement>(null);
+
+  const loadOverallPage = useCallback(
+    async (from: number, useCg: boolean) => {
+      if (overallBusy.current) return;
+      overallBusy.current = true;
+      setOverallLoading(true);
+      setOverallError(null);
+      const PAGE_SIZE = 100;
+      const cols = useCg ? "roll_no, student_name, cg" : "roll_no, student_name, details";
+      let query = supabase
+        .from("results")
+        .select(cols)
+        .ilike("roll_no", "b%")
+        .range(from, from + PAGE_SIZE - 1);
+      query = useCg
+        ? leaderSort === "cgpa"
+          ? query.order("cg", { ascending: false, nullsFirst: false })
+          : query.order("roll_no", { ascending: true })
+        : query.order("roll_no", { ascending: true });
+      const { data, error } = await query;
+      overallBusy.current = false;
+      setOverallLoading(false);
+
+      if (error) {
+        if (useCg && error.code === "PGRST204") {
+          setOverallCgColumn(false);
+          overallCgColumnRef.current = false;
+          return void loadOverallPage(from, false);
+        }
+        setOverallError(error.message);
+        return;
+      }
+
+      const mapped: OverallRow[] = (data ?? []).map(
+        (r: { roll_no: string; student_name: string | null; cg?: number | null; details?: Semester[] }) =>
+          useCg
+            ? { roll_no: r.roll_no, student_name: r.student_name, cg: r.cg ?? null }
+            : {
+                roll_no: r.roll_no,
+                student_name: r.student_name,
+                cg: r.details?.length
+                  ? parseFloat(cgValue([...r.details].reverse().find((s) => s.cgpi)?.cgpi ?? "")) || null
+                  : null,
+              }
+      );
+      setOverallRows((prev) => {
+        const next = [...prev, ...mapped];
+        overallRowsRef.current = next.length;
+        return next;
+      });
+      overallDoneRef.current = (data?.length ?? 0) < PAGE_SIZE;
+      setOverallDone(overallDoneRef.current);
+    },
+    [supabase, leaderSort]
+  );
+
+  useEffect(() => {
+    if (!isOverall) return;
+    overallRowsRef.current = 0;
+    overallDoneRef.current = false;
+    setOverallRows([]);
+    setOverallDone(false);
+    setOverallError(null);
+    void loadOverallPage(0, overallCgColumnRef.current !== false);
+  }, [leaderBatch, leaderBranch, leaderSort, isOverall, loadOverallPage]);
+
+  useEffect(() => {
+    if (!isOverall) return;
+    const el = overallSentinelRef.current;
+    const root = overallScrollRef.current;
+    if (!el || !root) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !overallDoneRef.current) {
+          void loadOverallPage(overallRowsRef.current, overallCgColumnRef.current !== false);
+        }
+      },
+      { root, rootMargin: "300px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [isOverall, loadOverallPage]);
+
   useEffect(() => {
     let ignore = false;
     (async () => {
@@ -261,6 +359,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   }, [query, supabase]);
 
   useEffect(() => {
+    if (isOverall) return;
     const fetchLb = async () => {
       setLoadingLb(true);
       const prefix = `${leaderBatch}${leaderBranch}`;
@@ -284,7 +383,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       setLoadingLb(false);
     };
     fetchLb();
-  }, [leaderBatch, leaderBranch, leaderSort, supabase]);
+  }, [leaderBatch, leaderBranch, leaderSort, supabase, isOverall]);
 
   const loadRoll = useCallback(
     async (roll: string, into: "main" | "rd") => {
@@ -363,6 +462,13 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
     }
   }, [initialRoll, initialData, loadRoll]);
 
+  const overallSorted = useMemo(() => {
+    if (overallCgColumn === false && leaderSort === "cgpa") {
+      return [...overallRows].sort((a, b) => (b.cg ?? 0) - (a.cg ?? 0));
+    }
+    return overallRows;
+  }, [overallRows, overallCgColumn, leaderSort]);
+
   return (
     <div className="flex flex-col gap-6 pb-20 max-w-4xl mx-auto w-full">
       {!hideHeading && (
@@ -425,10 +531,15 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="font-display font-bold text-2xl text-slate-900">Directory & Leaderboard</h2>
-              <p className="text-slate-500 text-sm font-medium mt-1">Explore all students by branch.</p>
+              <p className="text-slate-500 text-sm font-medium mt-1">
+                {isOverall
+                  ? "Every B.Tech roll across all batches, ranked by CG. Loads in pages as you scroll."
+                  : "Explore all students by branch."}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
+                <option value="all">All batches</option>
                 <option value="26">2026</option>
                 <option value="25">2025</option>
                 <option value="24">2024</option>
@@ -436,6 +547,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
                 <option value="22">2022</option>
               </select>
               <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
+                <option value="all">All branches (B.Tech)</option>
                 <option value="BCS">CSE</option>
                 <option value="BEC">ECE</option>
                 <option value="BEE">EE</option>
@@ -456,32 +568,75 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
             </div>
           </div>
 
-          {loadingLb ? (
+          {isOverall ? (
+            <div ref={overallScrollRef} className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+              {overallSorted.map((r, i) => (
+                <button
+                  key={r.roll_no}
+                  onClick={() => router.push(`/results/${r.roll_no}`)}
+                  className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group"
+                >
+                  <div className="flex items-center gap-4 min-w-0">
+                    <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+                      {leaderSort === "cgpa" ? i + 1 : "-"}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
+                      <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
+                    </div>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className="font-display font-bold text-xl text-accent leading-none">{r.cg !== null ? r.cg.toFixed(2) : "N/A"}</p>
+                    <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
+                  </div>
+                </button>
+              ))}
+              {overallLoading && (
+                <div className="py-6 flex justify-center">
+                  <span className="w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+                </div>
+              )}
+              {overallDone && overallRows.length > 0 && (
+                <p className="text-center text-xs font-semibold text-slate-400 py-4">All students loaded.</p>
+              )}
+              {overallRows.length === 0 && !overallLoading && (
+                <p className="text-center text-slate-500 py-8 font-medium">
+                  {overallError ?? "No results found yet."}
+                </p>
+              )}
+              <div ref={overallSentinelRef} className="h-px" aria-hidden />
+            </div>
+          ) : loadingLb ? (
              <div className="py-12 flex justify-center"><span className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" /></div>
           ) : (
              <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-               {leaderboard.map((r, i) => {
-                 const cg = r.details.length ? cgValue([...r.details].reverse().find(s => s.cgpi)?.cgpi || "") : "";
-                 return (
-                   <button key={r.roll_no} onClick={() => router.push(`/results/${r.roll_no}`)} className="w-full flex items-center justify-between p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group">
-                     <div className="flex items-center gap-4">
-                       <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
-                         {leaderSort === "cgpa" ? i + 1 : "-"}
-                       </span>
-                       <div className="min-w-0">
-                         <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
-                         <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
-                       </div>
-                     </div>
-                     <div className="text-right shrink-0">
-                       <p className="font-display font-bold text-xl text-accent leading-none">{cg || "N/A"}</p>
-                       <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
-                     </div>
-                   </button>
-                 );
-               })}
+                {leaderboard.map((r, i) => {
+                  const cg = r.details.length ? cgValue([...r.details].reverse().find(s => s.cgpi)?.cgpi || "") : "";
+                  return (
+                    <button key={r.roll_no} onClick={() => router.push(`/results/${r.roll_no}`)} className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group">
+                      <div className="flex items-center gap-4 min-w-0">
+                        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+                          {leaderSort === "cgpa" ? i + 1 : "-"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
+                          <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-display font-bold text-xl text-accent leading-none">{cg || "N/A"}</p>
+                        <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
+                      </div>
+                    </button>
+                  );
+                })}
                {leaderboard.length === 0 && <p className="text-center text-slate-500 py-8 font-medium">No results found for this branch yet.</p>}
              </div>
+          )}
+          {isOverall && overallCgColumn === false && (
+            <p className="mt-3 text-xs font-semibold text-slate-400">
+              Ranking loads in roll order until the <code>cg</code> column migration is applied (see scripts/add-results-cg.sql).
+            </p>
           )}
         </div>
       )}

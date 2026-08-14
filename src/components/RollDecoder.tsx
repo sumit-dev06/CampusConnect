@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Hash, AlertCircle, User } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import GmailLink from "./GmailLink";
 
 const DUAL_DEGREE = new Set(["DEC", "DCS"]);
 
@@ -111,36 +112,45 @@ export default function RollDecoder({
           {rows.map((r) => {
             const clickable = r.loaded && r.name;
             return (
-              <button
+              <div
                 key={r.roll}
-                type="button"
-                disabled={!clickable}
-                onClick={() => clickable && onSelect(r.roll)}
-                className={`w-full flex items-center gap-3 p-4 rounded-xl border transition text-left ${
+                className={`flex items-stretch rounded-xl border transition ${
                   clickable
-                    ? "border-slate-200 bg-white hover:border-accent hover:shadow-sm cursor-pointer"
-                    : "border-slate-100 bg-slate-50 cursor-default"
+                    ? "border-slate-200 bg-white hover:border-accent hover:shadow-sm"
+                    : "border-slate-100 bg-slate-50"
                 }`}
               >
-                <span
-                  className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                    r.isFinal ? "bg-accent-soft text-accent" : "bg-slate-100 text-slate-400"
+                <button
+                  type="button"
+                  disabled={!clickable}
+                  onClick={() => clickable && onSelect(r.roll)}
+                  className={`flex-1 min-w-0 flex items-center gap-3 p-4 text-left ${
+                    clickable ? "cursor-pointer" : "cursor-default"
                   }`}
                 >
-                  <User className="w-4 h-4" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-mono font-bold text-slate-900 tracking-wide text-sm">
-                    {r.roll}
+                  <span
+                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
+                      r.isFinal ? "bg-accent-soft text-accent" : "bg-slate-100 text-slate-400"
+                    }`}
+                  >
+                    <User className="w-4 h-4" />
                   </span>
-                  <span className="block text-xs font-semibold text-slate-400">{r.yearLabel}</span>
-                </span>
-                <span className="text-sm font-bold text-slate-700 truncate">
-                  {r.loaded
-                    ? r.name ?? "Not on portal"
-                    : "Loading..."}
-                </span>
-              </button>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-mono font-bold text-slate-900 tracking-wide text-sm">
+                      {r.roll}
+                    </span>
+                    <span className="block text-xs font-semibold text-slate-400">{r.yearLabel}</span>
+                  </span>
+                  <span className="text-sm font-bold text-slate-700 truncate">
+                    {r.loaded
+                      ? r.name ?? "Not on portal"
+                      : "Loading..."}
+                  </span>
+                </button>
+                <div className="flex items-center pl-3 pr-4 border-l border-slate-100">
+                  <GmailLink rollNo={r.roll} />
+                </div>
+              </div>
             );
           })}
         </div>
