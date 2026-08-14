@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Megaphone, X, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { createClient } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "cc-last-seen-notice";
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
@@ -32,16 +31,18 @@ export default function NewNoticeBanner() {
 
   useEffect(() => {
     let cancelled = false;
-    const supabase = createClient();
-    supabase
-      .from("campus_notices")
-      .select("id, category, title, created_at")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (!cancelled && data) setLatest(data as CampusNoticeLite);
-      });
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!url || !key) return;
+    fetch(
+      `${url}/rest/v1/campus_notices?select=id,category,title,created_at&order=created_at.desc&limit=1`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+    )
+      .then((res) => (res.ok ? res.json() : []))
+      .then((rows: CampusNoticeLite[]) => {
+        if (!cancelled && rows.length > 0) setLatest(rows[0]);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };

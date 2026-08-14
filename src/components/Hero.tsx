@@ -5,26 +5,19 @@ import Link from "next/link";
 import { Search, LayoutDashboard } from "lucide-react";
 import { motion } from "motion/react";
 import { CampusScene } from "./Illustrations";
-import { createClient } from "@/lib/supabase/client";
+import { hasSession } from "@/lib/session-cookie";
 
 export default function Hero() {
   const [hasUser, setHasUser] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled) setHasUser(!!data.session);
-    });
-    return () => {
-      cancelled = true;
-    };
+    setHasUser(hasSession());
   }, []);
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-12 sm:pb-20">
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-8 items-center">
         <div className="max-w-2xl">
-          <h1 className="font-display font-bold text-5xl sm:text-6xl lg:text-[4.4rem] tracking-tight leading-[1.02] text-slate-900 animate-fade-in-up">
+          <h1 className="font-display font-bold text-5xl sm:text-6xl lg:text-[4.4rem] tracking-tight leading-[1.02] text-slate-900 animate-rise">
             NIT Hamirpur
             <br />
             <span className="relative inline-block">

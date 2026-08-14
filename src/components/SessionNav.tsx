@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { hasSession } from "@/lib/session-cookie";
 
 export default function SessionNav({
   compact = false,
@@ -11,17 +11,10 @@ export default function SessionNav({
   compact?: boolean;
   bottom?: boolean;
 }) {
-  const [user, setUser] = useState<boolean | null>(null);
+  const [user, setUser] = useState(false);
 
   useEffect(() => {
-    let cancelled = false;
-    const supabase = createClient();
-    supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled) setUser(!!data.session);
-    });
-    return () => {
-      cancelled = true;
-    };
+    setUser(hasSession());
   }, []);
 
   const ink = compact
@@ -32,16 +25,6 @@ export default function SessionNav({
     : "btn btn-ghost px-4 py-2 text-sm";
 
   if (bottom) {
-    if (user === null) {
-      return (
-        <span
-          aria-hidden="true"
-          className="btn btn-accent mt-9 px-8 py-3.5 text-base opacity-40 pointer-events-none"
-        >
-          ...
-        </span>
-      );
-    }
     return user ? (
       <Link href="/dashboard" className="btn btn-accent mt-9 px-8 py-3.5 text-base">
         Open the dashboard
@@ -50,17 +33,6 @@ export default function SessionNav({
       <Link href="/login" className="btn btn-accent mt-9 px-8 py-3.5 text-base">
         Sign in with Google
       </Link>
-    );
-  }
-
-  if (user === null) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`${ink} opacity-40 pointer-events-none`}
-      >
-        ...
-      </span>
     );
   }
 

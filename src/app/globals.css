@@ -181,8 +181,21 @@
   background-color: #94a3b8;
 }
 
+@keyframes rise-in {
+  from {
+    transform: translateY(12px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
 .animate-fade-in-up {
   animation: fade-in-up 0.3s ease-out both;
+}
+
+.animate-rise {
+  animation: rise-in 0.3s ease-out both;
 }
 
 .animate-scale-up {
