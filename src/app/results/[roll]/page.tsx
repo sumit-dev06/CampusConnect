@@ -3,7 +3,10 @@ import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import Logo from "@/components/Logo";
 import Results from "@/components/Results";
+import SessionNav from "@/components/SessionNav";
 import { createClient } from "@/lib/supabase/server";
+
+export const runtime = "edge";
 
 export async function generateMetadata({ params }: { params: Promise<{ roll: string }> }): Promise<Metadata> {
   const p = await params;
@@ -11,13 +14,35 @@ export async function generateMetadata({ params }: { params: Promise<{ roll: str
   const supabase = await createClient();
   const { data } = await supabase.from("results").select("student_name").eq("roll_no", roll.toLowerCase()).maybeSingle();
   
-  const title = data?.student_name 
-    ? `${roll} - ${data.student_name} Result | CampusConnect`
-    : `${roll} Result | CampusConnect`;
-    
+  const title = data?.student_name
+    ? `${roll} - ${data.student_name} | NIT Hamirpur Result`
+    : `${roll} | NIT Hamirpur Result`;
+
   return {
     title,
-    description: `Check the NIT Hamirpur semester result for ${roll}. Calculate CGPA and view rank instantly on CampusConnect.`,
+    description: `NIT Hamirpur (NITH) semester result for roll number ${roll}. View semester-wise grades, SGPI, CGPI and a target CG calculator on CampusConnect.`,
+    openGraph: {
+      title,
+      description: `NIT Hamirpur semester result for roll number ${roll}. View semester-wise grades, SGPI and CGPI.`,
+      type: "website",
+      locale: "en_IN",
+      url: `https://nith-campusconnect.pages.dev/results/${roll.toLowerCase()}`,
+      siteName: "CampusConnect-nith",
+      images: [
+        {
+          url: "https://nith-campusconnect.pages.dev/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "CampusConnect NIT Hamirpur results lookup",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: `NIT Hamirpur semester result for roll number ${roll}.`,
+      images: ["https://nith-campusconnect.pages.dev/og-image.png"],
+    },
     alternates: {
       canonical: `/results/${roll.toLowerCase()}`,
     },
@@ -28,7 +53,6 @@ export default async function RollResultPage({ params }: { params: Promise<{ rol
   const p = await params;
   const roll = p.roll.toLowerCase();
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
   
   const { data } = await supabase.from("results").select("*").eq("roll_no", roll).maybeSingle();
 
@@ -38,22 +62,49 @@ export default async function RollResultPage({ params }: { params: Promise<{ rol
     name: `NITH Result - ${roll.toUpperCase()}`,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any",
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.8",
-      ratingCount: "89",
-    },
+    description: `NIT Hamirpur semester result for roll number ${roll.toUpperCase()}, with SGPI, CGPI and a target CG calculator.`,
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "INR",
     },
+    provider: {
+      "@type": "Organization",
+      name: "CampusConnect NIT Hamirpur",
+      url: "https://nith-campusconnect.pages.dev",
+    },
     url: `https://nith-campusconnect.pages.dev/results/${roll}`,
+  };
+
+  const BREADCRUMB_JSON_LD = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Home",
+        item: "https://nith-campusconnect.pages.dev",
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "NIT Hamirpur Results",
+        item: "https://nith-campusconnect.pages.dev/results",
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: roll.toUpperCase(),
+        item: `https://nith-campusconnect.pages.dev/results/${roll}`,
+      },
+    ],
   };
 
   return (
     <div className="min-h-screen flex flex-col text-slate-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_JSON_LD) }} />
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <Link href="/" aria-label="CampusConnect home">
@@ -64,11 +115,7 @@ export default async function RollResultPage({ params }: { params: Promise<{ rol
               <GraduationCap className="w-4 h-4" />
               Public results lookup
             </span>
-            {user ? (
-              <Link href="/dashboard" className="btn btn-ghost px-4 py-2 text-sm">Dashboard</Link>
-            ) : (
-              <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">Sign in</Link>
-            )}
+            <SessionNav />
           </div>
         </div>
       </nav>

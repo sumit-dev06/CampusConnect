@@ -2,19 +2,36 @@ import Link from "next/link";
 import { Building } from "lucide-react";
 import Logo from "@/components/Logo";
 import ExploreCollege from "@/components/ExploreCollege";
+import SessionNav from "@/components/SessionNav";
 import { CornerIllo } from "@/components/Illustrations";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "Explore NITH Clubs & Societies | CampusConnect",
+  title: "NIT Hamirpur Clubs, Societies & Fests",
   description:
-    "Discover all the technical clubs, cultural societies, major fests, and events at NIT Hamirpur. Your complete guide to NIMBUS, Hill'ffair, best nits, nit hamirpur ranking, and campus placement nit hamirpur stats.",
+    "Discover the technical clubs, cultural societies and major fests at NIT Hamirpur, including NIMBUS and Hill'ffair. A complete directory of campus communities at one of the best NITs in India.",
   openGraph: {
-    title: "Explore NITH Clubs & Societies | CampusConnect",
+    title: "NIT Hamirpur Clubs, Societies & Fests | CampusConnect",
     description:
-      "Discover all the technical clubs, cultural societies, major fests, and events at NIT Hamirpur. Your complete guide to NIMBUS, Hill'ffair, best nits, nit hamirpur ranking, and campus placement nit hamirpur stats.",
+      "Discover the technical clubs, cultural societies and major fests at NIT Hamirpur, including NIMBUS and Hill'ffair.",
     type: "website",
     locale: "en_IN",
+    url: "https://nith-campusconnect.pages.dev/explore",
+    siteName: "CampusConnect-nith",
+    images: [
+      {
+        url: "https://nith-campusconnect.pages.dev/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CampusConnect NIT Hamirpur explore page",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NIT Hamirpur Clubs, Societies & Fests",
+    description:
+      "A complete directory of technical clubs, cultural societies and fests at NIT Hamirpur.",
+    images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {
     canonical: "https://nith-campusconnect.pages.dev/explore",
@@ -33,12 +50,7 @@ const JSON_LD = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
 };
 
-export default async function ExplorePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+export default function ExplorePage() {
   return (
     <div className="min-h-screen flex flex-col text-slate-900">
       <script
@@ -56,15 +68,7 @@ export default async function ExplorePage() {
               <Building className="w-4 h-4" />
               Explore College
             </span>
-            {user ? (
-              <Link href="/dashboard" className="btn btn-ghost px-4 py-2 text-sm">
-                Dashboard
-              </Link>
-            ) : (
-              <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">
-                Sign in
-              </Link>
-            )}
+            <SessionNav />
           </div>
         </div>
       </nav>

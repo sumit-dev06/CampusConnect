@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Megaphone, X, ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { createClient } from "@/lib/supabase/client";
 
 const STORAGE_KEY = "cc-last-seen-notice";
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
@@ -23,11 +24,28 @@ const CATEGORY_LABEL: Record<string, string> = {
   timetable: "New timetable",
 };
 
-export default function NewNoticeBanner({ notices }: { notices: CampusNoticeLite[] }) {
-  const latest = notices[0];
+export default function NewNoticeBanner() {
+  const [latest, setLatest] = useState<CampusNoticeLite | null>(null);
   const [checked, setChecked] = useState(false);
   const [seen, setSeen] = useState(false);
   const [fresh, setFresh] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const supabase = createClient();
+    supabase
+      .from("campus_notices")
+      .select("id, category, title, created_at")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled && data) setLatest(data as CampusNoticeLite);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!latest) return;

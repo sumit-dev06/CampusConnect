@@ -16,7 +16,8 @@ export const metadata: Metadata = {
     default: "NIT Hamirpur Results & CampusConnect | NITH CG Calculator",
     template: "%s | CampusConnect NITH"
   },
-  description: "Check NIT Hamirpur (NITH) results instantly. Search semester-wise results, calculate CGPA, check rank, and explore the CampusConnect NITH marketplace.",
+  description:
+    "Check NIT Hamirpur (NITH) semester results by roll number, calculate your CGPA with the target CG calculator, and browse NIT Hamirpur notices, syllabus and timetables. CampusConnect is the student-built campus portal for NIT Hamirpur.",
   keywords: [
     "nit hamirpur",
     "nith",
@@ -86,8 +87,6 @@ export const metadata: Metadata = {
   },
 };
 
-export const runtime = "edge";
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -99,15 +98,28 @@ export default function RootLayout({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "CampusConnect-nith",
-              alternateName: "CampusConnect",
-              url: "https://nith-campusconnect.pages.dev",
-              description:
-                "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
-            }),
+            __html: JSON.stringify([
+              {
+                "@context": "https://schema.org",
+                "@type": "WebSite",
+                name: "CampusConnect-nith",
+                alternateName: "CampusConnect",
+                url: "https://nith-campusconnect.pages.dev",
+                description:
+                  "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
+              },
+              {
+                "@context": "https://schema.org",
+                "@type": "Organization",
+                "@id": "https://nith-campusconnect.pages.dev/#organization",
+                name: "CampusConnect NIT Hamirpur",
+                alternateName: ["CampusConnect NITH", "NITH Campus Connect"],
+                url: "https://nith-campusconnect.pages.dev",
+                logo: "https://nith-campusconnect.pages.dev/og-image.png",
+                email: "contact@campusconnect.in",
+                sameAs: ["https://nith.ac.in", "https://results.nith.ac.in"],
+              },
+            ]),
           }}
         />
       </head>

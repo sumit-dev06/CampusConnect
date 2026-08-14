@@ -19,6 +19,7 @@ The platform is accessible exclusively to students of NIT Hamirpur using their o
 - [NIT Hamirpur Results Portal](https://nith-campusconnect.pages.dev/results)
 - [College Corner / Campus Mirror](https://nith-campusconnect.pages.dev/campus)
 - [Explore Clubs & Societies](https://nith-campusconnect.pages.dev/explore)
+- [NIT Hamirpur Cut-off Guide](https://nith-campusconnect.pages.dev/cutoff)
 - [Official NIT Hamirpur Website](https://nith.ac.in)
 
 ## Contact

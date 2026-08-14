@@ -14,7 +14,7 @@ import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import TiltCard from "@/components/TiltCard";
 import NewNoticeBanner from "@/components/NewNoticeBanner";
-import { createClient } from "@/lib/supabase/server";
+import SessionNav from "@/components/SessionNav";
 import {
   TechCornerIllo,
   MarketIllo,
@@ -28,16 +28,6 @@ import {
 
 
 export default async function LandingPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const { data: latestNotices } = await supabase
-    .from("campus_notices")
-    .select("id, category, title, created_at")
-    .order("created_at", { ascending: false })
-    .limit(3);
-
   return (
     <div className="min-h-screen flex flex-col text-slate-900">
       <script
@@ -51,10 +41,12 @@ export default async function LandingPage() {
               url: "https://nith-campusconnect.pages.dev",
               applicationCategory: "EducationalApplication",
               operatingSystem: "Any",
-              aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: "4.9",
-                ratingCount: "124",
+              description:
+                "Student-built platform for NIT Hamirpur: NITH semester results, college notice mirror, marketplace and more.",
+              provider: {
+                "@type": "Organization",
+                name: "CampusConnect NIT Hamirpur",
+                url: "https://nith-campusconnect.pages.dev",
               },
               offers: {
                 "@type": "Offer",
@@ -71,15 +63,15 @@ export default async function LandingPage() {
                   name: "What is CampusConnect NITH?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "The CampusConnect app is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates everything you need: a nit hamirpur portal mirror for academic updates, a fast way to check NITH results, and a student marketplace. It is the best place to track NIT Hamirpur grading system updates and connect with the community.",
+                    text: "CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check NIT Hamirpur semester results, a mirror of NITH academic notices and syllabus, a student marketplace, lost and found, and a community space, all tied to a real NITH account.",
                   },
                 },
                 {
                   "@type": "Question",
-                  name: "How to see semester results of NIT Hamirpur?",
+                  name: "How to check NIT Hamirpur semester results?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "Checking your nith semester results is instant on our platform. We maintain a highly optimized mirror of the official results portal. Simply enter your roll number to view your college result nit hamirpur. You can also securely calculate your cg nit hamirpur style using our built-in target CG calculator, which automatically understands the NIT Hamirpur grading system.",
+                    text: "Checking your NIT Hamirpur semester results is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the NIT Hamirpur grading system, to work out the SGPI you need next semester.",
                   },
                 },
                 {
@@ -87,17 +79,25 @@ export default async function LandingPage() {
                   name: "Where can I find NITH academic notices and syllabus?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "Our College Corner caches the NITH latest announcements and NITH academic notices so they load instantly even if the main site is down. You can seamlessly browse the NIT Hamirpur academic calendar, check the NIT Hamirpur class timetable, and download your complete NIT Hamirpur syllabus directly from the dashboard.",
+                    text: "The College Corner caches NITH announcements, academic notices, exam schedules, syllabus PDFs and class timetables so they load instantly even when nith.ac.in is slow or down. Documents are mirrored as PDFs and kept up to date.",
                   },
                 },
                 {
                   "@type": "Question",
-                  name: "Why choose NIT Hamirpur?",
+                  name: "What is the NIT Hamirpur cut-off for B.Tech admission?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "As one of the best NITs in India, the nit hamirpur ranking consistently places it among top engineering institutions. With excellent campus placement nit hamirpur statistics and affordable nit hamirpur fees, it offers incredible ROI. Platforms like NITH Campus Connect (Campus Connect NIT Hamirpur) make student life even better by connecting you with seniors and batchmates.",
+                    text: "NIT Hamirpur B.Tech admissions go through JoSAA counselling, which publishes opening and closing ranks per branch, category and round every year. Computer Science and Electronics typically have the highest cut-offs, while seats also fill through CSAB in later rounds. See the NIT Hamirpur cut-off guide on this site for how cut-offs work and where to check official numbers.",
                   },
-                }
+                },
+                {
+                  "@type": "Question",
+                  name: "Is NIT Hamirpur one of the best NITs in India?",
+                  acceptedAnswer: {
+                    "@type": "Answer",
+                    text: "NIT Hamirpur consistently ranks among the best NITs in India in national rankings, known for its strong engineering and architecture programs, good placement record, and an affordable fee structure. Its campus in the Himalayan foothills also makes it one of the most scenic NIT campuses.",
+                  },
+                },
               ],
             },
           ]),
@@ -124,21 +124,13 @@ export default async function LandingPage() {
               Campus only
             </a>
           </div>
-          {user ? (
-            <Link href="/dashboard" className="btn btn-ink px-3 py-1.5 text-xs sm:px-5 sm:py-2.5 sm:text-sm">
-              Dashboard
-            </Link>
-          ) : (
-            <Link href="/login" className="btn btn-ink px-3 py-1.5 text-xs sm:px-5 sm:py-2.5 sm:text-sm">
-              Sign in
-            </Link>
-          )}
+          <SessionNav compact />
         </div>
       </nav>
 
       <main className="flex-1 pt-16">
-        <Hero hasUser={!!user} />
-        <NewNoticeBanner notices={latestNotices ?? []} />
+        <Hero />
+        <NewNoticeBanner />
 
         <section id="results" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
@@ -425,37 +417,46 @@ export default async function LandingPage() {
               <div className="card rounded-3xl p-6 sm:p-8">
                 <h3 className="font-bold text-lg text-slate-900">What is CampusConnect NITH?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  The <strong>CampusConnect app</strong> is the ultimate student-built platform for the National Institute of Technology, Hamirpur. It integrates everything you need: a <strong>nit hamirpur portal</strong> mirror for academic updates, a fast way to check <strong>NITH results</strong>, and a student marketplace. It is the best place to track <strong>NIT Hamirpur grading system</strong> updates, discuss coding projects in the Tech Corner, and connect with the community.
+                  CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check <strong>NIT Hamirpur semester results</strong>, a mirror of <strong>NITH academic notices</strong> and syllabus, a student marketplace, lost and found, and a community space, all tied to a real NITH account.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Unlike official college portals which are often slow or restricted to internal networks, CampusConnect is designed from the ground up to be mobile-friendly, blazingly fast, and completely accessible anywhere.
+                  Unlike official college portals, which are often slow or restricted, CampusConnect is designed to be mobile-friendly, fast, and accessible from anywhere.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">How to see semester results of NIT Hamirpur?</h3>
+                <h3 className="font-bold text-lg text-slate-900">How to check NIT Hamirpur semester results?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Checking your <strong>nith semester results</strong> is instant on our platform. We maintain a highly optimized mirror of the official results portal. Simply enter your roll number to view your <strong>college result nit hamirpur</strong> instantly. You can easily view past semesters, track improvements, and securely <strong>calculate your cg nit hamirpur</strong> style using our built-in target CG calculator.
+                  Checking your <strong>NIT Hamirpur semester results</strong> is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the <strong>NIT Hamirpur grading system</strong>, to work out the SGPI you need next semester.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  This calculator automatically understands the complex <strong>NIT Hamirpur grading system</strong>, letting you know exactly what SGPI you need in upcoming semesters to achieve your dream CGPI before placements begin.
+                  You can view past semesters, track your progress, and know exactly what SGPI you need in upcoming semesters to reach your target CGPI before placements begin.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
                 <h3 className="font-bold text-lg text-slate-900">Where can I find NITH academic notices and syllabus?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Our College Corner caches the <strong>NITH latest announcements</strong> and <strong>NITH academic notices</strong> so they load instantly even if the main site is down. You can seamlessly browse the <strong>NIT Hamirpur academic calendar</strong>, check the <strong>NIT Hamirpur class timetable</strong>, and download your complete <strong>NIT Hamirpur syllabus</strong> directly from the dashboard.
+                  The College Corner caches <strong>NITH announcements</strong>, <strong>NITH academic notices</strong>, exam schedules, <strong>NIT Hamirpur syllabus</strong> PDFs and <strong>class timetables</strong> so they load instantly even when nith.ac.in is slow or down.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  The documents are neatly categorized into Announcements, Academics, Exams, and Syllabus, making it far easier to find exactly what you need without manually downloading and searching through dozens of separate PDF files on the official website.
+                  Documents are neatly categorized into Announcements, Academics, Exams, Syllabus and Timetables, so you can find what you need without downloading dozens of PDFs from the official website.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">Why choose NIT Hamirpur?</h3>
+                <h3 className="font-bold text-lg text-slate-900">What is the NIT Hamirpur cut-off for B.Tech admission?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  As one of the <strong>best NITs</strong> in India, the <strong>nit hamirpur ranking</strong> consistently places it among top engineering institutions. With excellent <strong>campus placement nit hamirpur</strong> statistics and affordable <strong>nit hamirpur fees</strong>, it offers an incredible return on investment. The beautiful Himalayan campus offers a unique environment for engineering and architecture students.
+                  NIT Hamirpur B.Tech admissions go through JoSAA counselling, which publishes <strong>opening and closing ranks</strong> per branch, category and round every year. Computer Science and Electronics typically have the highest cut-offs, and seats also fill through CSAB in later rounds.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Student-led platforms like <strong>NITH Campus Connect</strong> (Campus Connect NIT Hamirpur) make student life even better by connecting you with seniors and batchmates, fostering a culture of collaboration, open-source development, and tight-knit community bonding that you won&apos;t find anywhere else.
+                  See our <Link href="/cutoff" className="text-accent font-semibold hover:text-accent-deep transition-colors">NIT Hamirpur cut-off guide</Link> for how cut-offs work and where to check the official numbers.
+                </p>
+              </div>
+              <div className="card rounded-3xl p-6 sm:p-8">
+                <h3 className="font-bold text-lg text-slate-900">Is NIT Hamirpur one of the best NITs in India?</h3>
+                <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  NIT Hamirpur consistently ranks among the <strong>best NITs</strong> in India in national rankings, known for its strong engineering and architecture programs, a good placement record, and an affordable fee structure.
+                </p>
+                <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                  Its campus in the Himalayan foothills also makes it one of the most scenic NIT campuses, with a close-knit community that makes student life enjoyable.
                 </p>
               </div>
             </div>
@@ -479,15 +480,7 @@ export default async function LandingPage() {
                   Results are mirrored from the official portal, and everything else
                   is posted by your own batchmates. Your roll number is the ticket in.
                 </p>
-                {user ? (
-                  <Link href="/dashboard" className="btn btn-accent mt-9 px-8 py-3.5 text-base">
-                    Open the dashboard
-                  </Link>
-                ) : (
-                  <Link href="/login" className="btn btn-accent mt-9 px-8 py-3.5 text-base">
-                    Sign in with Google
-                  </Link>
-                )}
+                <SessionNav bottom />
               </div>
             </div>
           </Reveal>

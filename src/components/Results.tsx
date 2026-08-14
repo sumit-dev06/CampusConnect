@@ -199,7 +199,7 @@ function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalcula
 
 import { useRouter } from "next/navigation";
 
-export default function Results({ initialRoll, initialData }: { initialRoll?: string; initialData?: ResultRow | null }) {
+export default function Results({ initialRoll, initialData, hideHeading = false }: { initialRoll?: string; initialData?: ResultRow | null; hideHeading?: boolean }) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [query, setQuery] = useState(initialRoll || "");
@@ -365,9 +365,11 @@ export default function Results({ initialRoll, initialData }: { initialRoll?: st
 
   return (
     <div className="flex flex-col gap-6 pb-20 max-w-4xl mx-auto w-full">
-      <div>
-        <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Results & Leaderboard</h1>
-      </div>
+      {!hideHeading && (
+        <div>
+          <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Results & Leaderboard</h1>
+        </div>
+      )}
 
       <form onSubmit={handleSearch} className="card p-5">
         <label className="field-label">Search by roll number</label>

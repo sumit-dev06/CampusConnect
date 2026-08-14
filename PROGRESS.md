@@ -132,6 +132,30 @@
 - [x] **Landing page declutter**: removed the eyebrow chip ("Student-only, NIT Hamirpur"), the "Public, no login needed" and "Mirrored from nith.ac.in" chips, and the "Mirrored documents ... fetched in March 2026" caption; dashboard sidebar "Public" badges removed too.
 - [x] **RD section reworked**: no more auto-trace on every result (rows only appear after explicitly hitting Trace), moved between the search form and the result card so tapping a year loads that result directly below — no scrolling up. The clicked person's own RD is never auto-shown.
 
+## Phase 12 — SEO hardening + results keyword focus ✅
+
+- [x] **Fake `aggregateRating` JSON-LD removed everywhere** (landing, results, per-roll, campus) — it violated Google's structured data policy and was a manual-action risk. Replaced with valid `Organization`/`WebApplication` schemas (provider + sameAs → nith.ac.in, results.nith.ac.in). Google verification meta tag untouched (line 86 of `layout.tsx`).
+- [x] **Keyword-stuffed descriptions rewritten naturally** on landing, results, campus, explore (kept all target phrases: NIT Hamirpur results, NITH semester results, syllabus, timetables, cut-off).
+- [x] **Results pages front and center**: h1 "NITH Results" → "NIT Hamirpur Results"; results title "NIT Hamirpur Results | NITH Semester Results"; per-roll titles now `${roll} - ${name} | NIT Hamirpur Result`; 8 FAQ entries (schema + visible) covering "how to check", "when declared", "previous year", "public?"; new "How NITH results work" section (roll format + SGPI/CGPI); breadcrumbs on `/results` and `/results/[roll]`.
+- [x] **New public `/cutoff` page** — NIT Hamirpur cut-off guide (JoSAA opening/closing ranks, categories, rounds, official sources), FAQ + breadcrumb schema, honest content (no invented numbers), in sitemap + llms.txt.
+- [x] **Campus page**: FAQ schema + visible FAQ (notices/syllabus/timetable), breadcrumb, cleaned description.
+- [x] **Sitemap now includes recent rolls** — `/sitemap.xml` fetches the 500 most recently updated `results` rows (fallback to static if DB unreachable) so Google discovers per-roll pages.
+- [x] **Favicon added** (`app/icon.svg`, ink tile + accent dot matching Logo) + og:image/twitter cards on all public subpages.
+- [x] **Word-to-code ratio improved** without slop: real informational sections + FAQ content on results/campus/cutoff (no fake stats, no filler).
+- [x] Lint 0 errors, `npm run build` passes, all routes compile (`/cutoff`, `/icon.svg` new).
+
+## Phase 13 — Server response time (TTFB) ✅
+
+- [x] **Root cause found**: every public page was server-rendered per request (ƒ) — `getUser()` auth round trips + DB queries + Cloudflare Worker cold start = ~1.28s TTFB. Seobility server score 78%.
+- [x] **Public pages now static (○)**: `/`, `/results`, `/cutoff`, `/explore`, `/privacy`, `/login` prerendered as static HTML, served straight from the Cloudflare Pages CDN (no Worker invocation). Build output verified.
+- [x] **Session awareness moved client-side**: new `SessionNav.tsx` (nav Dashboard/Sign in + bottom CTA variants), `Hero.tsx` self-checks the session; both read the cookie via the browser client. No server-side auth calls left on public pages.
+- [x] **`NewNoticeBanner` self-fetches** the latest notice client-side — removed the last Supabase query from the landing page.
+- [x] **`/campus` stays dynamic** (its notice list is DB content) but dropped its `getUser()` call; only the one notices query remains. `/dashboard` + `/results/[roll]` unchanged (auth/DB needed).
+- [x] **Edge runtime moved per-page**: root layout no longer sets `runtime = "edge"` (it disabled static generation for everything); dynamic pages (`/dashboard`, `/campus`, `/results/[roll]`, auth/API routes) declare it explicitly so next-on-pages deployment still works.
+- [x] **Duplicate h1 removed** on public `/results` ("Results & Leaderboard" from the component vs page h1) via `hideHeading` prop; dashboard keeps its h1. Single "NIT Hamirpur Results" h1 verified in static HTML.
+- [x] **`sitemap.xml` is build-time static** (507 URLs: 7 core + 500 most-recent rolls, `fetched_at` order) — no per-request DB hit for crawlers; refreshes on each deploy.
+- [x] Lint 0 errors; `next build` + `npx @cloudflare/next-on-pages@1` both pass; static assets verified (sitemap locs, single h1, JSON-LD, verification meta tag intact).
+
 ## Remaining user actions
 
 1. ✅ Keys pasted — done

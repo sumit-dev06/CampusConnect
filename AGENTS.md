@@ -89,8 +89,11 @@ src/
     auth/callback/route.ts  # OAuth PKCE callback (creates session)
     dashboard/page.tsx  # Main app shell (sidebar + tabs)
     results/page.tsx    # Public results page (no login; session-aware nav)
+    results/[roll]/page.tsx # Public per-roll result page (dynamic metadata + canonical)
+    cutoff/page.tsx     # Public NIT Hamirpur cut-off guide (no login; session-aware nav)
     campus/page.tsx     # Public campus mirror page (no login; session-aware nav)
-    sitemap.ts          # sitemap.xml (SEO)
+    icon.svg            # Favicon (ink tile + accent dot, matches Logo)
+    sitemap.ts          # sitemap.xml (SEO; includes recent result rolls from the DB)
     robots.ts           # robots.txt (SEO)
     api/
       results/scrape/route.ts  # Public scraper endpoint (per-IP rate limited)
@@ -157,7 +160,7 @@ Storage buckets needed: `item-images` (marketplace photos), `avatars` (optional)
 5. `middleware.ts` refreshes the session cookie on every request and redirects unauthenticated users away from protected routes (`/dashboard`, etc.).
 6. **Sessions persist 30 days** — all three client factories (`lib/supabase/client.ts`, `server.ts`, `middleware.ts`) pass `cookieOptions: { maxAge: 30d }`; closing the browser does not log you out.
 7. **Logout**: sidebar "Log out" button (below "Sell an item") + the avatar dropdown's "Log out"; both clear the session and redirect to `/login`.
-8. **Session-aware landing page**: `/` (server component) calls `getUser()` — nav + bottom CTA show "Dashboard" ("Open the dashboard") for signed-in users instead of "Sign in". `/results` and `/campus` use the same pattern. Dashboard sidebar has a "Home" item (`/`) so signed-in users can always get back to the landing page.
+8. **Session-aware public pages are static**: `/`, `/results`, `/cutoff`, `/explore`, `/privacy`, `/login` are prerendered as static HTML (fast CDN TTFB; no Worker cold start). Session awareness is client-side via `SessionNav.tsx` (nav "Dashboard"/"Sign in" button) and `Hero.tsx` (hero CTA). Dynamic pages (`/dashboard`, `/campus`, `/results/[roll]`, auth/API routes) set `export const runtime = "edge"` per-page — the root layout does NOT set edge runtime (it would disable static generation). `/campus` stays dynamic because its notice list comes from Supabase; `NewNoticeBanner.tsx` fetches the latest notice client-side. `sitemap.ts` is build-time static (uses `@supabase/supabase-js` directly, no cookies) — it includes the 500 most recently fetched `results` rolls, so roll URLs refresh on each deploy.
 
 ## Commands
 

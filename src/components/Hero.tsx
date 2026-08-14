@@ -1,12 +1,25 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, LayoutDashboard } from "lucide-react";
 import { motion } from "motion/react";
 import { CampusScene } from "./Illustrations";
+import { createClient } from "@/lib/supabase/client";
 
+export default function Hero() {
+  const [hasUser, setHasUser] = useState(false);
 
-export default function Hero({ hasUser }: { hasUser?: boolean }) {
+  useEffect(() => {
+    let cancelled = false;
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled) setHasUser(!!data.session);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-12 sm:pb-20">
       <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 lg:gap-8 items-center">

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import Logo from "@/components/Logo";
-import { createClient } from "@/lib/supabase/server";
+import SessionNav from "@/components/SessionNav";
 
 export const metadata = {
   title: "Privacy policy | CampusConnect NITH",
@@ -9,12 +9,7 @@ export const metadata = {
     "What CampusConnect collects, who can see it, and how to delete your data.",
 };
 
-export default async function PrivacyPage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
+export default function PrivacyPage() {
   return (
     <div className="min-h-screen flex flex-col text-slate-900">
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">
@@ -22,15 +17,7 @@ export default async function PrivacyPage() {
           <Link href="/" aria-label="CampusConnect home">
             <Logo />
           </Link>
-          {user ? (
-            <Link href="/dashboard" className="btn btn-ghost px-4 py-2 text-sm">
-              Dashboard
-            </Link>
-          ) : (
-            <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">
-              Sign in
-            </Link>
-          )}
+          <SessionNav />
         </div>
       </nav>
 

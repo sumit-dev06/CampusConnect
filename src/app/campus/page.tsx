@@ -2,24 +2,44 @@ import Link from "next/link";
 import { Newspaper } from "lucide-react";
 import Logo from "@/components/Logo";
 import CampusMirror, { type CampusNoticeRow } from "@/components/CampusMirror";
+import SessionNav from "@/components/SessionNav";
 import { CornerIllo } from "@/components/Illustrations";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
-  title: "College Corner | CampusConnect NITH",
+  title: "NIT Hamirpur Notices, Syllabus & Timetables",
   description:
-    "Find NITH latest announcements, NITH academic notices, exam schedules, NIT Hamirpur syllabus, NIT Hamirpur academic calendar, and NIT Hamirpur class timetable mirrored directly from the nit hamirpur portal.",
+    "NIT Hamirpur (NITH) announcements, academic notices, exam schedules, syllabus PDFs and class timetables, mirrored from nith.ac.in so they load fast and stay available. Browse the NIT Hamirpur academic calendar and download the complete NITH syllabus.",
   openGraph: {
-    title: "College Corner | CampusConnect NITH",
+    title: "NIT Hamirpur Notices, Syllabus & Timetables | Campus Connect NITH",
     description:
-      "Find NITH latest announcements, NITH academic notices, exam schedules, NIT Hamirpur syllabus, NIT Hamirpur academic calendar, and NIT Hamirpur class timetable mirrored directly from the nit hamirpur portal.",
+      "NIT Hamirpur (NITH) announcements, academic notices, exam schedules, syllabus PDFs and class timetables, mirrored from nith.ac.in.",
     type: "website",
     locale: "en_IN",
+    url: "https://nith-campusconnect.pages.dev/campus",
+    siteName: "CampusConnect-nith",
+    images: [
+      {
+        url: "https://nith-campusconnect.pages.dev/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "CampusConnect NIT Hamirpur college corner",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "NIT Hamirpur Notices, Syllabus & Timetables",
+    description:
+      "NIT Hamirpur announcements, academic notices, exam schedules, syllabus and timetables, mirrored from nith.ac.in.",
+    images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {
     canonical: "https://nith-campusconnect.pages.dev/campus",
   },
 };
+
+export const runtime = "edge";
 
 const JSON_LD = {
   "@context": "https://schema.org",
@@ -27,15 +47,73 @@ const JSON_LD = {
   name: "CampusConnect College Corner",
   applicationCategory: "EducationalApplication",
   operatingSystem: "Any",
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    ratingCount: "89",
-  },
   description:
     "Mirror of the NIT Hamirpur college website: announcements, academic notices, exam schedules, syllabus and timetables.",
   url: "https://nith-campusconnect.pages.dev/campus",
+  provider: {
+    "@type": "Organization",
+    name: "CampusConnect NIT Hamirpur",
+    url: "https://nith-campusconnect.pages.dev",
+  },
   offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+};
+
+const BREADCRUMB_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://nith-campusconnect.pages.dev",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "NIT Hamirpur Notices & Syllabus",
+      item: "https://nith-campusconnect.pages.dev/campus",
+    },
+  ],
+};
+
+const FAQ_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Where can I find the latest NIT Hamirpur academic notices?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "CampusConnect mirrors NITH academic notices, announcements and exam schedules from nith.ac.in. Use the tabs on this page to browse Announcements, Academics and Exams. Each notice links to the mirrored PDF when available, or to the official nith.ac.in page.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Where can I download the NIT Hamirpur syllabus?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The Syllabus tab lists B.Tech and M.Tech course structure and syllabus PDFs for every NIT Hamirpur department, mirrored from the official site so they open instantly even when nith.ac.in is slow or down.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Where can I check the NIT Hamirpur class timetable?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The Timetables tab mirrors the official NIT Hamirpur class timetables. Because nith.ac.in does not publish dates on notices, rows are ordered exactly as they appear on the official page.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How up to date is this mirror of the NIT Hamirpur portal?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "The mirror is refreshed by a background scraper that pulls new notices from nith.ac.in and mirrors the linked PDF documents. Already mirrored files are skipped, so updates are fast and never duplicate.",
+      },
+    },
+  ],
 };
 
 export default async function CampusPage() {
@@ -46,10 +124,6 @@ export default async function CampusPage() {
     .order("position", { ascending: true, nullsFirst: false })
     .limit(500);
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
   const notices: CampusNoticeRow[] = campusNotices ?? [];
 
   return (
@@ -57,6 +131,14 @@ export default async function CampusPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(BREADCRUMB_JSON_LD) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
       />
 
       <nav className="fixed top-0 inset-x-0 z-50 bg-white/75 backdrop-blur-xl border-b border-slate-200/70">
@@ -69,15 +151,7 @@ export default async function CampusPage() {
               <Newspaper className="w-4 h-4" />
               Public college corner
             </span>
-            {user ? (
-              <Link href="/dashboard" className="btn btn-ghost px-4 py-2 text-sm">
-                Dashboard
-              </Link>
-            ) : (
-              <Link href="/login" className="btn btn-ink px-5 py-2.5 text-sm">
-                Sign in
-              </Link>
-            )}
+            <SessionNav />
           </div>
         </div>
       </nav>
@@ -97,6 +171,38 @@ export default async function CampusPage() {
           </div>
         </div>
         <CampusMirror notices={notices} />
+
+        <div className="mt-20 border-t border-slate-200/60 pt-12">
+          <h2 className="font-display font-bold text-2xl sm:text-3xl text-slate-900 tracking-tight mb-8">
+            Frequently Asked Questions
+          </h2>
+          <div className="space-y-6">
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">Where can I find the latest NIT Hamirpur academic notices?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                CampusConnect mirrors NITH academic notices, announcements and exam schedules from nith.ac.in. Use the tabs on this page to browse Announcements, Academics and Exams. Each notice links to the mirrored PDF when available, or to the official nith.ac.in page.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">Where can I download the NIT Hamirpur syllabus?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                The Syllabus tab lists B.Tech and M.Tech course structure and syllabus PDFs for every NIT Hamirpur department, mirrored from the official site so they open instantly even when nith.ac.in is slow or down.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">Where can I check the NIT Hamirpur class timetable?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                The Timetables tab mirrors the official NIT Hamirpur class timetables. Because nith.ac.in does not publish dates on notices, rows are ordered exactly as they appear on the official page.
+              </p>
+            </div>
+            <div className="card rounded-3xl p-6 sm:p-8">
+              <h3 className="font-bold text-lg text-slate-900">How up to date is this mirror of the NIT Hamirpur portal?</h3>
+              <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
+                The mirror is refreshed by a background scraper that pulls new notices from nith.ac.in and mirrors the linked PDF documents. Already mirrored files are skipped, so updates are fast and never duplicate.
+              </p>
+            </div>
+          </div>
+        </div>
       </main>
 
       <footer className="py-8 border-t border-slate-200/50 mt-10">

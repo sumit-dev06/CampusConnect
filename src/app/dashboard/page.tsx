@@ -6,6 +6,8 @@ export const metadata = {
   title: "Dashboard | CampusConnect NITH",
 };
 
+export const runtime = "edge";
+
 export default async function DashboardPage() {
   const supabase = await createClient();
 
