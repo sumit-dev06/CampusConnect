@@ -163,7 +163,27 @@ export default async function CampusPage() {
               College corner
             </h1>
             <p className="text-slate-500 font-medium mt-3">
-              Everything from nith.ac.in, cached on our own servers. Welcome to the centralized hub for the National Institute of Technology, Hamirpur. This page provides a seamless, fast-loading mirror of the official NIT Hamirpur portal. Whether you are looking for the latest NITH academic notices, exam schedules, B.Tech and M.Tech syllabus PDFs, or the official class timetables, you can find them here instantly. By keeping a cached copy, we ensure that students always have uninterrupted access to crucial college announcements and the academic calendar, even during high traffic periods when the main website might experience downtime.
+              Everything from{" "}
+              <a
+                href="https://nith.ac.in"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent font-semibold hover:text-accent-deep transition-colors"
+              >
+                nith.ac.in
+              </a>
+              , cached on our own servers. Welcome to the centralized hub for the National Institute of Technology, Hamirpur. This page provides a seamless, fast-loading mirror of the official NIT Hamirpur portal. Whether you are looking for the latest NITH academic notices, exam schedules, B.Tech and M.Tech syllabus PDFs, or the official class timetables, you can find them here instantly. By keeping a cached copy, we ensure that students always have uninterrupted access to crucial college announcements and the academic calendar, even during high traffic periods when the main website might experience downtime.
+            </p>
+            <p className="text-sm font-semibold text-slate-500 mt-3">
+              Also on CampusConnect:{" "}
+              <Link href="/results" className="text-accent hover:text-accent-deep transition-colors">
+                NIT Hamirpur semester results
+              </Link>{" "}
+              and the{" "}
+              <Link href="/cutoff" className="text-accent hover:text-accent-deep transition-colors">
+                B.Tech cut-off guide
+              </Link>
+              .
             </p>
           </div>
           <div className="hidden sm:block w-28 lg:w-36 shrink-0 rotate-3">

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s | CampusConnect NITH"
   },
   description:
-    "Check NIT Hamirpur (NITH) semester results by roll number, calculate your CGPA with the target CG calculator, and browse NIT Hamirpur notices, syllabus and timetables. CampusConnect is the student-built campus portal for NIT Hamirpur.",
+    "Check NIT Hamirpur (NITH) semester results by roll number, calculate your CGPA, and browse campus notices, syllabus and timetables. Built by students.",
   keywords: [
     "nit hamirpur",
     "nith",

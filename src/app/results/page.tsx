@@ -256,7 +256,16 @@ export default function ResultsPage() {
             <div className="card rounded-3xl p-6 sm:p-8">
               <h3 className="font-bold text-lg text-slate-900">When are NIT Hamirpur semester results declared?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                NIT Hamirpur declares semester results on <code>results.nith.ac.in</code> after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here. NITH academic notices about result declarations are mirrored in the <Link href="/campus" className="text-accent font-semibold hover:text-accent-deep transition-colors">College Corner</Link>.
+                NIT Hamirpur declares semester results on{" "}
+                <a
+                  href="https://results.nith.ac.in"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-accent font-semibold hover:text-accent-deep transition-colors"
+                >
+                  results.nith.ac.in
+                </a>{" "}
+                after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here. NITH academic notices about result declarations are mirrored in the <Link href="/campus" className="text-accent font-semibold hover:text-accent-deep transition-colors">College Corner</Link>.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">

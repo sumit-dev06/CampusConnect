@@ -8,6 +8,7 @@ import {
   Lock,
   LogIn,
   Search,
+  ArrowRight,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 import Hero from "@/components/Hero";
@@ -150,6 +151,22 @@ export default async function LandingPage() {
                     Open the Results page
                   </Link>
                 </div>
+                <p className="mt-4 text-sm font-semibold text-slate-500">
+                  New to NITH? See how{" "}
+                  <Link href="/cutoff" className="text-accent hover:text-accent-deep transition-colors">
+                    NIT Hamirpur cut-off ranks
+                  </Link>{" "}
+                  work, or check the official portal at{" "}
+                  <a
+                    href="https://results.nith.ac.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-accent hover:text-accent-deep transition-colors"
+                  >
+                    results.nith.ac.in
+                  </a>
+                  .
+                </p>
               </Reveal>
             </div>
             <Reveal delay={0.12}>
@@ -205,6 +222,15 @@ export default async function LandingPage() {
                 <p className="mt-5 text-sm font-semibold text-slate-400">
                   Find a GSoC partner, show what you built, ask for feedback.
                 </p>
+                <p className="mt-4">
+                  <Link
+                    href="/login"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-deep transition-colors"
+                  >
+                    Sign in to join the Tech Corner
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </p>
               </div>
               <div className="w-44 sm:w-56 shrink-0 -rotate-2">
                 <TechCornerIllo />
@@ -230,6 +256,15 @@ export default async function LandingPage() {
               <p className="mt-5 text-sm font-semibold text-slate-400">
                 Recent: lab coat ₹0, cooler ₹500.
               </p>
+              <p className="mt-4">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-deep transition-colors"
+                >
+                  List an item
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </p>
             </TiltCard>
 
             <TiltCard className="card-hover p-7 sm:p-8 flex flex-col justify-between min-h-[260px]">
@@ -250,6 +285,15 @@ export default async function LandingPage() {
               </p>
               <p className="mt-5 text-sm font-semibold text-slate-400">
                 Tagged by campus location, not by chance.
+              </p>
+              <p className="mt-4">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-deep transition-colors"
+                >
+                  Post a lost and found report
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </p>
             </TiltCard>
 
@@ -326,7 +370,16 @@ export default async function LandingPage() {
                   ))}
                 </div>
                 <p className="mt-3 text-center text-[11px] font-semibold text-slate-400">
-                  Copied from nith.ac.in and kept up to date.
+                  Copied from{" "}
+                  <a
+                    href="https://nith.ac.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-500 hover:text-accent transition-colors"
+                  >
+                    nith.ac.in
+                  </a>{" "}
+                  and kept up to date.
                 </p>
               </div>
             </Reveal>
@@ -417,7 +470,15 @@ export default async function LandingPage() {
               <div className="card rounded-3xl p-6 sm:p-8">
                 <h3 className="font-bold text-lg text-slate-900">What is CampusConnect NITH?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check <strong>NIT Hamirpur semester results</strong>, a mirror of <strong>NITH academic notices</strong> and syllabus, a student marketplace, lost and found, and a community space, all tied to a real NITH account.
+                  CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check{" "}
+                  <Link href="/results" className="text-accent font-semibold hover:text-accent-deep transition-colors">
+                    NIT Hamirpur semester results
+                  </Link>
+                  , a mirror of{" "}
+                  <Link href="/campus" className="text-accent font-semibold hover:text-accent-deep transition-colors">
+                    NITH academic notices
+                  </Link>{" "}
+                  and syllabus, a student marketplace, lost and found, and a community space, all tied to a real NITH account.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                   Unlike official college portals, which are often slow or restricted, CampusConnect is designed to be mobile-friendly, fast, and accessible from anywhere.
@@ -490,12 +551,22 @@ export default async function LandingPage() {
       <footer className="py-8 border-t border-slate-200/50 mt-10">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="text-xs font-semibold text-slate-400">
-            CampusConnect · <a href="https://nith.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 transition">NIT Hamirpur</a>
+            CampusConnect ·{" "}
+            <a href="https://nith.ac.in" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 transition">
+              NIT Hamirpur
+            </a>{" "}
+            ·{" "}
+            <a href="https://josaa.nic.in" target="_blank" rel="noopener noreferrer" className="hover:text-slate-600 transition">
+              JoSAA
+            </a>
             <span className="ml-2 font-normal text-slate-400/80">
               (Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })})
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+            <Link href="/results" className="hover:text-slate-900 transition">Results</Link>
+            <Link href="/campus" className="hover:text-slate-900 transition">College corner</Link>
+            <Link href="/explore" className="hover:text-slate-900 transition">Explore NITH</Link>
             <Link href="/#faq" className="hover:text-slate-900 transition">About</Link>
             <Link href="mailto:contact@campusconnect.in" className="hover:text-slate-900 transition">Contact</Link>
             <Link href="/privacy" className="hover:text-slate-900 transition">Privacy Policy</Link>
