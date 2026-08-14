@@ -220,7 +220,6 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [leaderboard, setLeaderboard] = useState<ResultRow[]>([]);
   const [loadingLb, setLoadingLb] = useState(false);
 
-  const isOverall = leaderBatch === "all" || leaderBranch === "all";
   type OverallRow = { roll_no: string; student_name: string | null; cg: number | null };
   const [overallRows, setOverallRows] = useState<OverallRow[]>([]);
   const [overallLoading, setOverallLoading] = useState(false);
@@ -242,11 +241,26 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       setOverallError(null);
       const PAGE_SIZE = 100;
       const cols = useCg ? "roll_no, student_name, cg" : "roll_no, student_name, details";
+      
       let query = supabase
         .from("results")
         .select(cols)
-        .ilike("roll_no", "b%")
         .range(from, from + PAGE_SIZE - 1);
+
+      if (leaderBatch !== "all") {
+        if (leaderBranch !== "all") {
+          query = query.ilike("roll_no", `${leaderBatch}${leaderBranch}%`);
+        } else {
+          query = query.or(`roll_no.ilike.${leaderBatch}b%,roll_no.ilike.${leaderBatch}d%`);
+        }
+      } else {
+        if (leaderBranch !== "all") {
+          query = query.ilike("roll_no", `%${leaderBranch}%`);
+        } else {
+          query = query.or(`roll_no.ilike.__b%,roll_no.ilike.__d%`);
+        }
+      }
+
       query = useCg
         ? leaderSort === "cgpa"
           ? query.order("cg", { ascending: false, nullsFirst: false })
@@ -290,17 +304,15 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   );
 
   useEffect(() => {
-    if (!isOverall) return;
     overallRowsRef.current = 0;
     overallDoneRef.current = false;
     setOverallRows([]);
     setOverallDone(false);
     setOverallError(null);
     void loadOverallPage(0, overallCgColumnRef.current !== false);
-  }, [leaderBatch, leaderBranch, leaderSort, isOverall, loadOverallPage]);
+  }, [leaderBatch, leaderBranch, leaderSort, loadOverallPage]);
 
   useEffect(() => {
-    if (!isOverall) return;
     const el = overallSentinelRef.current;
     const root = overallScrollRef.current;
     if (!el || !root) return;
@@ -314,7 +326,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
     );
     io.observe(el);
     return () => io.disconnect();
-  }, [isOverall, loadOverallPage]);
+  }, [loadOverallPage]);
 
   useEffect(() => {
     let ignore = false;
@@ -357,33 +369,6 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
     const t = setTimeout(searchName, 300);
     return () => clearTimeout(t);
   }, [query, supabase]);
-
-  useEffect(() => {
-    if (isOverall) return;
-    const fetchLb = async () => {
-      setLoadingLb(true);
-      const prefix = `${leaderBatch}${leaderBranch}`;
-      const { data } = await supabase
-        .from("results")
-        .select("*")
-        .ilike("roll_no", `${prefix}%`);
-      
-      if (data) {
-        const sorted = data.sort((a, b) => {
-          if (leaderSort === "cgpa") {
-            const cgA = a.details.length ? parseFloat(cgValue([...a.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
-            const cgB = b.details.length ? parseFloat(cgValue([...b.details].reverse().find(s => s.cgpi)?.cgpi || "0")) || 0 : 0;
-            return cgB - cgA;
-          } else {
-            return a.roll_no.localeCompare(b.roll_no);
-          }
-        });
-        setLeaderboard([...sorted]); // Remove the top 10 limit to show full directory
-      }
-      setLoadingLb(false);
-    };
-    fetchLb();
-  }, [leaderBatch, leaderBranch, leaderSort, supabase, isOverall]);
 
   const loadRoll = useCallback(
     async (roll: string, into: "main" | "rd") => {
@@ -532,9 +517,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
             <div>
               <h2 className="font-display font-bold text-2xl text-slate-900">Directory & Leaderboard</h2>
               <p className="text-slate-500 text-sm font-medium mt-1">
-                {isOverall
-                  ? "Every B.Tech roll across all batches, ranked by CG. Loads in pages as you scroll."
-                  : "Explore all students by branch."}
+                Explore all students, rank by CG or browse by roll number.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -547,7 +530,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
                 <option value="22">2022</option>
               </select>
               <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
-                <option value="all">All branches (B.Tech)</option>
+                <option value="all">All branches (B.Tech & Dual)</option>
                 <option value="BCS">CSE</option>
                 <option value="BEC">ECE</option>
                 <option value="BEE">EE</option>
@@ -568,72 +551,45 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
             </div>
           </div>
 
-          {isOverall ? (
-            <div ref={overallScrollRef} className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-              {overallSorted.map((r, i) => (
-                <button
-                  key={r.roll_no}
-                  onClick={() => router.push(`/results/${r.roll_no}`)}
-                  className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group"
-                >
-                  <div className="flex items-center gap-4 min-w-0">
-                    <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
-                      {leaderSort === "cgpa" ? i + 1 : "-"}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
-                      <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
-                    </div>
+          <div ref={overallScrollRef} className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+            {overallSorted.map((r, i) => (
+              <button
+                key={r.roll_no}
+                onClick={() => router.push(`/results/${r.roll_no}`)}
+                className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+                    {leaderSort === "cgpa" ? i + 1 : "-"}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
+                    <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
                   </div>
-                  <div className="text-right shrink-0">
-                    <p className="font-display font-bold text-xl text-accent leading-none">{r.cg !== null ? r.cg.toFixed(2) : "N/A"}</p>
-                    <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
-                  </div>
-                </button>
-              ))}
-              {overallLoading && (
-                <div className="py-6 flex justify-center">
-                  <span className="w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" />
                 </div>
-              )}
-              {overallDone && overallRows.length > 0 && (
-                <p className="text-center text-xs font-semibold text-slate-400 py-4">All students loaded.</p>
-              )}
-              {overallRows.length === 0 && !overallLoading && (
-                <p className="text-center text-slate-500 py-8 font-medium">
-                  {overallError ?? "No results found yet."}
-                </p>
-              )}
-              <div ref={overallSentinelRef} className="h-px" aria-hidden />
-            </div>
-          ) : loadingLb ? (
-             <div className="py-12 flex justify-center"><span className="w-8 h-8 border-4 border-accent border-t-transparent rounded-full animate-spin" /></div>
-          ) : (
-             <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-                {leaderboard.map((r, i) => {
-                  const cg = r.details.length ? cgValue([...r.details].reverse().find(s => s.cgpi)?.cgpi || "") : "";
-                  return (
-                    <button key={r.roll_no} onClick={() => router.push(`/results/${r.roll_no}`)} className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group">
-                      <div className="flex items-center gap-4 min-w-0">
-                        <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
-                          {leaderSort === "cgpa" ? i + 1 : "-"}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
-                          <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
-                        </div>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <p className="font-display font-bold text-xl text-accent leading-none">{cg || "N/A"}</p>
-                        <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
-                      </div>
-                    </button>
-                  );
-                })}
-               {leaderboard.length === 0 && <p className="text-center text-slate-500 py-8 font-medium">No results found for this branch yet.</p>}
-             </div>
-          )}
-          {isOverall && overallCgColumn === false && (
+                <div className="text-right shrink-0">
+                  <p className="font-display font-bold text-xl text-accent leading-none">{r.cg !== null ? r.cg.toFixed(2) : "N/A"}</p>
+                  <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
+                </div>
+              </button>
+            ))}
+            {overallLoading && (
+              <div className="py-6 flex justify-center">
+                <span className="w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+              </div>
+            )}
+            {overallDone && overallRows.length > 0 && (
+              <p className="text-center text-xs font-semibold text-slate-400 py-4">All students loaded.</p>
+            )}
+            {overallRows.length === 0 && !overallLoading && (
+              <p className="text-center text-slate-500 py-8 font-medium">
+                {overallError ?? "No results found yet."}
+              </p>
+            )}
+            <div ref={overallSentinelRef} className="h-px" aria-hidden />
+          </div>
+          
+          {overallCgColumn === false && (
             <p className="mt-3 text-xs font-semibold text-slate-400">
               Ranking loads in roll order until the <code>cg</code> column migration is applied (see scripts/add-results-cg.sql).
             </p>
