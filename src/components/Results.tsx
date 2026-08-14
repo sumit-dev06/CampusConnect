@@ -213,9 +213,8 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [rdError, setRdError] = useState<string | null>(null);
   const [recent, setRecent] = useState<ResultRow[]>([]);
   const [suggestions, setSuggestions] = useState<{roll_no: string, student_name: string | null}[]>([]);
-  
-  const [leaderBatch, setLeaderBatch] = useState("25");
-  const [leaderBranch, setLeaderBranch] = useState("BEC");
+  const [leaderBatch, setLeaderBatch] = useState("all");
+  const [leaderBranch, setLeaderBranch] = useState("all");
   const [leaderSort, setLeaderSort] = useState<"cgpa" | "roll">("cgpa");
   const [leaderboard, setLeaderboard] = useState<ResultRow[]>([]);
   const [loadingLb, setLoadingLb] = useState(false);
@@ -251,13 +250,11 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
         if (leaderBranch !== "all") {
           query = query.ilike("roll_no", `${leaderBatch}${leaderBranch}%`);
         } else {
-          query = query.or(`roll_no.ilike.${leaderBatch}b%,roll_no.ilike.${leaderBatch}d%`);
+          query = query.ilike("roll_no", `${leaderBatch}%`);
         }
       } else {
         if (leaderBranch !== "all") {
           query = query.ilike("roll_no", `%${leaderBranch}%`);
-        } else {
-          query = query.or(`roll_no.ilike.__b%,roll_no.ilike.__d%`);
         }
       }
 
@@ -511,91 +508,95 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
 
       {result && <ResultCard result={result} />}
 
-      {!result && !error && (
-        <div className="card rounded-3xl p-6 sm:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-            <div>
-              <h2 className="font-display font-bold text-2xl text-slate-900">Directory & Leaderboard</h2>
-              <p className="text-slate-500 text-sm font-medium mt-1">
-                Explore all students, rank by CG or browse by roll number.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
-                <option value="all">All batches</option>
-                <option value="26">2026</option>
-                <option value="25">2025</option>
-                <option value="24">2024</option>
-                <option value="23">2023</option>
-                <option value="22">2022</option>
-              </select>
-              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
-                <option value="all">All branches (B.Tech & Dual)</option>
-                <option value="BCS">CSE</option>
-                <option value="BEC">ECE</option>
-                <option value="BEE">EE</option>
-                <option value="BME">ME</option>
-                <option value="BCE">Civil</option>
-                <option value="BCH">Chemical</option>
-                <option value="BMA">MnC</option>
-                <option value="BPH">Eng. Physics</option>
-                <option value="BMS">Material Science</option>
-                <option value="BAR">Arch</option>
-                <option value="DCS">Dual CSE</option>
-                <option value="DEC">Dual ECE</option>
-              </select>
-              <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm font-bold text-accent" value={leaderSort} onChange={e => setLeaderSort(e.target.value as "cgpa" | "roll")}>
-                <option value="cgpa">Sort: Rank (CGPA)</option>
-                <option value="roll">Sort: Roll No.</option>
-              </select>
-            </div>
+      <div className="card rounded-3xl p-6 sm:p-8 mt-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 className="font-display font-bold text-2xl text-slate-900">Directory & Leaderboard</h2>
+            <p className="text-slate-500 text-sm font-medium mt-1">
+              Explore all students, rank by CG or browse by roll number.
+            </p>
           </div>
+          <div className="flex flex-wrap gap-2">
+            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => { setLeaderBatch(e.target.value); setResult(null); }}>
+              <option value="all">All batches</option>
+              <option value="26">2026</option>
+              <option value="25">2025</option>
+              <option value="24">2024</option>
+              <option value="23">2023</option>
+              <option value="22">2022</option>
+            </select>
+            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => { setLeaderBranch(e.target.value); setResult(null); }}>
+              <option value="all">All branches (B.Tech & Dual)</option>
+              <option value="CS">CSE</option>
+              <option value="EC">ECE</option>
+              <option value="EE">EE</option>
+              <option value="ME">ME</option>
+              <option value="CE">Civil</option>
+              <option value="CH">Chemical</option>
+              <option value="MNC">MNC</option>
+              <option value="MA">MA</option>
+              <option value="EP">Engineering Physics</option>
+              <option value="MS">Material Science</option>
+              <option value="AR">Arch</option>
+              <option value="DCS">Dual CSE</option>
+              <option value="DEC">Dual ECE</option>
+            </select>
+            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm font-bold text-accent" value={leaderSort} onChange={e => { setLeaderSort(e.target.value as "cgpa" | "roll"); setResult(null); }}>
+              <option value="cgpa">Sort: Rank (CGPA)</option>
+              <option value="roll">Sort: Roll No.</option>
+            </select>
+          </div>
+        </div>
 
-          <div ref={overallScrollRef} className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-            {overallSorted.map((r, i) => (
-              <button
-                key={r.roll_no}
-                onClick={() => router.push(`/results/${r.roll_no}`)}
-                className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group"
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
-                    {leaderSort === "cgpa" ? i + 1 : "-"}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
-                    <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
-                  </div>
+        <div ref={overallScrollRef} className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+          {overallSorted.map((r, i) => (
+            <button
+              key={r.roll_no}
+              onClick={() => {
+                router.push(`/results/${r.roll_no}`);
+                setQuery(r.roll_no);
+                setLeaderBatch("all");
+                setLeaderBranch("all");
+              }}
+              className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group"
+            >
+              <div className="flex items-center gap-4 min-w-0">
+                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
+                  {leaderSort === "cgpa" ? i + 1 : "-"}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase mt-0.5">{r.roll_no}</p>
                 </div>
-                <div className="text-right shrink-0">
-                  <p className="font-display font-bold text-xl text-accent leading-none">{r.cg !== null ? r.cg.toFixed(2) : "N/A"}</p>
-                  <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
-                </div>
-              </button>
-            ))}
-            {overallLoading && (
-              <div className="py-6 flex justify-center">
-                <span className="w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" />
               </div>
-            )}
-            {overallDone && overallRows.length > 0 && (
-              <p className="text-center text-xs font-semibold text-slate-400 py-4">All students loaded.</p>
-            )}
-            {overallRows.length === 0 && !overallLoading && (
-              <p className="text-center text-slate-500 py-8 font-medium">
-                {overallError ?? "No results found yet."}
-              </p>
-            )}
-            <div ref={overallSentinelRef} className="h-px" aria-hidden />
-          </div>
-          
-          {overallCgColumn === false && (
-            <p className="mt-3 text-xs font-semibold text-slate-400">
-              Ranking loads in roll order until the <code>cg</code> column migration is applied (see scripts/add-results-cg.sql).
+              <div className="text-right shrink-0">
+                <p className="font-display font-bold text-xl text-accent leading-none">{r.cg !== null ? r.cg.toFixed(2) : "N/A"}</p>
+                <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider mt-1">CGPA</p>
+              </div>
+            </button>
+          ))}
+          {overallLoading && (
+            <div className="py-6 flex justify-center">
+              <span className="w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+            </div>
+          )}
+          {overallDone && overallRows.length > 0 && (
+            <p className="text-center text-xs font-semibold text-slate-400 py-4">All students loaded.</p>
+          )}
+          {overallRows.length === 0 && !overallLoading && (
+            <p className="text-center text-slate-500 py-8 font-medium">
+              {overallError ?? "No results found yet."}
             </p>
           )}
+          <div ref={overallSentinelRef} className="h-px" aria-hidden />
         </div>
-      )}
+        
+        {overallCgColumn === false && (
+          <p className="mt-3 text-xs font-semibold text-slate-400">
+            Ranking loads in roll order until the <code>cg</code> column migration is applied (see scripts/add-results-cg.sql).
+          </p>
+        )}
+      </div>
 
       {result && (
         <RollDecoder
