@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Search, LayoutDashboard } from "lucide-react";
 import { CampusScene } from "./Illustrations";
-import { hasSession } from "@/lib/session-cookie";
+import { createClient } from "@/lib/supabase/client";
 
 export default function Hero() {
   const [hasUser, setHasUser] = useState(false);
 
   useEffect(() => {
-    setHasUser(hasSession());
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setHasUser(!!session);
+    });
   }, []);
   return (
     <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-16 sm:pt-24 pb-12 sm:pb-20">

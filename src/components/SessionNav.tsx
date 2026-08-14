@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { hasSession } from "@/lib/session-cookie";
+import { createClient } from "@/lib/supabase/client";
 
 export default function SessionNav({
   compact = false,
@@ -14,7 +14,10 @@ export default function SessionNav({
   const [user, setUser] = useState(false);
 
   useEffect(() => {
-    setUser(hasSession());
+    const supabase = createClient();
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(!!session);
+    });
   }, []);
 
   const ink = compact
