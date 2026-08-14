@@ -232,8 +232,10 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const overallScrollRef = useRef<HTMLDivElement>(null);
   const overallSentinelRef = useRef<HTMLDivElement>(null);
 
+  const fetchSessionId = useRef(0);
+
   const loadOverallPage = useCallback(
-    async (from: number, useCg: boolean) => {
+    async (from: number, useCg: boolean, sessionId: number) => {
       if (overallBusy.current) return;
       overallBusy.current = true;
       setOverallLoading(true);
@@ -264,6 +266,12 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
           : query.order("roll_no", { ascending: true })
         : query.order("roll_no", { ascending: true });
       const { data, error } = await query;
+      
+      if (sessionId !== fetchSessionId.current) {
+        overallBusy.current = false;
+        return; // Stale request
+      }
+      
       overallBusy.current = false;
       setOverallLoading(false);
 
@@ -271,7 +279,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
         if (useCg && error.code === "PGRST204") {
           setOverallCgColumn(false);
           overallCgColumnRef.current = false;
-          return void loadOverallPage(from, false);
+          return void loadOverallPage(from, false, sessionId);
         }
         setOverallError(error.message);
         return;
@@ -297,16 +305,18 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       overallDoneRef.current = (data?.length ?? 0) < PAGE_SIZE;
       setOverallDone(overallDoneRef.current);
     },
-    [supabase, leaderSort]
+    [supabase, leaderSort, leaderBatch, leaderBranch]
   );
 
   useEffect(() => {
+    fetchSessionId.current += 1;
     overallRowsRef.current = 0;
     overallDoneRef.current = false;
     setOverallRows([]);
     setOverallDone(false);
     setOverallError(null);
-    void loadOverallPage(0, overallCgColumnRef.current !== false);
+    overallBusy.current = false;
+    void loadOverallPage(0, overallCgColumnRef.current !== false, fetchSessionId.current);
   }, [leaderBatch, leaderBranch, leaderSort, loadOverallPage]);
 
   useEffect(() => {
@@ -316,7 +326,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && !overallDoneRef.current) {
-          void loadOverallPage(overallRowsRef.current, overallCgColumnRef.current !== false);
+          void loadOverallPage(overallRowsRef.current, overallCgColumnRef.current !== false, fetchSessionId.current);
         }
       },
       { root, rootMargin: "300px" }
