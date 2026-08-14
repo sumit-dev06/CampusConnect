@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Megaphone, X, ArrowRight } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 
 const STORAGE_KEY = "cc-last-seen-notice";
 const FRESH_MS = 14 * 24 * 60 * 60 * 1000;
@@ -78,15 +77,8 @@ export default function NewNoticeBanner() {
   const label = CATEGORY_LABEL[latest.category] ?? "New in the College corner";
 
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: 24, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 24, scale: 0.96 }}
-        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-        className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 w-[calc(100vw-2.5rem)] max-w-sm"
-      >
-        <div className="card rounded-2xl shadow-lg overflow-hidden">
+    <div className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 w-[calc(100vw-2.5rem)] max-w-sm animate-scale-up">
+      <div className="card rounded-2xl shadow-lg overflow-hidden">
           <div className="p-5">
             <div className="flex items-start gap-4">
               <span className="w-11 h-11 rounded-2xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
@@ -124,7 +116,6 @@ export default function NewNoticeBanner() {
             </div>
           </div>
         </div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
   );
 }

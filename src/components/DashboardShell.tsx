@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { isAdminEmail } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import TechCorner from "@/components/TechCorner";
 import Marketplace from "@/components/Marketplace";
 import LostFound from "@/components/LostFound";
@@ -131,7 +131,8 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
   const activeNav = navList.find((n) => n.id === activeTab) ?? navList[1];
 
   return (
-    <div className="flex h-screen w-full overflow-hidden font-sans text-slate-900">
+    <MotionConfig reducedMotion="user">
+      <div className="flex h-screen w-full overflow-hidden font-sans text-slate-900">
       {isMobile && sidebarOpen && (
         <div className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} />
       )}
@@ -356,6 +357,7 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
           </AnimatePresence>
         </div>
       </main>
-    </div>
+      </div>
+    </MotionConfig>
   );
 }
