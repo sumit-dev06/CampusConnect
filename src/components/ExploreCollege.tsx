@@ -27,7 +27,6 @@ const TECH_CLUBS: Club[] = [
   { id: "matcom", name: "MATCOM", focus: "Mathematics and Scientific Computing (MNC) Society", insta: "matcom_nith", type: "society" },
   { id: "exe", name: "Team .EXE", focus: "CSE Departmental Team", insta: "teamexenith", type: "club" },
   { id: "appteam", name: "App Team NITH", focus: "App Development, Official Fest Apps", insta: "appteam_nith", type: "club" },
-  { id: "vibhav", name: "Team Vibhav", focus: "ECE Departmental Team", insta: "team_vibhav", type: "club" },
   { id: "ojas", name: "Team OJAS", focus: "Electrical Departmental Team", insta: "team_ojas_nith", type: "club" },
   { id: "metamorph", name: "Team Metamorph", focus: "Materials/Metallurgy Departmental Team", insta: "metamorph_nith", type: "club" },
   { id: "iste", name: "Team ISTE NITH", focus: "Indian Society for Technical Education", insta: "teamistenith", type: "club" },
