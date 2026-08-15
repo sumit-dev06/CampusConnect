@@ -51,10 +51,10 @@ function LoginContent() {
       if (user) {
         const { data: profile } = await supabase
           .from("profiles")
-          .select("roll_no")
+          .select("roll_no, hostel")
           .eq("id", user.id)
           .maybeSingle();
-        if (profile?.roll_no) {
+        if (profile?.roll_no && profile?.hostel) {
           router.replace("/dashboard");
           return;
         }
@@ -84,7 +84,14 @@ function LoginContent() {
 
   const handleOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.rollNo) return;
+    if (!formData.rollNo || !formData.hostel) return;
+
+    const rollNoRegex = /^\d{2}[BDbd][A-Za-z]{2}\d{3}$/;
+    if (!rollNoRegex.test(formData.rollNo.trim())) {
+      setError("Invalid roll number format. Expected format: Year + B/D + Branch + Roll (e.g., 25BEC102)");
+      return;
+    }
+
     setLoading(true);
     const supabase = createClient();
     const {
@@ -206,6 +213,9 @@ function LoginContent() {
                         required
                         placeholder="e.g. 25bec102"
                         value={formData.rollNo}
+                        maxLength={8}
+                        pattern="[0-9]{2}[BbDd][A-Za-z]{2}[0-9]{3}"
+                        title="Expected format: Year + B/D + Branch + Roll (e.g., 25BEC102)"
                         onChange={(e) => setFormData({ ...formData, rollNo: e.target.value })}
                         className="input pl-11 uppercase font-bold tracking-wide"
                       />

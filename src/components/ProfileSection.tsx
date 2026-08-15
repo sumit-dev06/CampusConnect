@@ -40,6 +40,20 @@ const SOCIAL_FIELDS: { key: string; label: string; icon: typeof Link2; placehold
 
 const USERNAME_RE = /^[a-z0-9_]{3,20}$/i;
 
+const HOSTELS = [
+  "Satpura Hostel",
+  "Himgiri Hostel",
+  "Kailash Hostel",
+  "Mani Mahesh Hostel",
+  "Neelkanth Hostel",
+  "Parvati Hostel",
+  "Ambika Hostel",
+  "Udaygiri Hostel",
+  "Dhauladhar Hostel",
+  "Vindhyachal Hostel",
+  "Himadri Hostel",
+];
+
 export default function ProfileSection({
   profile,
   onChange,
@@ -52,6 +66,7 @@ export default function ProfileSection({
   const supabase = createClient();
   const [fullName, setFullName] = useState(profile.full_name ?? "");
   const [username, setUsername] = useState(profile.username ?? "");
+  const [hostel, setHostel] = useState(profile.hostel ?? HOSTELS[0]);
   const [socials, setSocials] = useState<Record<string, string>>(profile.socials ?? {});
   const [usernameTaken, setUsernameTaken] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -91,13 +106,14 @@ export default function ProfileSection({
       .update({
         full_name: fullName.trim() || null,
         username: username.trim().toLowerCase() || null,
+        hostel,
         socials,
       })
       .eq("id", profile.id);
     setSaving(false);
     if (error) return;
     setSaved(true);
-    onChange({ ...profile, full_name: fullName.trim() || null, username: username.trim().toLowerCase() || null, socials });
+    onChange({ ...profile, full_name: fullName.trim() || null, username: username.trim().toLowerCase() || null, hostel, socials });
     setTimeout(() => setSaved(false), 2500);
   };
 
@@ -174,12 +190,28 @@ export default function ProfileSection({
               </p>
             )}
           </div>
+          <div>
+            <label className="field-label">Hostel</label>
+            <div className="relative">
+              <Building2 className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
+              <select
+                value={hostel}
+                onChange={(e) => setHostel(e.target.value)}
+                className="input bg-white pl-11"
+              >
+                {HOSTELS.map((h) => (
+                  <option key={h} value={h}>
+                    {h}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             { icon: GraduationCap, label: "Roll number", value: profile.roll_no?.toUpperCase() },
-            { icon: Building2, label: "Hostel", value: profile.hostel },
             { icon: Phone, label: "Phone", value: profile.phone },
             { icon: Mail, label: "Email", value: profile.email },
           ].map((row) => {
