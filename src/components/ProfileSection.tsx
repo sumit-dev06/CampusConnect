@@ -98,7 +98,16 @@ export default function ProfileSection({
   const canSave = fullName.trim().length > 0 && usernameValid && !usernameTaken;
 
   const handleSave = async () => {
-    if (!canSave) return;
+    if (!canSave) {
+      if (fullName.trim().length === 0) {
+        alert("Display name is required.");
+      } else if (!usernameValid) {
+        alert("Username must be 3-20 characters long and contain only letters, numbers, and underscores.");
+      } else if (usernameTaken) {
+        alert("That username is already taken.");
+      }
+      return;
+    }
     setSaving(true);
     setSaved(false);
     const { error } = await supabase
@@ -111,7 +120,10 @@ export default function ProfileSection({
       })
       .eq("id", profile.id);
     setSaving(false);
-    if (error) return;
+    if (error) {
+      alert("Error saving profile: " + error.message);
+      return;
+    }
     setSaved(true);
     onChange({ ...profile, full_name: fullName.trim() || null, username: username.trim().toLowerCase() || null, hostel, socials });
     setTimeout(() => setSaved(false), 2500);
@@ -257,7 +269,7 @@ export default function ProfileSection({
       </div>
 
       <div className="flex items-center gap-3">
-        <button onClick={handleSave} disabled={saving || !canSave} className="btn btn-ink px-7 py-3">
+        <button onClick={handleSave} disabled={saving} className="btn btn-ink px-7 py-3">
           {saving ? "Saving..." : "Save changes"}
         </button>
         {saved && (

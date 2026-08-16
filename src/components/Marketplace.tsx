@@ -93,10 +93,19 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
     return () => window.removeEventListener("keydown", onKey);
   }, [showForm, selected]);
 
+  const [mode, setMode] = useState<"Listings" | "Requests">("Listings");
+
   const filtered = items.filter((item) => {
-    const inCategory = category === "All" || item.category === category;
+    const isRequest = item.category === "Request";
+    if (mode === "Requests") {
+      if (!isRequest) return false;
+    } else {
+      if (isRequest) return false;
+      const inCategory = category === "All" || item.category === category;
+      if (!inCategory) return false;
+    }
     const inSearch = item.title.toLowerCase().includes(search.toLowerCase());
-    return inCategory && inSearch;
+    return inSearch;
   });
 
   const pickImage = (file: File | null) => {
@@ -119,8 +128,8 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.title || !form.image) {
-      alert("Title and a photo are required.");
+    if (!form.title || (!form.image && form.category !== "Request")) {
+      alert(form.category === "Request" ? "Title is required." : "Title and a photo are required.");
       return;
     }
     setUploading(true);
@@ -130,17 +139,19 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
     if (!user) return;
 
     let imageUrl: string | null = null;
-    const ext = form.image.name.split(".").pop() || "jpg";
-    const path = `${user.id}/${Date.now()}.${ext}`;
-    const { error: uploadError } = await supabase.storage
-      .from("item-images")
-      .upload(path, form.image);
-    if (uploadError) {
-      alert("Image upload failed: " + uploadError.message);
-      setUploading(false);
-      return;
+    if (form.image) {
+      const ext = form.image.name.split(".").pop() || "jpg";
+      const path = `${user.id}/${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from("item-images")
+        .upload(path, form.image);
+      if (uploadError) {
+        alert("Image upload failed: " + uploadError.message);
+        setUploading(false);
+        return;
+      }
+      imageUrl = supabase.storage.from("item-images").getPublicUrl(path).data.publicUrl;
     }
-    imageUrl = supabase.storage.from("item-images").getPublicUrl(path).data.publicUrl;
 
     const { error } = await supabase.from("items").insert({
       title: form.title,
@@ -189,12 +200,35 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
     <div className="flex flex-col gap-6 pb-20">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Marketplace</h1>
+          <div className="flex items-center gap-4 mb-2">
+            <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">Marketplace</h1>
+            <div className="flex bg-slate-100 p-1 rounded-lg">
+              <button
+                onClick={() => setMode("Listings")}
+                className={`px-4 py-1.5 text-sm font-bold rounded-md transition-all ${
+                  mode === "Listings" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                Listings
+              </button>
+              <button
+                onClick={() => setMode("Requests")}
+                className={`px-4 py-1.5 text-sm font-bold rounded-md transition-all ${
+                  mode === "Requests" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
+                }`}
+              >
+                Requests
+              </button>
+            </div>
+          </div>
           <p className="text-slate-500 font-medium mt-1">Give &amp; take. Sell. Reuse. It&apos;s campus economics.</p>
         </div>
-        <button onClick={() => setShowForm(true)} className="btn btn-ink px-5 py-3">
+        <button onClick={() => {
+          setForm({...form, category: mode === "Requests" ? "Request" : CATEGORIES[1]});
+          setShowForm(true);
+        }} className="btn btn-ink px-5 py-3">
           <Plus className="w-5 h-5" />
-          Post an item
+          {mode === "Requests" ? "Request an item" : "Post an item"}
         </button>
       </div>
 
@@ -204,25 +238,27 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search lab coats, coolers..."
+            placeholder={mode === "Requests" ? "Search requests..." : "Search lab coats, coolers..."}
             className="input pl-12"
           />
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-1">
-          {CATEGORIES.map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategory(c)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-                category === c
-                  ? "bg-slate-900 text-white shadow-sm"
-                  : "bg-white/70 border border-slate-200/80 text-slate-500 hover:bg-white hover:text-slate-900"
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
+        {mode === "Listings" && (
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategory(c)}
+                className={`px-4 py-2.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  category === c
+                    ? "bg-slate-900 text-white shadow-sm"
+                    : "bg-white/70 border border-slate-200/80 text-slate-500 hover:bg-white hover:text-slate-900"
+                }`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -257,12 +293,14 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
                     <Package className="w-12 h-12 text-slate-300" />
                   </div>
                 )}
-                {item.price === 0 ? (
-                  <span className="absolute top-3 left-3 chip bg-emerald-500 text-white">Free</span>
+                {item.category === "Request" ? (
+                  <span className="absolute top-3 left-3 chip bg-accent text-white shadow-sm">Requested</span>
+                ) : item.price === 0 ? (
+                  <span className="absolute top-3 left-3 chip bg-emerald-500 text-white shadow-sm">Free</span>
                 ) : (
-                  <span className="absolute top-3 left-3 chip bg-slate-900/80 backdrop-blur text-white">For sale</span>
+                  <span className="absolute top-3 left-3 chip bg-slate-900/80 backdrop-blur text-white shadow-sm">For sale</span>
                 )}
-                {item.category && (
+                {item.category && item.category !== "Request" && (
                   <span className="absolute bottom-3 left-3 chip bg-white/85 backdrop-blur text-slate-700 shadow-sm">
                     {item.category}
                   </span>
@@ -303,7 +341,9 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
             className="bg-white rounded-3xl w-full max-w-lg p-7 shadow-lg border border-slate-200/70 max-h-[90vh] overflow-y-auto animate-scale-up"
           >
             <div className="flex justify-between items-center mb-6">
-              <h2 className="font-display font-bold text-2xl text-slate-900">List an item</h2>
+              <h2 className="font-display font-bold text-2xl text-slate-900">
+                {form.category === "Request" ? "Request an item" : "List an item"}
+              </h2>
               <button type="button" onClick={() => setShowForm(false)} aria-label="Close" className="p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 rounded-lg transition">
                 <X className="w-5 h-5" />
               </button>
@@ -321,7 +361,9 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
                     <ImagePlus className="w-6 h-6" />
                   </span>
                   <p className="text-sm font-bold text-slate-500">Add a photo</p>
-                  <p className="text-xs text-slate-400 font-medium mt-1">Required, show what you&apos;re giving</p>
+                  <p className="text-xs text-slate-400 font-medium mt-1">
+                    {form.category === "Request" ? "Optional, but helps to show what you mean" : "Required, show what you're giving"}
+                  </p>
                 </div>
               )}
             </div>
@@ -336,33 +378,35 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
             <div className="space-y-4">
               <input
                 required
-                placeholder="Item name (e.g. Mechanical Dress, Size M)"
+                placeholder={form.category === "Request" ? "What do you need? (e.g. Mechanical Dress, Size M)" : "Item name (e.g. Mechanical Dress, Size M)"}
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 className="input"
               />
-              <div className="grid grid-cols-2 gap-4">
+              <div className={form.category === "Request" ? "" : "grid grid-cols-2 gap-4"}>
                 <input
                   type="text"
                   inputMode="numeric"
                   pattern="[0-9]*"
-                  placeholder="Price (₹0 = free)"
+                  placeholder={form.category === "Request" ? "Price you're willing to pay (₹0 = looking for free)" : "Price (₹0 = free)"}
                   value={form.price}
                   onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^0-9]/g, '') })}
                   className="input"
                 />
-                <select
-                  value={form.category}
-                  onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="input bg-white"
-                >
-                  {CATEGORIES.slice(1).map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
+                {form.category !== "Request" && (
+                  <select
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="input bg-white"
+                  >
+                    {CATEGORIES.slice(1).map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                )}
               </div>
               <textarea
-                placeholder="Describe it, condition, size, why you're giving it..."
+                placeholder={form.category === "Request" ? "Any specific details? Condition, size, etc." : "Describe it, condition, size, why you're giving it..."}
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 className="input min-h-[100px]"
@@ -370,7 +414,7 @@ export default function Marketplace({ isAdmin = false }: { isAdmin?: boolean }) 
             </div>
 
             <button type="submit" disabled={uploading} className="btn btn-ink w-full py-3.5 mt-6">
-              {uploading ? "Uploading photo..." : "List item"}
+              {uploading ? "Uploading photo..." : (form.category === "Request" ? "Post request" : "List item")}
             </button>
           </form>
         </div>

@@ -84,11 +84,17 @@ function LoginContent() {
 
   const handleOnboarding = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.rollNo || !formData.hostel) return;
+    if (!formData.rollNo || !formData.hostel || !formData.username) return;
 
     const rollNoRegex = /^\d{2}[BDbd][A-Za-z]{2}\d{3}$/;
     if (!rollNoRegex.test(formData.rollNo.trim())) {
       setError("Invalid roll number format. Expected format: Year + B/D + Branch + Roll (e.g., 25BEC102)");
+      return;
+    }
+    
+    const usernameRegex = /^[a-z0-9_]{3,20}$/i;
+    if (!usernameRegex.test(formData.username.trim())) {
+      setError("Username must be 3-20 characters long and contain only letters, numbers, and underscores.");
       return;
     }
 
@@ -102,20 +108,18 @@ function LoginContent() {
       return;
     }
     
-    if (formData.username.trim()) {
-      const uname = formData.username.trim().toLowerCase();
-      const { data: existingUser } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("username", uname)
-        .neq("id", user.id)
-        .maybeSingle();
-        
-      if (existingUser) {
-        setError("This username is already taken. Please choose another one.");
-        setLoading(false);
-        return;
-      }
+    const uname = formData.username.trim().toLowerCase();
+    const { data: existingUser } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("username", uname)
+      .neq("id", user.id)
+      .maybeSingle();
+      
+    if (existingUser) {
+      setError("This username is already taken. Please choose another one.");
+      setLoading(false);
+      return;
     }
     const { error } = await supabase
       .from("profiles")
@@ -151,7 +155,7 @@ function LoginContent() {
 
   const topLabels: Record<string, string> = {
     fullName: "Full name",
-    username: "Username (optional)",
+    username: "Username",
     rollNo: "Roll number",
     hostel: "Hostel",
     phone: "Phone number (optional)",
@@ -189,10 +193,13 @@ function LoginContent() {
                     </div>
                   </div>
                   <div>
-                    <label className="field-label">{topLabels.username}</label>
+                    <label className="field-label">
+                      {topLabels.username} <span className="text-rose-500">*</span>
+                    </label>
                     <div className="relative">
                       <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
                       <input
+                        required
                         value={formData.username}
                         onChange={(e) => setFormData({ ...formData, username: e.target.value })}
                         placeholder="pick a handle"
@@ -200,7 +207,7 @@ function LoginContent() {
                       />
                     </div>
                     <p className="mt-1.5 text-[11px] font-semibold text-slate-400">
-                      Optional. This is what people in the community see instead of your real name.
+                      This is what people in the community see instead of your real name.
                     </p>
                   </div>
                   <div>

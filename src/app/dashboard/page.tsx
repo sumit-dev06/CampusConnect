@@ -29,7 +29,7 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  if (!profile.roll_no || !profile.hostel) {
+  if (!profile.roll_no || !profile.hostel || !profile.username) {
     redirect("/login?onboard=true");
   }
 

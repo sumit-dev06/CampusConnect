@@ -33,11 +33,11 @@ export async function GET(request: Request) {
 
         const { data: profile } = await supabase
           .from("profiles")
-          .select("roll_no, hostel")
+          .select("roll_no, hostel, username")
           .eq("id", user.id)
           .maybeSingle();
 
-        if (!profile?.roll_no || !profile?.hostel) {
+        if (!profile?.roll_no || !profile?.hostel || !profile?.username) {
           return NextResponse.redirect(`${origin}/login?onboard=true`);
         }
       }
