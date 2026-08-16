@@ -216,8 +216,6 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [leaderBatch, setLeaderBatch] = useState("all");
   const [leaderBranch, setLeaderBranch] = useState("all");
   const [leaderSort, setLeaderSort] = useState<"cgpa" | "roll">("cgpa");
-  const [leaderboard, setLeaderboard] = useState<ResultRow[]>([]);
-  const [loadingLb, setLoadingLb] = useState(false);
 
   type OverallRow = { roll_no: string; student_name: string | null; cg: number | null };
   const [overallRows, setOverallRows] = useState<OverallRow[]>([]);

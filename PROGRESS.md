@@ -157,7 +157,7 @@
 - [x] Lint 0 errors; `next build` + `npx @cloudflare/next-on-pages@1` both pass; static assets verified (sitemap locs, single h1, JSON-LD, verification meta tag intact).
 ## Phase 14 — Gmail quick-mail on results ✅
 
-- [x] **Gmail icon on every result person**: new `GmailLink.tsx` derives the student email (`<roll>@nith.ac.in`) from the roll number. Icon added to the result card header (next to roll no) and every RD year row. Clicking opens Gmail compose with the recipient prefilled — Gmail app (`googlegmail://co?to=`) on mobile with web-compose fallback, web compose in a new tab on desktop. Real `<a href>` (works without JS, crawlable); no metadata/schema/sitemap changes; `/results` still static, lint 0 errors, build passes.
+- [x] **Gmail icon on every result person**: new `GmailLink.tsx` derives the student email (`<roll>@nith.ac.in`) from the roll number. Icon added to the result card header (next to roll no) and every RD year row. Clicking on mobile directly triggers native `mailto:<roll>@nith.ac.in` to launch the phone's mail app directly into the compose screen with the recipient pre-filled (empty body/subject), while desktop opens web compose in a new tab. No broken `googlegmail://` scheme or redirects; `/results` still static, lint 0 errors, build passes.
 
 ## Phase 15 — Overall B.Tech leaderboard (paginated) ✅ / ⏳ (needs `scripts/add-results-cg.sql` applied once)
 
