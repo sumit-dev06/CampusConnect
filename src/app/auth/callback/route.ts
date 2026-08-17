@@ -31,18 +31,46 @@ export async function GET(request: Request) {
           }
         }
 
+        const cookieStore = request.headers.get("cookie");
+        const onboardCookie = cookieStore?.split("; ").find(c => c.startsWith("cc_onboard="));
+        
+        if (onboardCookie) {
+          try {
+            const dataStr = onboardCookie.split("=")[1];
+            if (dataStr) {
+              const data = JSON.parse(decodeURIComponent(dataStr));
+              
+              await supabase.from("profiles").update({
+                full_name: data.fullName || user.user_metadata?.full_name || user.user_metadata?.name || null,
+                roll_no: data.rollNo,
+                hostel: data.hostel,
+                phone: data.phone || null,
+              }).eq("id", user.id);
+            }
+          } catch (e) {
+            console.error("Failed to parse onboard cookie", e);
+          }
+        }
+
         const { data: profile } = await supabase
           .from("profiles")
-          .select("roll_no, hostel, username")
+          .select("roll_no, hostel")
           .eq("id", user.id)
           .maybeSingle();
 
-        if (!profile?.roll_no || !profile?.hostel || !profile?.username) {
-          return NextResponse.redirect(`${origin}/login?onboard=true`);
+        // Check if the mandatory fields are still missing. (If they bypassed the login form somehow).
+        if (!profile?.roll_no || !profile?.hostel) {
+          // If we had to redirect them here, we'd need them to fill the form again.
+          // Since the login page now requires the form, redirecting to /login is enough.
+          return NextResponse.redirect(`${origin}/login?error=Please%20fill%20all%20required%20details`);
         }
       }
 
-      return NextResponse.redirect(`${origin}${next}`);
+      const response = NextResponse.redirect(`${origin}${next}`);
+      if (request.headers.get("cookie")?.includes("cc_onboard=")) {
+        response.cookies.delete("cc_onboard");
+      }
+      return response;
     }
   }
 
