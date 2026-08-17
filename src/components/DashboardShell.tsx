@@ -18,7 +18,6 @@ import {
   UserCircle,
   Shield,
   Building,
-  AtSign,
 } from "lucide-react";
 import { isAdminEmail } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/client";
@@ -67,62 +66,6 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
-
-  // Username popup states
-  const [showUsernamePopup, setShowUsernamePopup] = useState(false);
-  const [usernameInput, setUsernameInput] = useState("");
-  const [usernameError, setUsernameError] = useState("");
-  const [savingUsername, setSavingUsername] = useState(false);
-
-  useEffect(() => {
-    if (!initialProfile.username && !sessionStorage.getItem("cc-username-dismissed")) {
-      setShowUsernamePopup(true);
-    }
-  }, [initialProfile.username]);
-
-  const handleDismissUsername = () => {
-    sessionStorage.setItem("cc-username-dismissed", "true");
-    setShowUsernamePopup(false);
-  };
-
-  const handleSaveUsername = async () => {
-    const usernameRegex = /^[a-z0-9_]{3,20}$/i;
-    if (!usernameRegex.test(usernameInput.trim())) {
-      setUsernameError("Username must be 3-20 characters long and contain only letters, numbers, and underscores.");
-      return;
-    }
-    setSavingUsername(true);
-    setUsernameError("");
-    const uname = usernameInput.trim().toLowerCase();
-    
-    const { data: existingUser } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("username", uname)
-      .neq("id", profile.id)
-      .maybeSingle();
-      
-    if (existingUser) {
-      setUsernameError("This username is already taken. Please choose another one.");
-      setSavingUsername(false);
-      return;
-    }
-    
-    const { error } = await supabase
-      .from("profiles")
-      .update({ username: uname })
-      .eq("id", profile.id);
-      
-    if (error) {
-      setUsernameError("Could not save username. Please try again.");
-      setSavingUsername(false);
-      return;
-    }
-    
-    setProfile({ ...profile, username: uname });
-    setShowUsernamePopup(false);
-    setSavingUsername(false);
-  };
 
   useEffect(() => {
     const t = setTimeout(() => setShowWelcome(false), 3000);
@@ -405,7 +348,7 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
             >
-              {activeTab === "tech" && <TechCorner initialPostId={focusPostId} isAdmin={isAdmin} profile={profile} />}
+              {activeTab === "tech" && <TechCorner initialPostId={focusPostId} isAdmin={isAdmin} />}
               {activeTab === "market" && <Marketplace isAdmin={isAdmin} />}
               {activeTab === "lost-found" && <LostFound isAdmin={isAdmin} />}
               {activeTab === "profile" && <ProfileSection profile={profile} onChange={setProfile} isAdmin={isAdmin} />}
@@ -415,63 +358,6 @@ export default function DashboardShell({ profile: initialProfile }: { profile: P
         </div>
       </main>
       </div>
-
-      {showUsernamePopup && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onClick={handleDismissUsername}>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-md bg-white rounded-3xl shadow-xl overflow-hidden p-7 sm:p-8 relative"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button 
-              onClick={handleDismissUsername}
-              className="absolute top-4 right-4 p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <div className="flex justify-center mb-5">
-              <div className="w-12 h-12 bg-accent-soft rounded-full flex items-center justify-center">
-                <AtSign className="w-6 h-6 text-accent" />
-              </div>
-            </div>
-            <h2 className="font-display font-bold text-2xl text-slate-900 text-center">Pick a username</h2>
-            <p className="text-center text-sm text-slate-500 mt-2 font-medium">
-              This is how people in the community will recognize you. It's required if you want to post in the Tech Corner.
-            </p>
-            
-            {usernameError && (
-              <div className="mt-4 bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold rounded-xl p-3">
-                {usernameError}
-              </div>
-            )}
-            
-            <div className="mt-5 space-y-4">
-              <div>
-                <label className="field-label">Username <span className="text-rose-500">*</span></label>
-                <div className="relative">
-                  <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-400 pointer-events-none" />
-                  <input
-                    type="text"
-                    required
-                    value={usernameInput}
-                    onChange={(e) => setUsernameInput(e.target.value)}
-                    placeholder="e.g. awesome_student"
-                    className="input pl-11"
-                  />
-                </div>
-              </div>
-              <button 
-                onClick={handleSaveUsername} 
-                disabled={savingUsername || !usernameInput.trim()}
-                className="btn btn-ink w-full py-3.5"
-              >
-                {savingUsername ? "Saving..." : "Set username"}
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
     </MotionConfig>
   );
 }

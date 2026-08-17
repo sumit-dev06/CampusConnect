@@ -29,8 +29,8 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  if (!profile.roll_no || !profile.hostel) {
-    redirect("/login?error=Please%20fill%20all%20required%20details");
+  if (!profile.roll_no || !profile.hostel || !profile.username) {
+    redirect("/login?onboard=true");
   }
 
   return <DashboardShell profile={profile} />;

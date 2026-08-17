@@ -125,7 +125,7 @@ function Avatar({ author, size = "md" }: { author: AuthorRef | null; size?: "sm"
   );
 }
 
-export default function TechCorner({ initialPostId = null, isAdmin = false, profile }: { initialPostId?: string | null; isAdmin?: boolean; profile?: any }) {
+export default function TechCorner({ initialPostId = null, isAdmin = false }: { initialPostId?: string | null; isAdmin?: boolean }) {
   const supabase = createClient();
   const [posts, setPosts] = useState<TechPost[]>([]);
   const [myId, setMyId] = useState<string | null>(null);
@@ -216,10 +216,6 @@ export default function TechCorner({ initialPostId = null, isAdmin = false, prof
   };
 
   const handleComment = async (postId: string, parentId: string | null, text: string) => {
-    if (!profile?.username) {
-      alert("Please set a username in your Profile first to reply in the Tech Corner.");
-      return;
-    }
     if (!text.trim() || !myId) return;
     const { error } = await supabase
       .from("tech_comments")
@@ -269,16 +265,7 @@ export default function TechCorner({ initialPostId = null, isAdmin = false, prof
             Discussions, build logs and collab requests. Post under your username, no photos needed.
           </p>
         </div>
-        <button 
-          onClick={() => {
-            if (!profile?.username) {
-              alert("Please set a username in your Profile first to post in the Tech Corner.");
-              return;
-            }
-            setComposerOpen(true);
-          }} 
-          className="btn btn-ink px-5 py-3"
-        >
+        <button onClick={() => setComposerOpen(true)} className="btn btn-ink px-5 py-3">
           <Plus className="w-4 h-4" />
           Start a post
         </button>
