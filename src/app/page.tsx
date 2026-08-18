@@ -14,13 +14,11 @@ import Logo from "@/components/Logo";
 import Hero from "@/components/Hero";
 import Reveal from "@/components/Reveal";
 import TiltCard from "@/components/TiltCard";
-import NewNoticeBanner from "@/components/NewNoticeBanner";
 import SessionNav from "@/components/SessionNav";
 import {
   TechCornerIllo,
   MarketIllo,
   LostFoundIllo,
-  CornerIllo,
   ResultsIllo,
 } from "@/components/Illustrations";
 
@@ -64,7 +62,7 @@ export default async function LandingPage() {
                   name: "What is CampusConnect NITH?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check NIT Hamirpur semester results, a mirror of NITH academic notices and syllabus, a student marketplace, lost and found, and a community space, all tied to a real NITH account.",
+                    text: "CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check NIT Hamirpur semester results, a student marketplace, lost and found, and a community space, all tied to a real NITH account.",
                   },
                 },
                 {
@@ -73,14 +71,6 @@ export default async function LandingPage() {
                   acceptedAnswer: {
                     "@type": "Answer",
                     text: "Checking your NIT Hamirpur semester results is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the NIT Hamirpur grading system, to work out the SGPI you need next semester.",
-                  },
-                },
-                {
-                  "@type": "Question",
-                  name: "Where can I find NITH academic notices and syllabus?",
-                  acceptedAnswer: {
-                    "@type": "Answer",
-                    text: "The College Corner caches NITH announcements, academic notices, exam schedules, syllabus PDFs and class timetables so they load instantly even when nith.ac.in is slow or down. Documents are mirrored as PDFs and kept up to date.",
                   },
                 },
                 {
@@ -112,9 +102,6 @@ export default async function LandingPage() {
             <Link href="/results" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
               Results
             </Link>
-            <Link href="/campus" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
-              College corner
-            </Link>
             <Link href="/explore" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
               Explore NITH
             </Link>
@@ -131,7 +118,6 @@ export default async function LandingPage() {
 
       <main className="flex-1 pt-16">
         <Hero />
-        <NewNoticeBanner />
 
         <section id="results" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
@@ -198,7 +184,7 @@ export default async function LandingPage() {
         <section id="inside" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
           <Reveal className="mb-12">
             <h2 className="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
-              Five tools,
+              Four tools,
               <br />
               <span className="text-accent">one campus.</span>
             </h2>
@@ -298,32 +284,6 @@ export default async function LandingPage() {
             </TiltCard>
 
             <TiltCard className="card-hover md:col-span-2 p-7 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 min-h-[240px]">
-              <div className="w-44 sm:w-56 shrink-0 rotate-2">
-                <CornerIllo />
-              </div>
-              <div className="flex-1">
-                <span className="inline-flex w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 items-center justify-center">
-                  <GraduationCap className="w-6 h-6" />
-                </span>
-                <h3 className="mt-5 font-display font-bold text-2xl sm:text-3xl">
-                  <Link href="/campus" className="hover:text-accent transition-colors">
-                    College corner
-                  </Link>
-                </h3>
-                <p className="mt-2 text-slate-600 leading-relaxed max-w-md">
-                  Every department&apos;s course structure and syllabus, plus class
-                  timetables and exam schedules, mirrored so they open instantly
-                  even when nith.ac.in is down.
-                </p>
-                <p className="mt-5 text-sm font-semibold">
-                  <Link href="/campus" className="text-accent hover:text-accent-deep transition-colors">
-                    Browse the College corner page.
-                  </Link>
-                </p>
-              </div>
-            </TiltCard>
-            
-            <TiltCard className="card-hover md:col-span-2 p-7 sm:p-10 flex flex-col sm:flex-row items-center gap-6 sm:gap-10 min-h-[240px]">
               <div className="flex-1">
                 <span className="inline-flex w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 items-center justify-center">
                   <BadgeCheck className="w-6 h-6" />
@@ -347,59 +307,6 @@ export default async function LandingPage() {
               </div>
             </TiltCard>
 
-          </div>
-        </section>
-
-        <section id="campus-mirror" className="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24 scroll-mt-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-            <Reveal className="order-2 lg:order-1">
-              <div className="card rounded-3xl p-6 sm:p-8 dot-grid relative overflow-hidden rotate-[-1.2deg]">
-                <div className="w-64 sm:w-72 mx-auto">
-                  <CornerIllo />
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-                  {["Announcements", "Syllabus PDFs", "Timetables"].map((c) => (
-                    <div key={c} className="bg-white/80 border border-slate-200/80 rounded-xl px-2 py-3">
-                      <p className="font-display font-bold text-lg text-slate-900 leading-none">
-                        {c === "Announcements" ? "16" : c === "Syllabus PDFs" ? "81" : "2"}
-                      </p>
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-1.5">
-                        {c}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <p className="mt-3 text-center text-[11px] font-semibold text-slate-400">
-                  Copied from{" "}
-                  <a
-                    href="https://nith.ac.in"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-slate-500 hover:text-accent transition-colors"
-                  >
-                    nith.ac.in
-                  </a>{" "}
-                  and kept up to date.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal delay={0.1} className="order-1 lg:order-2">
-              <h2 className="mt-5 font-display font-bold text-4xl sm:text-5xl tracking-tight leading-[1.05]">
-                The college portal,
-                <br />
-                <span className="text-accent">cached for the campus.</span>
-              </h2>
-              <p className="mt-5 text-slate-600 font-medium leading-relaxed max-w-md text-lg">
-                Announcements, academic notices, exam schedules, syllabus PDFs and
-                timetables. Documents are mirrored, so they open fast and stay up
-                even when nith.ac.in is slow.
-              </p>
-              <div className="mt-7">
-                <Link href="/campus" className="btn btn-ink px-7 py-3.5 text-base">
-                  Open the College corner
-                </Link>
-              </div>
-            </Reveal>
           </div>
         </section>
 
@@ -474,11 +381,7 @@ export default async function LandingPage() {
                   <Link href="/results" className="text-accent font-semibold hover:text-accent-deep transition-colors">
                     NIT Hamirpur semester results
                   </Link>
-                  , a mirror of{" "}
-                  <Link href="/campus" className="text-accent font-semibold hover:text-accent-deep transition-colors">
-                    NITH academic notices
-                  </Link>{" "}
-                  and syllabus, a student marketplace, lost and found, and a community space, all tied to a real NITH account.
+                  , a student marketplace, lost and found, and a community space, all tied to a real NITH account.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                   Unlike official college portals, which are often slow or restricted, CampusConnect is designed to be mobile-friendly, fast, and accessible from anywhere.
@@ -491,15 +394,6 @@ export default async function LandingPage() {
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                   You can view past semesters, track your progress, and know exactly what SGPI you need in upcoming semesters to reach your target CGPI before placements begin.
-                </p>
-              </div>
-              <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">Where can I find NITH academic notices and syllabus?</h3>
-                <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  The College Corner caches <strong>NITH announcements</strong>, <strong>NITH academic notices</strong>, exam schedules, <strong>NIT Hamirpur syllabus</strong> PDFs and <strong>class timetables</strong> so they load instantly even when nith.ac.in is slow or down.
-                </p>
-                <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Documents are neatly categorized into Announcements, Academics, Exams, Syllabus and Timetables, so you can find what you need without downloading dozens of PDFs from the official website.
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
@@ -565,7 +459,6 @@ export default async function LandingPage() {
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
             <Link href="/results" className="hover:text-slate-900 transition">Results</Link>
-            <Link href="/campus" className="hover:text-slate-900 transition">College corner</Link>
             <Link href="/explore" className="hover:text-slate-900 transition">Explore NITH</Link>
             <Link href="/#faq" className="hover:text-slate-900 transition">About</Link>
             <Link href="mailto:contact@campusconnect.in" className="hover:text-slate-900 transition">Contact</Link>

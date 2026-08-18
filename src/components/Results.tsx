@@ -8,7 +8,7 @@ import GmailLink from "./GmailLink";
 
 type Subject = { name: string; code: string; subPoint: string; grade: string; subGp: string };
 type Semester = { semester: string; sgpi: string; cgpi: string; subjects: Subject[] };
-type ResultRow = {
+export type ResultRow = {
   roll_no: string;
   student_name: string | null;
   details: Semester[];
@@ -238,7 +238,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       overallBusy.current = true;
       setOverallLoading(true);
       setOverallError(null);
-      const PAGE_SIZE = 100;
+      const PAGE_SIZE = 10;
       const cols = useCg ? "roll_no, student_name, cg" : "roll_no, student_name, details";
       
       let query = supabase
@@ -348,15 +348,6 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
     };
   }, [supabase]);
 
-  const loadRecent = useCallback(async () => {
-    const { data } = await supabase
-      .from("results")
-      .select("*")
-      .order("fetched_at", { ascending: false })
-      .limit(8);
-    if (data) setRecent(data);
-  }, [supabase]);
-
   useEffect(() => {
     const searchName = async () => {
       const q = query.trim();
@@ -410,25 +401,13 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
         return;
       }
 
-      const res = await fetch("/api/results/scrape", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rollNo: normalized }),
-      });
-      const json = await res.json();
       if (into === "main") setSearching(false);
       else setRdLoading(null);
-
-      if (!res.ok) {
-        const msg = json.error ?? "Something went wrong.";
-        if (into === "main") setError(msg);
-        else setRdError(msg);
-        return;
-      }
-      deliver(json.data);
-      if (into === "main") void loadRecent();
+      const msg = "Result not available on the college website for this roll number.";
+      if (into === "main") setError(msg);
+      else setRdError(msg);
     },
-    [supabase, loadRecent]
+    [supabase]
   );
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -527,7 +506,6 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
           <div className="flex flex-wrap gap-2">
             <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => { setLeaderBatch(e.target.value); setResult(null); }}>
               <option value="all">All batches</option>
-              <option value="26">2026</option>
               <option value="25">2025</option>
               <option value="24">2024</option>
               <option value="23">2023</option>

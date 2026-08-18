@@ -131,7 +131,7 @@ const FAQ_JSON_LD = {
       name: "When are NIT Hamirpur semester results declared?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "NIT Hamirpur declares semester results on results.nith.ac.in after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here. NITH academic notices about result declarations are mirrored in the College Corner on the campus page.",
+        text: "NIT Hamirpur declares semester results on results.nith.ac.in after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here.",
       },
     },
     {
@@ -265,7 +265,7 @@ export default function ResultsPage() {
                 >
                   results.nith.ac.in
                 </a>{" "}
-                after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here. NITH academic notices about result declarations are mirrored in the <Link href="/campus" className="text-accent font-semibold hover:text-accent-deep transition-colors">College Corner</Link>.
+                after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">

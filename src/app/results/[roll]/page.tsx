@@ -1,21 +1,57 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import Logo from "@/components/Logo";
-import Results from "@/components/Results";
+import Results, { type ResultRow } from "@/components/Results";
 import SessionNav from "@/components/SessionNav";
 import { createClient } from "@/lib/supabase/server";
 
-export const runtime = "edge";
+const STATIC_ROLL_LIMIT = 500;
+let staticRollsPromise: Promise<ResultRow[]> | null = null;
+
+function getStaticRolls() {
+  staticRollsPromise ??= (async () => {
+    const supabase = createSupabaseClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    );
+    const { data } = await supabase
+      .from("results")
+      .select("roll_no, student_name, details, fetched_at")
+      .order("fetched_at", { ascending: false })
+      .limit(STATIC_ROLL_LIMIT);
+    return (data ?? []) as ResultRow[];
+  })().catch(() => []);
+  return staticRollsPromise;
+}
+
+const staticRowByRoll = async (roll: string) => {
+  const rows = await getStaticRolls();
+  return rows.find((r) => r.roll_no === roll) ?? null;
+};
+
+export async function generateStaticParams() {
+  const rows = await getStaticRolls();
+  return rows.map((r) => ({ roll: r.roll_no }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ roll: string }> }): Promise<Metadata> {
   const p = await params;
   const roll = p.roll.toUpperCase();
-  const supabase = await createClient();
-  const { data } = await supabase.from("results").select("student_name").eq("roll_no", roll.toLowerCase()).maybeSingle();
-  
-  const title = data?.student_name
-    ? `${roll} - ${data.student_name} | NIT Hamirpur Result`
+  const staticRow = await staticRowByRoll(roll.toLowerCase());
+  let studentName: string | null = null;
+
+  if (staticRow) {
+    studentName = staticRow.student_name;
+  } else {
+    const supabase = await createClient();
+    const { data } = await supabase.from("results").select("student_name").eq("roll_no", roll.toLowerCase()).maybeSingle();
+    studentName = data?.student_name ?? null;
+  }
+
+  const title = studentName
+    ? `${roll} - ${studentName} | NIT Hamirpur Result`
     : `${roll} | NIT Hamirpur Result`;
 
   return {
@@ -52,9 +88,14 @@ export async function generateMetadata({ params }: { params: Promise<{ roll: str
 export default async function RollResultPage({ params }: { params: Promise<{ roll: string }> }) {
   const p = await params;
   const roll = p.roll.toLowerCase();
-  const supabase = await createClient();
-  
-  const { data } = await supabase.from("results").select("*").eq("roll_no", roll).maybeSingle();
+  const staticRow = await staticRowByRoll(roll);
+
+  let data: ResultRow | null = staticRow;
+  if (!data) {
+    const supabase = await createClient();
+    const res = await supabase.from("results").select("*").eq("roll_no", roll).maybeSingle();
+    data = res.data as ResultRow | null;
+  }
 
   const JSON_LD = {
     "@context": "https://schema.org",

@@ -13,7 +13,6 @@ CampusConnect is a student-only platform for **NIT Hamirpur (NITH)**. It is bein
 4. **Marketplace (Give & Take / Sell)** — students list unused items (lab coat, mechanical dress, coolers, cycles...) with **image upload** to Supabase Storage.
 5. **Lost & Found** — report lost items / found items; contact poster.
 6. **Results** — scrape publicly available NITH exam results into a searchable student directory.
-7. **College corner** — cached copy of nith.ac.in (announcements, syllabus, timetables), mirrored at `/campus`.
 
 ## Tech stack
 
@@ -91,25 +90,21 @@ src/
     results/page.tsx    # Public results page (no login; session-aware nav)
     results/[roll]/page.tsx # Public per-roll result page (dynamic metadata + canonical)
     cutoff/page.tsx     # Public NIT Hamirpur cut-off guide (no login; session-aware nav)
-    campus/page.tsx     # Public campus mirror page (no login; session-aware nav)
     icon.svg            # Favicon (ink tile + accent dot, matches Logo)
     sitemap.ts          # sitemap.xml (SEO; includes recent result rolls from the DB)
     robots.ts           # robots.txt (SEO)
     api/
-      results/scrape/route.ts  # Public scraper endpoint (per-IP rate limited)
+      results/scrape/route.ts  # Scraper endpoint (per-IP rate limited; unused by the UI)
   components/
     # UI: DashboardShell, Logo, Background, Hero, TiltCard, Reveal, MotionProvider,
-    #     Feed, Marketplace, LostFound, Results, CampusMirror
+    #     Feed, Marketplace, LostFound, Results, RollDecoder, GmailLink
   lib/
     supabase/client.ts  # Browser Supabase client (createBrowserClient)
     supabase/server.ts  # Server/client helpers (createServerClient + cookies)
     supabase/middleware.ts # Session refresh helper
     results-scraper.ts  # Shared NITH results portal scraper (fetch + HTML parse)
-    nith-scraper.ts     # nith.ac.in campus mirror scraper (notices + PDFs)
-  proxy.ts              # Root proxy.ts (Next 16 name for middleware) — refreshes auth, protects routes
 scripts/
   scrape-all.ts         # Bulk results scraper: all rolls → results table (npm run scrape:all)
-  scrape-campus.ts      # Campus mirror: nith.ac.in notices + PDFs → campus_notices (npm run scrape:campus)
   add-results-cg.sql    # Live-DB migration: adds generated `results.cg` column (paste into SQL editor)
 supabase/
   schema.sql            # Full database schema (run in Supabase SQL editor)
@@ -125,23 +120,13 @@ The official portal `results.nith.ac.in` is a **per-roll-number lookup** (POST f
 5. **RD (Roll Direct)** (`RollDecoder.tsx`, below the result card in the Results UI): auto-traces the current result's roll across years of study — B.Tech (`B*` codes) runs 4 years (`26/25/24/23` prefixes), Dual Degree (`DEC`/`DCS`) runs 5 (`26/25/24/23/22`) — and shows each year row with that student's name (looked up in `results`). Tapping a row loads that person's result into a **new card stacked directly below the RD rows** (the original result stays untouched; duplicates are skipped; a fetch placeholder + error row live beside the RD section). The RD box's own input still works for arbitrary traces.
 6. **Target CG calculator** (in each result card): type a target overall CG, and it computes the SGPI needed in the next semester (`required = target × (sems+1) − ΣSGPI`), with a not-achievable guard (max reachable with a perfect 10) and an already-achieved message.
 7. **Gmail quick-mail** (`GmailLink.tsx`): every shown person (result card header, RD year rows) has a small mail icon that opens mail compose with `<roll>@nith.ac.in` prefilled as the recipient — native `mailto:` on mobile (opens the phone's mail app directly to compose with recipient filled and empty body), web compose in a new tab on desktop. Email is derived from the roll number only (no stored PII). Not shown in the leaderboard (rows stay clean navigation).
-8. **Overall B.Tech leaderboard** (leaderboard filter "All batches" / "All branches (B.Tech)"): ranks every `B*` roll by CG. Server-side: `results.cg` is a **generated column** (latest-semester CGPI, `public.result_cg(details)`; see `scripts/add-results-cg.sql` — paste into the Supabase SQL editor once) so pages of 100 rows can be `ORDER BY cg DESC NULLS LAST` + `.range()` — no full-table fetch, ~10 KB/page. Infinite scroll via IntersectionObserver on the scroll container. If the column is missing (PGRST204), it falls back to roll-ordered pages of `details` with client-side CG sort and shows a hint note. Specific batch+branch combos keep the old single-fetch client-sort path.
+8. **Overall B.Tech leaderboard** (leaderboard filter "All batches" / "All branches (B.Tech)"): ranks every `B*` roll by CG. Server-side: `results.cg` is a **generated column** (latest-semester CGPI, `public.result_cg(details)`; see `scripts/add-results-cg.sql` — paste into the Supabase SQL editor once) so pages of 10 rows can be `ORDER BY cg DESC NULLS LAST` + `.range()` — no full-table fetch, ~1 KB/page. Infinite scroll via IntersectionObserver on the scroll container. If the column is missing (PGRST204), it falls back to roll-ordered pages of `details` with client-side CG sort and shows a hint note. Specific batch+branch combos keep the old single-fetch client-sort path.
 
-**Run the bulk scrape:** `npm run scrape:all` (add `MAX_ROLL=80 DELAY_MS=300` to tweak). The single-roll lookup also runs on demand from the Results UI via `POST /api/results/scrape`.
+**Run the bulk scrape:** `npm run scrape:all` (add `MAX_ROLL=80 DELAY_MS=300` to tweak). **The Results UI never scrapes on demand**: if a roll is not in the `results` table, it shows "Result not available on the college website for this roll number." (no `POST /api/results/scrape` call). Batch options stop at 2025 (no 2026).
 
-**Results is public (no login).** `POST /api/results/scrape` is open to anonymous users with an in-memory per-IP rate limit (10 req/min). `app/results/page.tsx` is the public, server-rendered page (session-aware nav); the dashboard sidebar shows a Results nav item with a "Public" badge that navigates to `/results` instead of a tab. The endpoint still verifies the roll format and catches portal 404s ("Result not found"). RLS on `results` allows anon SELECT and upsert (policies in `supabase/schema.sql`).
+**Results is public (no login).** `POST /api/results/scrape` exists but is not called by the UI (per-IP rate limit 10 req/min; kept for manual/admin use). `app/results/page.tsx` is the public, static page (session-aware nav); the dashboard sidebar shows a Results nav item with a "Public" badge that navigates to `/results` instead of a tab. RLS on `results` allows anon SELECT and upsert (policies in `supabase/schema.sql`).
 
 B.Tech codes (`B*`) live under `scheme{YY}` sections; Dual Degree codes (`DEC`, `DCS`) under `dualdegree{YY}`. M.Tech/MBA/MSc sections are discovered but skipped by the bulk script (no `M*`/`MB*` codes in the target list).
-
-## Campus mirror (nith.ac.in)
-
-A cached replacement for the college website, so it works when nith.ac.in is down. Dedicated public page at `/campus`; the landing page links there (no embed). **New-notice popup**: `NewNoticeBanner.tsx` (client) on the landing page — when the newest `campus_notices` row is under 14 days old and hasn't been dismissed (`localStorage` "cc-last-seen-notice"), it shows a dismissible card linking to `/campus`.
-
-- **Scraper** `src/lib/nith-scraper.ts` (`scrapeAllCampus()`): fetches nith.ac.in homepage sections (Announcements, Academics / Admissions) + `all-announcements`, `academic-notices`, `examination-schedules`, B.Tech/PG `bachelor/master-course-structure-syllabus`, and `sitePages/topic/1465` (class timetables). Parses `<a class="notranslate">` and plain links (`extractLinks`), skips nav/footer internal pages and image files, decodes entities, guesses notice dates from "Dated X Month YYYY".
-- **Bulk script** `scripts/scrape-campus.ts` (`npm run scrape:campus`): runs the scraper, **mirrors PDFs** into the public `campus-docs` storage bucket (md5-named paths, 15 MB cap, retry with backoff, resume-aware via existing `file_url` rows), upserts into `campus_notices` (unique `category + source_url`, never overwrites an existing `file_url`). **Ordering**: nith.ac.in shows no notice dates, so each run assigns a `position` column (1 = top of the official listing page, per source, homepage sections excluded and deduped) after clearing stale positions; the UI sorts by `position` (nulls last), so tabs mirror the official site's row order exactly.
-- **Categories**: `announcements | academic | exam | syllabus | timetable`. **RLS**: public SELECT; anon upsert (scraper pattern, same as `results`).
-- **UI**: `CampusMirror.tsx` — client tab component (Announcements / Academics / Exams / Syllabus / Timetables) fed by the server page from `campus_notices`; rows link to the mirrored PDF (`file_url`) when available, else the nith.ac.in URL. Dashboard sidebar links to `/campus` with a "Public" badge.
-- Re-run any time to pick up new notices; already-mirrored PDFs are skipped.
 
 ## Database schema (see `supabase/schema.sql`)
 
@@ -160,10 +145,10 @@ Storage buckets needed: `item-images` (marketplace photos), `avatars` (optional)
 2. "Continue with Google" → `signInWithOAuth` with `redirectTo: /auth/callback` → `/auth/callback` (Route Handler) → `exchangeCodeForSession`, then `getUser()`.
 3. First login → onboarding form on `/login?onboard=true` asking for **full name (prefilled from Google metadata), roll number, hostel, phone (optional)** — saved to `profiles` (`full_name`, `roll_no`, `hostel`, `phone`).
 4. Existing users → redirect to `/dashboard`.
-5. `middleware.ts` refreshes the session cookie on every request and redirects unauthenticated users away from protected routes (`/dashboard`, etc.).
+5. `middleware.ts` runs **only** on `/dashboard` and `/login` (narrow matcher; no Worker invocation on public routes) and skips the Supabase network call entirely when no `sb-*` session cookies exist. It refreshes the session cookie for logged-in users and redirects unauthenticated users away from protected routes (`/dashboard`, etc.).
 6. **Sessions persist 30 days** — all three client factories (`lib/supabase/client.ts`, `server.ts`, `middleware.ts`) pass `cookieOptions: { maxAge: 30d }`; closing the browser does not log you out.
 7. **Logout**: sidebar "Log out" button (below "Sell an item") + the avatar dropdown's "Log out"; both clear the session and redirect to `/login`.
-8. **Session-aware public pages are static**: `/`, `/results`, `/cutoff`, `/explore`, `/privacy`, `/login` are prerendered as static HTML (fast CDN TTFB; no Worker cold start). Session awareness is client-side via `SessionNav.tsx` (nav "Dashboard"/"Sign in" button) and `Hero.tsx` (hero CTA). Dynamic pages (`/dashboard`, `/campus`, `/results/[roll]`, auth/API routes) set `export const runtime = "edge"` per-page — the root layout does NOT set edge runtime (it would disable static generation). `/campus` stays dynamic because its notice list comes from Supabase; `NewNoticeBanner.tsx` fetches the latest notice client-side. `sitemap.ts` is build-time static (uses `@supabase/supabase-js` directly, no cookies) — it includes the 500 most recently fetched `results` rolls, so roll URLs refresh on each deploy.
+8. **Session-aware public pages are static**: `/`, `/results`, `/cutoff`, `/explore`, `/privacy`, `/login` are prerendered as static HTML (fast CDN TTFB; no Worker cold start). Session awareness is client-side via `SessionNav.tsx` (nav "Dashboard"/"Sign in" button) and `Hero.tsx` (hero CTA). Dynamic pages (`/dashboard`, `/results/[roll]` fallback, auth/API routes) set `export const runtime = "edge"` per-page — the root layout does NOT set edge runtime (it would disable static generation). `/results/[roll]` uses `generateStaticParams` to prebuild the 500 most recently fetched rolls as static HTML (names + full result baked at build, zero Worker CPU); any roll outside that set still renders dynamically on the Worker. `sitemap.ts` is build-time static (uses `@supabase/supabase-js` directly, no cookies) — it includes the 500 most recently fetched `results` rolls, so roll URLs refresh on each deploy.
 
 ## Commands
 
@@ -172,7 +157,6 @@ npm run dev          # local dev server (http://localhost:3000)
 npm run build        # production build
 npm run lint         # eslint
 npm run scrape:all   # bulk NITH results scrape (all rolls → results table)
-npm run scrape:campus # campus mirror: nith.ac.in notices + PDFs → campus_notices
 ```
 
 ## Design motion layer

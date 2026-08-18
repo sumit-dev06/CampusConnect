@@ -166,6 +166,23 @@
 - [x] **`results.cg` generated column**: `public.result_cg(details)` (immutable SQL fn, latest-semester CGPI) + `cg numeric generated always as ... stored` + `results_cg_idx (cg desc nulls last)`. In `supabase/schema.sql` for fresh installs and `scripts/add-results-cg.sql` for the live DB — **paste into the Supabase SQL editor** to enable true CG-ranked pages. Without it the UI auto-falls back (PGRST204) to roll-ordered pages of `details` with client-side CG sort + a hint note.
 - [x] Specific batch+branch combos unchanged (single fetch, client sort). Lint 0 errors, build passes, route map identical (SEO untouched).
 
+## Phase 16 — Cloudflare error 11021 fix (Worker CPU limits) ✅
+
+Cloudflare Pages Functions got **error 11021 / "CPU limit was exceeded"** at ~500 visitors/day. Worker CPU per request is capped at 10ms (free) / 50ms (paid); every dynamic page visit was burning far more. Fixes:
+
+- [x] **Middleware narrowed to `/dashboard` + `/login` only** — previously the matcher covered every route and `supabase.auth.getUser()` (a Supabase network round trip) ran on every page view, including public pages. Now: no session cookies → instant redirect/next, zero Supabase calls on public routes.
+- [x] **`/campus` is now static HTML** — removed `runtime = "edge"` + the per-request 500-row Supabase fetch + SSR. `CampusMirror.tsx` fetches the notice list client-side (same pattern as `Results.tsx` / `NewNoticeBanner`). Zero Worker CPU per visit; faster TTFB (SEO positive).
+- [x] **`/results/[roll]` prebuilt via `generateStaticParams`** — the 500 most recently fetched rolls (same set as the sitemap) are baked as static HTML at build (names in `<title>` + full result content, single memoized Supabase query per build). Roll pages are the most-crawled URLs (Googlebot hits all 500 sitemap rolls daily) — they now come straight off the CDN with zero Worker invocation. Rolls outside the set still render dynamically on the Worker (unchanged behavior).
+- [x] Lint 0 errors, `npm run build` passes, route map identical (SEO untouched: titles, JSON-LD, canonical, verification meta intact).
+
+## Phase 17 — College corner removed + scraper decoupled ✅
+
+- [x] **`/campus` removed entirely**: `app/campus/page.tsx`, `CampusMirror.tsx`, `NewNoticeBanner.tsx`, `lib/nith-scraper.ts`, `scripts/scrape-campus.ts` deleted; `campus_notices` table + `campus-docs` bucket + policies dropped from `supabase/schema.sql`; `pdf-parse` dependency removed; landing/nav/footer/sidebar/sitemap/llms.txt/FAQ links cleaned up; landing bento now "Four tools, one campus".
+- [x] **No on-demand results scraping**: `Results.tsx` `loadRoll` no longer calls `POST /api/results/scrape` on cache miss — it shows "Result not available on the college website for this roll number." (same for RD rows). The endpoint still exists (rate-limited, unused by UI).
+- [x] **No 2026 batch in results**: leaderboard batch dropdown now stops at 2025.
+- [x] **Leaderboard pages of 10**: `PAGE_SIZE` 100 → 10 rows per fetch (~1 KB/page, infinite scroll unchanged).
+- [x] Lint 0 errors, build passes (no `/campus` route, static pages unchanged).
+
 ## Remaining user actions
 
 1. ✅ Keys pasted — done

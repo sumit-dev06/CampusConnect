@@ -57,10 +57,9 @@ npm run lint     # eslint
 
 ```bash
 npm run scrape:all      # all NITH results 2020–25 → results table (~6,400 rows)
-npm run scrape:campus   # nith.ac.in notices + PDFs → campus_notices (campus mirror)
 ```
 
-Both are resume-aware and safe to re-run any time (already-scraped rolls and already-mirrored PDFs are skipped).
+Resume-aware and safe to re-run any time (already-scraped rolls are skipped). The Results UI never scrapes on demand — rolls missing from the table show "Result not available on the college website for this roll number."
 
 ## Docs
 

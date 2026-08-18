@@ -301,30 +301,6 @@ create policy "results are viewable by everyone"
 create index if not exists results_cg_idx
   on public.results (cg desc nulls last);
 
--- ---------- CAMPUS NOTICES (mirror of nith.ac.in) ----------
--- One row per notice/document found on the college website. Categories:
--- announcements, academic, exam, syllabus, timetable, calendar, events.
--- `file_url` points at a mirrored copy in the campus-docs storage bucket when
--- the source is a PDF, so documents keep working when nith.ac.in is down.
-create table if not exists public.campus_notices (
-  id uuid primary key default gen_random_uuid(),
-  category text not null,
-  title text not null,
-  source_url text not null,
-  file_url text,
-  notice_date date,
-  -- Row order on the official nith.ac.in listing page (1 = first/top).
-  -- Re-assigned on every scrape run so the site order always wins.
-  position integer,
-  created_at timestamptz not null default now(),
-  unique (category, source_url)
-);
-
-alter table public.campus_notices enable row level security;
-
-create policy "campus notices are viewable by everyone"
-  on public.campus_notices for select using (true);
-
 -- ---------- STORAGE BUCKETS ----------
 insert into storage.buckets (id, name, public)
 values ('item-images', 'item-images', true)
@@ -332,10 +308,6 @@ on conflict (id) do nothing;
 
 insert into storage.buckets (id, name, public)
 values ('avatars', 'avatars', true)
-on conflict (id) do nothing;
-
-insert into storage.buckets (id, name, public)
-values ('campus-docs', 'campus-docs', true)
 on conflict (id) do nothing;
 
 create policy "public read item images"
@@ -349,7 +321,3 @@ create policy "authenticated users can upload item images"
 create policy "public read avatars"
   on storage.objects for select
   using (bucket_id = 'avatars');
-
-create policy "public read campus docs"
-  on storage.objects for select
-  using (bucket_id = 'campus-docs');
