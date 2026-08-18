@@ -41,7 +41,7 @@ export default async function LandingPage() {
               applicationCategory: "EducationalApplication",
               operatingSystem: "Any",
               description:
-                "Student-built platform for NIT Hamirpur: NITH semester results, college notice mirror, marketplace and more.",
+                "Student-built platform for NIT Hamirpur: NITH semester results, student clubs, marketplace and more.",
               provider: {
                 "@type": "Organization",
                 name: "CampusConnect NIT Hamirpur",

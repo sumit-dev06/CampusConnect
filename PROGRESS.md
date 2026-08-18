@@ -183,6 +183,13 @@ Cloudflare Pages Functions got **error 11021 / "CPU limit was exceeded"** at ~50
 - [x] **Leaderboard pages of 10**: `PAGE_SIZE` 100 → 10 rows per fetch (~1 KB/page, infinite scroll unchanged).
 - [x] Lint 0 errors, build passes (no `/campus` route, static pages unchanged).
 
+## Phase 18 — Leaderboard per branch only + campus-corner copy cleanup ✅
+
+- [x] **Overall leaderboard removed**: "All batches" / "All branches (B.Tech)" options deleted from the Directory & Leaderboard filters. Each batch+branch combo now loads in a single fetch (`roll_no ilike batch+branch%`, `ORDER BY cg DESC` via the `cg` generated column; PGRST204 fallback → `details` + client-side CG sort + hint note). Pagination, infinite scroll, sentinel and page-of-10 code removed.
+- [x] **Landing + metadata cleanup**: leftover "college notice mirror" (landing JSON-LD), "campus notices, syllabus and timetables" (metadata description), "college updates" (OG/twitter/JSON-LD descriptions), "college corner" (privacy page) copy replaced; README "College corner" rows replaced with Explore NITH.
+- [x] **Explore NITH labels**: MATCOM now labeled "Club", Team ISTE NITH now labeled "Society".
+- [x] Lint 0 errors, build passes (static route map unchanged).
+
 ## Remaining user actions
 
 1. ✅ Keys pasted — done

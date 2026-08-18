@@ -213,125 +213,81 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [rdError, setRdError] = useState<string | null>(null);
   const [recent, setRecent] = useState<ResultRow[]>([]);
   const [suggestions, setSuggestions] = useState<{roll_no: string, student_name: string | null}[]>([]);
-  const [leaderBatch, setLeaderBatch] = useState("all");
-  const [leaderBranch, setLeaderBranch] = useState("all");
+  const [leaderBatch, setLeaderBatch] = useState("25");
+  const [leaderBranch, setLeaderBranch] = useState("BCS");
   const [leaderSort, setLeaderSort] = useState<"cgpa" | "roll">("cgpa");
 
   type OverallRow = { roll_no: string; student_name: string | null; cg: number | null };
-  const [overallRows, setOverallRows] = useState<OverallRow[]>([]);
-  const [overallLoading, setOverallLoading] = useState(false);
-  const [overallDone, setOverallDone] = useState(false);
-  const [overallError, setOverallError] = useState<string | null>(null);
-  const [overallCgColumn, setOverallCgColumn] = useState<boolean | null>(null);
-  const overallRowsRef = useRef(0);
-  const overallDoneRef = useRef(false);
-  const overallCgColumnRef = useRef<boolean | null>(null);
-  const overallBusy = useRef(false);
-  const overallScrollRef = useRef<HTMLDivElement>(null);
-  const overallSentinelRef = useRef<HTMLDivElement>(null);
+  const [leaderRows, setLeaderRows] = useState<OverallRow[]>([]);
+  const [leaderLoading, setLeaderLoading] = useState(false);
+  const [leaderError, setLeaderError] = useState<string | null>(null);
+  const [leaderCgColumn, setLeaderCgColumn] = useState<boolean | null>(null);
+  const leaderCgColumnRef = useRef<boolean | null>(null);
 
   const fetchSessionId = useRef(0);
 
-  const loadOverallPage = useCallback(
-    async (from: number, useCg: boolean, sessionId: number) => {
-      if (overallBusy.current) return;
-      overallBusy.current = true;
-      setOverallLoading(true);
-      setOverallError(null);
-      const PAGE_SIZE = 10;
-      const cols = useCg ? "roll_no, student_name, cg" : "roll_no, student_name, details";
-      
-      let query = supabase
-        .from("results")
-        .select(cols)
-        .range(from, from + PAGE_SIZE - 1);
+  const loadLeader = useCallback(
+    async (sessionId: number) => {
+      setLeaderLoading(true);
+      setLeaderError(null);
 
-      if (leaderBatch !== "all") {
-        if (leaderBranch !== "all") {
-          query = query.ilike("roll_no", `${leaderBatch}${leaderBranch}%`);
-        } else {
-          query = query.ilike("roll_no", `${leaderBatch}%`);
+      const tryCg = async (useCg: boolean): Promise<void> => {
+        const cols = useCg ? "roll_no, student_name, cg" : "roll_no, student_name, details";
+        let query = supabase
+          .from("results")
+          .select(cols)
+          .ilike("roll_no", `${leaderBatch}${leaderBranch}%`);
+        query =
+          useCg && leaderSort === "cgpa"
+            ? query.order("cg", { ascending: false, nullsFirst: false })
+            : query.order("roll_no", { ascending: true });
+        const { data, error } = await query;
+
+        if (sessionId !== fetchSessionId.current) return;
+
+        if (error) {
+          if (useCg && error.code === "PGRST204") {
+            leaderCgColumnRef.current = false;
+            return void tryCg(false);
+          }
+          setLeaderError(error.message);
+          return;
         }
-      } else {
-        if (leaderBranch !== "all") {
-          query = query.ilike("roll_no", `%${leaderBranch}%`);
+
+        if (useCg) leaderCgColumnRef.current = true;
+        const mapped: OverallRow[] = (data ?? []).map(
+          (r: { roll_no: string; student_name: string | null; cg?: number | null; details?: Semester[] }) =>
+            useCg
+              ? { roll_no: r.roll_no, student_name: r.student_name, cg: r.cg ?? null }
+              : {
+                  roll_no: r.roll_no,
+                  student_name: r.student_name,
+                  cg: r.details?.length
+                    ? parseFloat(cgValue([...r.details].reverse().find((s) => s.cgpi)?.cgpi ?? "")) || null
+                    : null,
+                }
+        );
+        if (leaderSort === "cgpa" && !useCg) {
+          mapped.sort((a, b) => (b.cg ?? 0) - (a.cg ?? 0));
         }
-      }
+        setLeaderRows(mapped);
+      };
 
-      query = useCg
-        ? leaderSort === "cgpa"
-          ? query.order("cg", { ascending: false, nullsFirst: false })
-          : query.order("roll_no", { ascending: true })
-        : query.order("roll_no", { ascending: true });
-      const { data, error } = await query;
-      
-      if (sessionId !== fetchSessionId.current) {
-        overallBusy.current = false;
-        return; // Stale request
+      await tryCg(leaderCgColumnRef.current !== false);
+      if (sessionId === fetchSessionId.current) {
+        setLeaderLoading(false);
+        setLeaderCgColumn(leaderCgColumnRef.current);
       }
-      
-      overallBusy.current = false;
-      setOverallLoading(false);
-
-      if (error) {
-        if (useCg && error.code === "PGRST204") {
-          setOverallCgColumn(false);
-          overallCgColumnRef.current = false;
-          return void loadOverallPage(from, false, sessionId);
-        }
-        setOverallError(error.message);
-        return;
-      }
-
-      const mapped: OverallRow[] = (data ?? []).map(
-        (r: { roll_no: string; student_name: string | null; cg?: number | null; details?: Semester[] }) =>
-          useCg
-            ? { roll_no: r.roll_no, student_name: r.student_name, cg: r.cg ?? null }
-            : {
-                roll_no: r.roll_no,
-                student_name: r.student_name,
-                cg: r.details?.length
-                  ? parseFloat(cgValue([...r.details].reverse().find((s) => s.cgpi)?.cgpi ?? "")) || null
-                  : null,
-              }
-      );
-      setOverallRows((prev) => {
-        const next = [...prev, ...mapped];
-        overallRowsRef.current = next.length;
-        return next;
-      });
-      overallDoneRef.current = (data?.length ?? 0) < PAGE_SIZE;
-      setOverallDone(overallDoneRef.current);
     },
     [supabase, leaderSort, leaderBatch, leaderBranch]
   );
 
   useEffect(() => {
     fetchSessionId.current += 1;
-    overallRowsRef.current = 0;
-    overallDoneRef.current = false;
-    setOverallRows([]);
-    setOverallDone(false);
-    setOverallError(null);
-    overallBusy.current = false;
-    void loadOverallPage(0, overallCgColumnRef.current !== false, fetchSessionId.current);
-  }, [leaderBatch, leaderBranch, leaderSort, loadOverallPage]);
-
-  useEffect(() => {
-    const el = overallSentinelRef.current;
-    const root = overallScrollRef.current;
-    if (!el || !root) return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && !overallDoneRef.current) {
-          void loadOverallPage(overallRowsRef.current, overallCgColumnRef.current !== false, fetchSessionId.current);
-        }
-      },
-      { root, rootMargin: "300px" }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [loadOverallPage]);
+    setLeaderRows([]);
+    setLeaderError(null);
+    void loadLeader(fetchSessionId.current);
+  }, [leaderBatch, leaderBranch, leaderSort, loadLeader]);
 
   useEffect(() => {
     let ignore = false;
@@ -370,6 +326,19 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
     async (roll: string, into: "main" | "rd") => {
       const normalized = roll.trim().toLowerCase();
       if (!normalized) return;
+
+      if (!normalized.match(/^\d{2}[a-z]{3,4}\d+$/)) {
+        const msg = "That doesn't look like a NITH roll number. Expected format: 25BEC102 (2-digit year + branch code + number).";
+        if (into === "main") {
+          setError(msg);
+          setSearching(false);
+        } else {
+          setRdError(msg);
+          setRdLoading(null);
+        }
+        return;
+      }
+
       if (into === "main") {
         setSearching(true);
         setRdResults([]);
@@ -384,6 +353,9 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       const deliver = (row: ResultRow) => {
         if (into === "main") {
           setResult(row);
+          if (row.student_name) {
+            document.title = `${row.roll_no.toUpperCase()} - ${row.student_name} | NIT Hamirpur Result`;
+          }
         } else {
           setRdResults([row]);
         }
@@ -413,15 +385,16 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim().toLowerCase();
-    if (q) {
-      if (q.match(/^\d{2}[a-z]{3,4}\d+$/)) {
-        router.push(`/results/${q}`);
-      } else if (suggestions.length > 0) {
-        // If they typed a name and hit enter, take them to the best match
-        setQuery(suggestions[0].roll_no);
-        setSuggestions([]);
-        router.push(`/results/${suggestions[0].roll_no}`);
-      }
+    if (!q) return;
+    if (q.match(/^\d{2}[a-z]{3,4}\d+$/)) {
+      router.push(`/results/${q}`);
+    } else if (suggestions.length > 0) {
+      // If they typed a name and hit enter, take them to the best match
+      setQuery(suggestions[0].roll_no);
+      setSuggestions([]);
+      router.push(`/results/${suggestions[0].roll_no}`);
+    } else {
+      setError("That doesn't look like a NITH roll number. Expected format: 25BEC102 (2-digit year + branch code + number), or search by student name.");
     }
   };
 
@@ -430,13 +403,6 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       void loadRoll(initialRoll, "main");
     }
   }, [initialRoll, initialData, loadRoll]);
-
-  const overallSorted = useMemo(() => {
-    if (overallCgColumn === false && leaderSort === "cgpa") {
-      return [...overallRows].sort((a, b) => (b.cg ?? 0) - (a.cg ?? 0));
-    }
-    return overallRows;
-  }, [overallRows, overallCgColumn, leaderSort]);
 
   return (
     <div className="flex flex-col gap-6 pb-20 max-w-4xl mx-auto w-full">
@@ -505,14 +471,12 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
           </div>
           <div className="flex flex-wrap gap-2">
             <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => { setLeaderBatch(e.target.value); setResult(null); }}>
-              <option value="all">All batches</option>
               <option value="25">2025</option>
               <option value="24">2024</option>
               <option value="23">2023</option>
               <option value="22">2022</option>
             </select>
             <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => { setLeaderBranch(e.target.value); setResult(null); }}>
-              <option value="all">All branches (B.Tech & Dual)</option>
               <option value="BCS">CSE</option>
               <option value="BEC">ECE</option>
               <option value="BEE">EE</option>
@@ -533,15 +497,13 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
           </div>
         </div>
 
-        <div ref={overallScrollRef} className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-          {overallSorted.map((r, i) => (
+        <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
+          {leaderRows.map((r, i) => (
             <button
               key={r.roll_no}
               onClick={() => {
                 router.push(`/results/${r.roll_no}`);
                 setQuery(r.roll_no);
-                setLeaderBatch("all");
-                setLeaderBranch("all");
               }}
               className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-slate-100 hover:border-accent hover:shadow-sm transition text-left group"
             >
@@ -560,23 +522,19 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
               </div>
             </button>
           ))}
-          {overallLoading && (
+          {leaderLoading && (
             <div className="py-6 flex justify-center">
               <span className="w-7 h-7 border-4 border-accent border-t-transparent rounded-full animate-spin" />
             </div>
           )}
-          {overallDone && overallRows.length > 0 && (
-            <p className="text-center text-xs font-semibold text-slate-400 py-4">All students loaded.</p>
-          )}
-          {overallRows.length === 0 && !overallLoading && (
+          {leaderRows.length === 0 && !leaderLoading && (
             <p className="text-center text-slate-500 py-8 font-medium">
-              {overallError ?? "No results found yet."}
+              {leaderError ?? "No results found yet."}
             </p>
           )}
-          <div ref={overallSentinelRef} className="h-px" aria-hidden />
         </div>
         
-        {overallCgColumn === false && (
+        {leaderCgColumn === false && (
           <p className="mt-3 text-xs font-semibold text-slate-400">
             Ranking loads in roll order until the <code>cg</code> column migration is applied (see scripts/add-results-cg.sql).
           </p>

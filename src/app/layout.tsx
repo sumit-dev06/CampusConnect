@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | CampusConnect NITH"
   },
   description:
-    "Check NIT Hamirpur (NITH) semester results by roll number, calculate your CGPA, and browse campus notices, syllabus and timetables. Built by students.",
+    "Check NIT Hamirpur (NITH) semester results by roll number, calculate your CGPA, explore student clubs, and join the campus marketplace. Built by students.",
   keywords: [
     "nit hamirpur",
     "nith",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   publisher: "CampusConnect",
   openGraph: {
     title: "CampusConnect | NIT Hamirpur Results & CG Calculator",
-    description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
+    description: "Check NIT Hamirpur (NITH) semester results, explore student clubs, and join the campus marketplace. One place that connects the campus together.",
     url: "https://nith-campusconnect.pages.dev",
     siteName: "CampusConnect-nith",
     locale: "en_IN",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CampusConnect | NIT Hamirpur Results",
-    description: "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
+    description: "Check NIT Hamirpur (NITH) semester results, explore student clubs, and join the campus marketplace. One place that connects the campus together.",
     images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {

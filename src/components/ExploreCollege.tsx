@@ -24,13 +24,13 @@ const TECH_CLUBS: Club[] = [
   { id: "spec", name: "S.P.E.C-NITH", focus: "ECE Society, Electronics, Electrothon", insta: "s.p.e.c_nith", type: "society" },
   { id: "robo", name: "Robotics Society NITH", focus: "Interdisciplinary Robotics, Roboweek", insta: "robosocnith", type: "society" },
   { id: "gdg", name: "GDG NIT Hamirpur", focus: "Google Developer Groups, Tech Community", insta: "gdg_nith", type: "society" },
-  { id: "matcom", name: "MATCOM", focus: "Mathematics and Scientific Computing (MNC) Society", insta: "matcom_nith", type: "society" },
+  { id: "matcom", name: "MATCOM", focus: "Mathematics and Scientific Computing (MNC) Society", insta: "matcom_nith", type: "club" },
   { id: "exe", name: "Team .EXE", focus: "CSE Departmental Team", insta: "teamexenith", type: "club" },
   { id: "appteam", name: "App Team NITH", focus: "App Development, Official Fest Apps", insta: "appteam_nith", type: "club" },
   { id: "vibhav", name: "Team Vibhav", focus: "ECE Departmental Team", insta: "team_vibhav", type: "club" },
   { id: "ojas", name: "Team OJAS", focus: "Electrical Departmental Team", insta: "team_ojas_nith", type: "club" },
   { id: "metamorph", name: "Team Metamorph", focus: "Materials/Metallurgy Departmental Team", insta: "metamorph_nith", type: "club" },
-  { id: "iste", name: "Team ISTE NITH", focus: "Indian Society for Technical Education", insta: "teamistenith", type: "club" },
+  { id: "iste", name: "Team ISTE NITH", focus: "Indian Society for Technical Education", insta: "teamistenith", type: "society" },
   { id: "pixo", name: "Pixonoids", focus: "Photography, Videography, Design, Web", insta: "pixonoids", type: "club" },
 ];
 

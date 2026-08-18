@@ -51,7 +51,7 @@ export default function PrivacyPage() {
             <h2 className="font-display font-bold text-lg text-slate-900">Who can see it</h2>
             <ul className="mt-3 space-y-2 text-sm text-slate-600 font-medium leading-relaxed list-disc pl-5">
               <li>Signed-in students see your name or chosen username, hostel, roll number and social links on what you post.</li>
-              <li>Results and college corner pages are public, like the originals they mirror.</li>
+              <li>Results pages are public, like the original portal they mirror.</li>
               <li>Marketplace and lost &amp; found posts are visible to anyone on campus who has signed in.</li>
               <li>Your email is never shown publicly. Contact happens inside the app.</li>
             </ul>

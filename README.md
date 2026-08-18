@@ -10,7 +10,7 @@ The old version (2025) was built on Firebase and was a simple marketplace. This 
 - **Runs on Next.js App Router** (server components, faster loads, SEO-friendly, crawler-friendly).
 - **Adds a social feed ("Connect")** so students can talk freely, not just buy/sell.
 - **Adds a Results section** that scrapes NIT Hamirpur's publicly published exam results — **public, no login**, and pre-populated for ~6,400 students (2020–25).
-- **Adds a College corner** — announcements, syllabus, timetables and exam schedules cached from nith.ac.in, PDFs mirrored so they work even when the college site is down.
+- **Adds an Explore NITH page** — a directory of every student club, technical society and major fest, with official Instagram links.
 - **Adds image upload** to marketplace listings (click a photo, post it).
 
 ## What's inside
@@ -18,7 +18,7 @@ The old version (2025) was built on Firebase and was a simple marketplace. This 
 | Section | What it does |
 |---|---|
 | **Results** | Public NITH results lookup by roll number (cached for the whole campus) |
-| **College corner** | Announcements, academic notices, exam schedules, syllabus PDFs, timetables — mirrored from nith.ac.in |
+| **Explore NITH** | Public directory of student clubs, societies and fests (no login) |
 | **Connect** | Free-form posts, likes, comments — campus-wide communication |
 | **Marketplace** | Give & take / sell items (lab coats, mechanical dress, coolers, cycles...). Upload photos. Price `₹0` = free |
 | **Lost & Found** | Report lost items or announce found ones; contact the poster |
