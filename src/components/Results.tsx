@@ -341,6 +341,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
 
       if (into === "main") {
         setSearching(true);
+        setResult(null);
         setRdResults([]);
         setRdLoading(null);
         setRdError(null);
