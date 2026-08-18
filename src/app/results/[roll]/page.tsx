@@ -5,28 +5,7 @@ import Logo from "@/components/Logo";
 import Results from "@/components/Results";
 import SessionNav from "@/components/SessionNav";
 
-
-import { createClient } from "@supabase/supabase-js";
-
-export async function generateStaticParams() {
-  try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-    );
-    const { data } = await supabase
-      .from("results")
-      .select("roll_no")
-      .order("fetched_at", { ascending: false })
-      .limit(500);
-
-    return (data || []).map((row) => ({
-      roll: row.roll_no.toLowerCase(),
-    }));
-  } catch {
-    return [];
-  }
-}
+export const runtime = "edge";
 
 export async function generateMetadata({ params }: { params: Promise<{ roll: string }> }): Promise<Metadata> {
   const p = await params;
