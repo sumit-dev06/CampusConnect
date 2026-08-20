@@ -31,7 +31,7 @@ export default function Hero() {
               </span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-slate-600 font-medium leading-relaxed max-w-xl animate-fade-in-up" style={{ animationDelay: '150ms' }}>
-              Check NITH semester results, calculate your CGPA, join the campus marketplace, and discuss in the tech corner. One place for the whole college.
+              Check NITH results, calculate your CGPA, join the campus marketplace, and discuss in the tech corner. One place for the whole college.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
               <div className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97]">

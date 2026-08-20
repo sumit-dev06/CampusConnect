@@ -41,7 +41,7 @@ export default async function LandingPage() {
               applicationCategory: "EducationalApplication",
               operatingSystem: "Any",
               description:
-                "Student-built platform for NIT Hamirpur: NITH semester results, student clubs, marketplace and more.",
+                "Student-built platform for NIT Hamirpur: NITH results, student clubs, marketplace and more.",
               provider: {
                 "@type": "Organization",
                 name: "CampusConnect NIT Hamirpur",
@@ -62,15 +62,15 @@ export default async function LandingPage() {
                   name: "What is CampusConnect NITH?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check NIT Hamirpur semester results, a student marketplace, lost and found, and a community space, all tied to a real NITH account.",
+                    text: "CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check NIT Hamirpur results, a student marketplace, lost and found, and a community space, all tied to a real NITH account.",
                   },
                 },
                 {
                   "@type": "Question",
-                  name: "How to check NIT Hamirpur semester results?",
+                  name: "How to check NITH results?",
                   acceptedAnswer: {
                     "@type": "Answer",
-                    text: "Checking your NIT Hamirpur semester results is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the NIT Hamirpur grading system, to work out the SGPI you need next semester.",
+                    text: "Checking your NITH results is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the NIT Hamirpur grading system, to work out the SGPI you need next semester.",
                   },
                 },
                 {
@@ -379,7 +379,7 @@ export default async function LandingPage() {
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                   CampusConnect is a student-built platform for the National Institute of Technology, Hamirpur. It brings together a fast way to check{" "}
                   <Link href="/results" className="text-accent font-semibold hover:text-accent-deep transition-colors">
-                    NIT Hamirpur semester results
+                    NITH results
                   </Link>
                   , a student marketplace, lost and found, and a community space, all tied to a real NITH account.
                 </p>
@@ -388,9 +388,9 @@ export default async function LandingPage() {
                 </p>
               </div>
               <div className="card rounded-3xl p-6 sm:p-8">
-                <h3 className="font-bold text-lg text-slate-900">How to check NIT Hamirpur semester results?</h3>
+                <h3 className="font-bold text-lg text-slate-900">How to check NIT Hamirpur results?</h3>
                 <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                  Checking your <strong>NIT Hamirpur semester results</strong> is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the <strong>NIT Hamirpur grading system</strong>, to work out the SGPI you need next semester.
+                  Checking your <strong>NITH results</strong> is instant on CampusConnect. We maintain a cached mirror of the official results portal. Enter your roll number to view your result, and use the built-in target CG calculator, which understands the <strong>NIT Hamirpur grading system</strong>, to work out the SGPI you need next semester.
                 </p>
                 <p className="mt-3 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                   You can view past semesters, track your progress, and know exactly what SGPI you need in upcoming semesters to reach your target CGPI before placements begin.

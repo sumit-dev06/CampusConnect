@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | CampusConnect NITH"
   },
   description:
-    "Check NIT Hamirpur (NITH) semester results by roll number, calculate your CGPA, explore student clubs, and join the campus marketplace. Built by students.",
+    "Check NIT Hamirpur (NITH) results by roll number, calculate your CGPA, explore student clubs, and join the campus marketplace. Built by students.",
   keywords: [
     "nit hamirpur",
     "nith",
@@ -26,10 +26,10 @@ export const metadata: Metadata = {
     "CampusConnect app",
     "nit hamirpur portal",
     "result nit hamirpur",
-    "NITH results",
+    "nith results",
     "nith result",
-    "nith semester results",
-    "how to see semester results of nit hamirpur",
+    "nit hamirpur results",
+    "how to see results of nit hamirpur",
     "college result nit hamirpur",
     "calculate your cg nit hamirpur",
     "NIT Hamirpur grading system",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
   publisher: "CampusConnect",
   openGraph: {
     title: "CampusConnect | NIT Hamirpur Results & CG Calculator",
-    description: "Check NIT Hamirpur (NITH) semester results, explore student clubs, and join the campus marketplace. One place that connects the campus together.",
+    description: "Check NIT Hamirpur (NITH) results, explore student clubs, and join the campus marketplace. One place that connects the campus together.",
     url: "https://nith-campusconnect.pages.dev",
     siteName: "CampusConnect-nith",
     locale: "en_IN",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "CampusConnect | NIT Hamirpur Results",
-    description: "Check NIT Hamirpur (NITH) semester results, explore student clubs, and join the campus marketplace. One place that connects the campus together.",
+    description: "Check NIT Hamirpur (NITH) results, explore student clubs, and join the campus marketplace. One place that connects the campus together.",
     images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {
@@ -105,7 +105,7 @@ export default function RootLayout({
                 alternateName: "CampusConnect",
                 url: "https://nith-campusconnect.pages.dev",
                 description:
-                  "Check NIT Hamirpur (NITH) semester results, college updates, and join the campus marketplace. One place that connects the campus together.",
+                  "Check NIT Hamirpur (NITH) results, college updates, and join the campus marketplace. One place that connects the campus together.",
               },
               {
                 "@context": "https://schema.org",

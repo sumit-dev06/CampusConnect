@@ -6,13 +6,13 @@ import SessionNav from "@/components/SessionNav";
 import { ResultsIllo } from "@/components/Illustrations";
 
 export const metadata = {
-  title: "NIT Hamirpur Results | NITH Semester Results",
+  title: "NITH Results | NIT Hamirpur Results",
   description:
-    "Check NIT Hamirpur (NITH) semester results online by roll number. Search the cached mirror of the official NITH results portal, view semester-wise grades, and calculate your CGPA with the target CG calculator.",
+    "Check NITH results online by roll number. Search the cached mirror of the official NIT Hamirpur results portal, view semester-wise grades, and calculate your CGPA.",
   openGraph: {
-    title: "NIT Hamirpur Results | Campus Connect NITH",
+    title: "NITH Results | NIT Hamirpur Results",
     description:
-      "Check NIT Hamirpur (NITH) semester results online by roll number. Search the cached mirror of the official NITH results portal, view semester-wise grades, and calculate your CGPA with the target CG calculator.",
+      "Check NITH results online by roll number. Search the cached mirror of the official NIT Hamirpur results portal, view semester-wise grades, and calculate your CGPA.",
     type: "website",
     locale: "en_IN",
     url: "https://nith-campusconnect.pages.dev/results",
@@ -28,9 +28,9 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "NIT Hamirpur Results | Campus Connect NITH",
+    title: "NITH Results | NIT Hamirpur Results",
     description:
-      "Check NIT Hamirpur (NITH) semester results online by roll number, with CGPA calculation built in.",
+      "Check NITH results online by roll number, with CGPA calculation built in.",
     images: ["https://nith-campusconnect.pages.dev/og-image.png"],
   },
   alternates: {
@@ -41,11 +41,11 @@ export const metadata = {
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "NIT Hamirpur Results & CGPA Calculator",
+  name: "NITH Results & CGPA Calculator",
   applicationCategory: "EducationalApplication",
   operatingSystem: "Any",
   description:
-    "Search NIT Hamirpur exam results by roll number. Cached copy of the official NITH semester results portal with semester-wise grades, SGPI, CGPI and a target CG calculator.",
+    "Search NITH results and NIT Hamirpur exam results by roll number. Cached copy of the official NIT Hamirpur results portal with semester-wise grades, SGPI, CGPI and a target CG calculator.",
   url: "https://nith-campusconnect.pages.dev/results",
   provider: {
     "@type": "Organization",
@@ -68,7 +68,7 @@ const BREADCRUMB_JSON_LD = {
     {
       "@type": "ListItem",
       position: 2,
-      name: "NIT Hamirpur Results",
+      name: "NITH Results",
       item: "https://nith-campusconnect.pages.dev/results",
     },
   ],
@@ -80,10 +80,10 @@ const FAQ_JSON_LD = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "How to check NIT Hamirpur semester results?",
+      name: "How to check NITH results?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Enter your NITH roll number (for example 25BEC102) in the search box on this page. CampusConnect fetches your semester-wise result from a cached mirror of the official results.nith.ac.in portal and shows every semester, subject and grade, along with your SGPI and CGPI.",
+        text: "Enter your NITH roll number (for example 25BEC102) in the search box on this page. CampusConnect fetches your semester-wise NITH result from a cached mirror of the official results.nith.ac.in portal and shows every semester, subject and grade, along with your SGPI and CGPI.",
       },
     },
     {
@@ -91,12 +91,12 @@ const FAQ_JSON_LD = {
       name: "Where can students find the official result portal for NIT Hamirpur?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "The official result portal for NIT Hamirpur is results.nith.ac.in. However, during peak traffic times when a new semester result is announced, the official server may be slow. CampusConnect keeps an optimized, cached copy that stays fast and available.",
+        text: "The official result portal for NIT Hamirpur is results.nith.ac.in. However, during peak traffic times when a new semester result is announced, the official server may be slow. CampusConnect keeps an optimized, cached copy of NITH results that stays fast and available.",
       },
     },
     {
       "@type": "Question",
-      name: "How do I view my semester result using my roll number?",
+      name: "How do I view my NITH semester result using my roll number?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "Simply type your roll number into the search field. The system decodes your roll number, traces your batch across years of study, and displays every semester result you have completed. RD tracing shows the same roll for each year, so you can see the full academic history in one place.",
@@ -120,7 +120,7 @@ const FAQ_JSON_LD = {
     },
     {
       "@type": "Question",
-      name: "Are NIT Hamirpur college results public?",
+      name: "Are NITH results public?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "Yes. NIT Hamirpur publishes semester results by roll number on the official results portal, and CampusConnect mirrors those public results. No login is required to look up a result on this page.",
@@ -128,7 +128,7 @@ const FAQ_JSON_LD = {
     },
     {
       "@type": "Question",
-      name: "When are NIT Hamirpur semester results declared?",
+      name: "When are NITH results declared?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "NIT Hamirpur declares semester results on results.nith.ac.in after the exam cell publishes them, usually a few weeks after the end-of-semester exams. CampusConnect mirrors the portal continuously, so the moment a result appears on the official site, it can be looked up here.",
@@ -179,11 +179,11 @@ export default function ResultsPage() {
         <div className="mb-8 flex items-start justify-between gap-6">
           <div>
             <h1 className="font-display font-bold text-3xl sm:text-4xl text-slate-900 tracking-tight">
-              NIT Hamirpur Results
+              NITH Results
             </h1>
             <p className="text-slate-500 font-medium mt-1">
-              Scraped live from results.nith.ac.in, cached for the whole campus.
-              RD traces the same roll across every year of study.
+              Search NIT Hamirpur results scraped live from results.nith.ac.in, cached for the whole campus.
+              RD traces the same roll across every year of study for NITH semester results.
             </p>
           </div>
           <div className="hidden sm:block w-28 lg:w-36 shrink-0 -rotate-3">
@@ -218,19 +218,19 @@ export default function ResultsPage() {
           </h2>
           <div className="space-y-6">
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">How to check NIT Hamirpur semester results?</h3>
+              <h3 className="font-bold text-lg text-slate-900">How to check NITH results?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                Enter your NITH roll number (for example <code>25BEC102</code>) in the search box above. CampusConnect fetches your semester-wise result from a cached mirror of the official <code>results.nith.ac.in</code> portal and shows every semester, subject and grade, along with your SGPI and CGPI.
+                Enter your NITH roll number (for example <code>25BEC102</code>) in the search box above. CampusConnect fetches your semester-wise NITH result from a cached mirror of the official <code>results.nith.ac.in</code> portal and shows every semester, subject and grade, along with your SGPI and CGPI.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
               <h3 className="font-bold text-lg text-slate-900">Where can students find the official result portal for NIT Hamirpur?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
-                The official result portal for NIT Hamirpur is <code>results.nith.ac.in</code>. However, during peak traffic times when a new semester result is announced, the official server may be slow. CampusConnect keeps an optimized, cached copy that stays fast and available.
+                The official result portal for NIT Hamirpur is <code>results.nith.ac.in</code>. However, during peak traffic times when a new semester result is announced, the official server may be slow. CampusConnect keeps an optimized, cached copy of NITH results that stays fast and available.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">How do I view my semester result using my roll number?</h3>
+              <h3 className="font-bold text-lg text-slate-900">How do I view my NITH semester result using my roll number?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                 Simply type your roll number into the search field. The system decodes your roll number, traces your batch across years of study, and displays every semester result you have completed. RD tracing shows the same roll for each year, so you can see the full academic history in one place.
               </p>
@@ -248,13 +248,13 @@ export default function ResultsPage() {
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">Are NIT Hamirpur college results public?</h3>
+              <h3 className="font-bold text-lg text-slate-900">Are NITH results public?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                 Yes. NIT Hamirpur publishes semester results by roll number on the official results portal, and CampusConnect mirrors those public results. No login is required to look up a result on this page.
               </p>
             </div>
             <div className="card rounded-3xl p-6 sm:p-8">
-              <h3 className="font-bold text-lg text-slate-900">When are NIT Hamirpur semester results declared?</h3>
+              <h3 className="font-bold text-lg text-slate-900">When are NITH results declared?</h3>
               <p className="mt-2 text-slate-600 font-medium leading-relaxed text-sm sm:text-base">
                 NIT Hamirpur declares semester results on{" "}
                 <a

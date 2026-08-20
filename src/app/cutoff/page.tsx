@@ -136,7 +136,7 @@ export default function CutoffPage() {
             NIT Hamirpur Cut-off
           </h1>
           <p className="text-slate-500 font-medium mt-3">
-            A plain-language guide to the NIT Hamirpur cut-off for B.Tech admission: how JoSAA opening and closing ranks work, how categories and rounds change the numbers, and where to check the official cut-offs. We do not publish year-specific figures here because the only numbers that matter come from JoSAA and CSAB after each counselling round. Already studying at NITH? Look up your <Link href="/results" className="text-accent font-semibold hover:text-accent-deep transition-colors">NIT Hamirpur semester results</Link> by roll number.
+            A plain-language guide to the NIT Hamirpur cut-off for B.Tech admission: how JoSAA opening and closing ranks work, how categories and rounds change the numbers, and where to check the official cut-offs. We do not publish year-specific figures here because the only numbers that matter come from JoSAA and CSAB after each counselling round. Already studying at NITH? Look up your <Link href="/results" className="text-accent font-semibold hover:text-accent-deep transition-colors">NITH results</Link> by roll number.
           </p>
         </div>
 
