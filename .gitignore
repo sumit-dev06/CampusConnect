@@ -47,3 +47,7 @@ next-env.d.ts
 .wrangler
 .dev.vars*
 !.dev.vars.example
+
+# scraper run artifacts
+scripts/scrape-misses.log
+scripts/scrape-campus-misses.log
