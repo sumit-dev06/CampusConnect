@@ -26,7 +26,7 @@ export default async function DashboardPage() {
     .maybeSingle();
 
   if (!profile) {
-    redirect("/login");
+    redirect("/login?onboard=true");
   }
 
   if (!profile.roll_no || !profile.hostel || !profile.username) {

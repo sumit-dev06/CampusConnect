@@ -33,6 +33,7 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [error, setError] = useState(searchParams.get("error"));
   const [googleUser, setGoogleUser] = useState<GoogleUser | null>(null);
@@ -48,25 +49,35 @@ function LoginContent() {
   useEffect(() => {
     const supabase = createClient();
     supabase.auth.getUser().then(async ({ data: { user } }) => {
-      if (user) {
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("roll_no, hostel")
-          .eq("id", user.id)
-          .maybeSingle();
-        if (profile?.roll_no && profile?.hostel) {
-          router.replace("/dashboard");
+      if (!user) {
+        if (showOnboarding) {
+          router.replace("/login");
           return;
         }
-        setGoogleUser({
-          email: user.email ?? "",
-          full_name: user.user_metadata?.full_name ?? user.user_metadata?.name ?? "",
-          avatar_url: user.user_metadata?.avatar_url ?? user.user_metadata?.picture ?? "",
-        });
+        setLoading(false);
+        return;
       }
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("roll_no, hostel, username")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (profile?.roll_no && profile?.hostel && profile?.username) {
+        router.replace("/dashboard");
+        return;
+      }
+      if (!showOnboarding) {
+        router.replace("/login?onboard=true");
+        return;
+      }
+      setGoogleUser({
+        email: user.email ?? "",
+        full_name: user.user_metadata?.full_name ?? user.user_metadata?.name ?? "",
+        avatar_url: user.user_metadata?.avatar_url ?? user.user_metadata?.picture ?? "",
+      });
       setLoading(false);
     });
-  }, [router]);
+  }, [router, showOnboarding]);
 
   const handleGoogleAuth = async () => {
     setSigningIn(true);
@@ -98,13 +109,16 @@ function LoginContent() {
       return;
     }
 
-    setLoading(true);
+    setSaving(true);
+    setError(null);
     const supabase = createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      setLoading(false);
+      setSaving(false);
+      setError("Session expired. Please sign in with Google again.");
+      router.replace("/login");
       return;
     }
     
@@ -112,26 +126,29 @@ function LoginContent() {
     const { data: existingUser } = await supabase
       .from("profiles")
       .select("id")
-      .eq("username", uname)
+      .ilike("username", uname)
       .neq("id", user.id)
       .maybeSingle();
       
     if (existingUser) {
       setError("This username is already taken. Please choose another one.");
-      setLoading(false);
+      setSaving(false);
       return;
     }
-    const { error } = await supabase
-      .from("profiles")
-      .update({
+    const { error } = await supabase.from("profiles").upsert(
+      {
+        id: user.id,
+        email: user.email ?? googleUser?.email ?? "",
         full_name: formData.fullName.trim() || googleUser?.full_name || null,
         username: formData.username.trim().toLowerCase() || null,
         roll_no: formData.rollNo.toLowerCase(),
         hostel: formData.hostel,
         phone: formData.phone.trim() || null,
-      })
-      .eq("id", user.id);
-    setLoading(false);
+        ...(googleUser?.avatar_url ? { avatar_url: googleUser.avatar_url } : {}),
+      },
+      { onConflict: "id" }
+    );
+    setSaving(false);
     if (error) {
       setError("Could not save your details.");
       return;
@@ -259,8 +276,8 @@ function LoginContent() {
                       />
                     </div>
                   </div>
-                  <button type="submit" disabled={loading} className="btn btn-ink w-full py-3.5 mt-2">
-                    {loading ? "Saving..." : "Save and continue"}
+                  <button type="submit" disabled={saving || loading} className="btn btn-ink w-full py-3.5 mt-2">
+                    {saving ? "Saving..." : "Save and continue"}
                   </button>
                 </form>
               </>
