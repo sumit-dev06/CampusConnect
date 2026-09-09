@@ -1,0 +1,12 @@
+# Cloudflare Pages redirects (301 = permanent, passes SEO ranking).
+# These routes existed in older deploys and are still indexed/bookmarked —
+# without rules they serve Pages 404s.
+# /campus was the college-corner page (removed Aug 2026); /explore is the
+# closest living equivalent. /sell + /my-items were Firebase-era marketplace
+# routes (now inside /dashboard). /verify was Firebase email-link login
+# (now Google OAuth via /login).
+/campus /explore 301
+/campus/* /explore 301
+/sell /dashboard 301
+/my-items /dashboard 301
+/verify /login 301

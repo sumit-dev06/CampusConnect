@@ -190,6 +190,13 @@ Cloudflare Pages Functions got **error 11021 / "CPU limit was exceeded"** at ~50
 - [x] **Explore NITH labels**: MATCOM now labeled "Club", Team ISTE NITH now labeled "Society".
 - [x] Lint 0 errors, build passes (static route map unchanged).
 
+## Phase 19 — Redirects for deleted routes (fix indexed 404s) ✅
+
+Google-indexed visits were 404ing on routes deleted in earlier rebuilds (`/campus` removed Phase 17; `/sell`, `/my-items`, `/verify` removed in the Firebase→Supabase overhaul). All live routes verified 200 (`/`, `/results`, `/results/[roll]` both cases, `/explore`, `/cutoff`, `/privacy`, `/login`, `/dashboard`, `/sitemap.xml`, `/robots.txt`, `/og-image.png`, `/favicon.ico`).
+
+- [x] **`public/_redirects`**: `/campus` + `/campus/*` → `/explore` (301); `/sell`, `/my-items` → `/dashboard` (301); `/verify` → `/login` (301). Picked up by Cloudflare Pages from the publish dir, same mechanism as `public/_headers`.
+- [x] No live code links to any of these (only stale mentions in history docs). `www.` host 404 is unfixable on `.pages.dev` (needs a custom domain + zone redirect rule).
+
 ## Remaining user actions
 
 1. ✅ Keys pasted — done
