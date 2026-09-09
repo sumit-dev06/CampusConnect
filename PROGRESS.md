@@ -195,6 +195,7 @@ Cloudflare Pages Functions got **error 11021 / "CPU limit was exceeded"** at ~50
 Google-indexed visits were 404ing on routes deleted in earlier rebuilds (`/campus` removed Phase 17; `/sell`, `/my-items`, `/verify` removed in the Firebase→Supabase overhaul). All live routes verified 200 (`/`, `/results`, `/results/[roll]` both cases, `/explore`, `/cutoff`, `/privacy`, `/login`, `/dashboard`, `/sitemap.xml`, `/robots.txt`, `/og-image.png`, `/favicon.ico`).
 
 - [x] **`public/_redirects`**: `/campus` + `/campus/*` → `/explore` (301); `/sell`, `/my-items` → `/dashboard` (301); `/verify` → `/login` (301). Picked up by Cloudflare Pages from the publish dir, same mechanism as `public/_headers`.
+- [x] **Same rules in `next.config.ts` `redirects()`** (permanent/308 fallback): the live 404 was served by the Next worker (`x-matched-path: /404`), i.e. edge `_redirects` was bypassed, so the worker now 308s these paths itself. Near-zero CPU (middleware matcher skips them, no DB call).
 - [x] No live code links to any of these (only stale mentions in history docs). `www.` host 404 is unfixable on `.pages.dev` (needs a custom domain + zone redirect rule).
 
 ## Remaining user actions
