@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Search, AlertCircle, ChevronDown, Target } from "lucide-react";
+import { Search, AlertCircle, ChevronDown, Target, RotateCcw } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import RollDecoder from "./RollDecoder";
 import GmailLink from "./GmailLink";
@@ -216,6 +216,43 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [leaderBatch, setLeaderBatch] = useState("25");
   const [leaderBranch, setLeaderBranch] = useState("BCS");
   const [leaderSort, setLeaderSort] = useState<"cgpa" | "roll">("cgpa");
+  const [filtersReady, setFiltersReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const batch = window.sessionStorage.getItem("cc-leader-batch");
+      const branch = window.sessionStorage.getItem("cc-leader-branch");
+      const sort = window.sessionStorage.getItem("cc-leader-sort");
+      if (batch === "25" || batch === "24" || batch === "23" || batch === "22") setLeaderBatch(batch);
+      if (
+        branch &&
+        ["BCS", "BEC", "BEE", "BME", "BCE", "BCH", "BMA", "BPH", "BMS", "BAR", "DCS", "DEC"].includes(branch)
+      )
+        setLeaderBranch(branch);
+      if (sort === "cgpa" || sort === "roll") setLeaderSort(sort);
+    } catch {
+      /* private mode: fall back to defaults */
+    }
+    setFiltersReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!filtersReady) return;
+    try {
+      window.sessionStorage.setItem("cc-leader-batch", leaderBatch);
+      window.sessionStorage.setItem("cc-leader-branch", leaderBranch);
+      window.sessionStorage.setItem("cc-leader-sort", leaderSort);
+    } catch {
+      /* private mode: persistence unavailable, filters still work in memory */
+    }
+  }, [leaderBatch, leaderBranch, leaderSort, filtersReady]);
+
+  const resetFilters = () => {
+    setLeaderBatch("25");
+    setLeaderBranch("BCS");
+    setLeaderSort("cgpa");
+  };
+  const filtersDefault = leaderBatch === "25" && leaderBranch === "BCS" && leaderSort === "cgpa";
 
   type OverallRow = { roll_no: string; student_name: string | null; cg: number | null };
   const [leaderRows, setLeaderRows] = useState<OverallRow[]>([]);
@@ -283,11 +320,12 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   );
 
   useEffect(() => {
+    if (!filtersReady) return;
     fetchSessionId.current += 1;
     setLeaderRows([]);
     setLeaderError(null);
     void loadLeader(fetchSessionId.current);
-  }, [leaderBatch, leaderBranch, leaderSort, loadLeader]);
+  }, [leaderBatch, leaderBranch, leaderSort, loadLeader, filtersReady]);
 
   useEffect(() => {
     let ignore = false;
@@ -471,13 +509,13 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => { setLeaderBatch(e.target.value); setResult(null); }}>
+            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
               <option value="25">2025</option>
               <option value="24">2024</option>
               <option value="23">2023</option>
               <option value="22">2022</option>
             </select>
-            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => { setLeaderBranch(e.target.value); setResult(null); }}>
+            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBranch} onChange={e => setLeaderBranch(e.target.value)}>
               <option value="BCS">CSE</option>
               <option value="BEC">ECE</option>
               <option value="BEE">EE</option>
@@ -491,10 +529,21 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
               <option value="DCS">Dual CSE (DCS)</option>
               <option value="DEC">Dual ECE (DEC)</option>
             </select>
-            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm font-bold text-accent" value={leaderSort} onChange={e => { setLeaderSort(e.target.value as "cgpa" | "roll"); setResult(null); }}>
+            <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm font-bold text-accent" value={leaderSort} onChange={e => setLeaderSort(e.target.value as "cgpa" | "roll")}>
               <option value="cgpa">Sort: Rank (CGPA)</option>
               <option value="roll">Sort: Roll No.</option>
             </select>
+            {!filtersDefault && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="btn btn-ghost py-2 px-4 text-sm"
+                aria-label="Reset filters"
+              >
+                <RotateCcw className="w-4 h-4" />
+                Reset
+              </button>
+            )}
           </div>
         </div>
 
