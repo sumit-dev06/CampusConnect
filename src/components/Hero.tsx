@@ -36,25 +36,25 @@ export default function Hero() {
           <div className="mt-8 flex flex-wrap gap-3 animate-fade-in-up" style={{ animationDelay: '300ms' }}>
             <div className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97]">
               {hasUser ? (
-                <Link href="/dashboard" className="btn btn-ink px-6 py-3 text-sm sm:text-base">
+                <Link href="/dashboard" className="btn btn-ink min-w-[190px] sm:min-w-0 px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base justify-center">
                   <LayoutDashboard className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5" />
                   Open Dashboard
                 </Link>
               ) : (
-                <Link href="/results" className="btn btn-ink px-6 py-3 text-sm sm:text-base">
+                <Link href="/results" className="btn btn-ink min-w-[190px] sm:min-w-0 px-5 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base justify-center">
                   <Search className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5" />
                   See Results
                 </Link>
               )}
             </div>
             <div className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97]">
-              <Link href="/college" className="btn btn-accent px-6 py-3 text-sm sm:text-base">
+              <Link href="/college" className="btn btn-ink min-w-[190px] sm:min-w-0 px-4 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-base justify-center">
                 <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5" />
                 Cutoff & Placements
               </Link>
             </div>
             <div className="transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97]">
-              <a href="#inside" className="btn btn-ghost px-5 py-3 text-sm sm:text-base">
+              <a href="#inside" className="btn btn-ghost px-5 py-2.5 sm:px-5 sm:py-3 text-sm sm:text-base">
                 Explore App
               </a>
             </div>

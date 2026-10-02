@@ -198,12 +198,6 @@ export default function CollegePage() {
               <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-slate-100 border border-slate-200">
                 NIRF Engg #97
               </span>
-              <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-slate-100 border border-slate-200">
-                Max ₹58 LPA
-              </span>
-              <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-slate-100 border border-slate-200">
-                Avg ₹10.05 LPA
-              </span>
             </div>
           </div>
         </div>
