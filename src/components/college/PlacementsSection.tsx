@@ -226,7 +226,6 @@ export default function PlacementsSection() {
             <div className="md:hidden divide-y divide-slate-100">
               {displayRows.map((row, idx) => {
                 const isOverall = row.branch.toLowerCase().includes("overall");
-                const pctNum = parseFloat(row.placed_pct) || 0;
 
                 return (
                   <div
@@ -237,10 +236,10 @@ export default function PlacementsSection() {
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 mb-0.5">
-                        <span className={`text-xs truncate ${isOverall ? "text-accent" : "text-slate-900"}`}>
+                        <span className="text-xs font-semibold text-slate-900 truncate">
                           {row.branch}
                         </span>
-                        <span className="px-1 py-0.2 text-[9px] font-semibold rounded-sm bg-slate-100 text-slate-500 uppercase tracking-wider shrink-0">
+                        <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 shrink-0">
                           {row.program.includes("Dual")
                             ? "Dual"
                             : row.program.includes("Arch")
@@ -258,15 +257,7 @@ export default function PlacementsSection() {
                     </div>
 
                     <div className="text-right shrink-0">
-                      <span
-                        className={`text-xs font-bold block ${
-                          pctNum >= 80
-                            ? "text-emerald-700"
-                            : pctNum >= 60
-                            ? "text-slate-900"
-                            : "text-amber-700"
-                        }`}
-                      >
+                      <span className="text-xs font-bold text-slate-900 block">
                         {row.placed_pct}
                       </span>
                       <span className="text-[10px] text-slate-400 block">
@@ -343,7 +334,6 @@ export default function PlacementsSection() {
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
                   {displayRows.map((row, idx) => {
                     const isOverall = row.branch.toLowerCase().includes("overall");
-                    const pctNum = parseFloat(row.placed_pct) || 0;
 
                     return (
                       <tr
@@ -354,33 +344,17 @@ export default function PlacementsSection() {
                       >
                         <td className="py-2.5 px-3 sm:px-4">
                           <div className="flex items-center gap-1.5">
-                            <span className={isOverall ? "text-accent" : "text-slate-900"}>
+                            <span className="font-semibold text-slate-900">
                               {row.branch}
                             </span>
-                            <span
-                              className={`inline-block px-1.5 py-0.2 text-[10px] font-semibold rounded-sm uppercase tracking-wider shrink-0 ${
-                                row.program.includes("Dual")
-                                  ? "bg-purple-50 text-purple-700"
-                                  : row.program.includes("Arch")
-                                  ? "bg-amber-50 text-amber-700"
-                                  : "bg-slate-100 text-slate-500"
-                              }`}
-                            >
+                            <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 shrink-0">
                               {row.program}
                             </span>
                           </div>
                         </td>
 
                         <td className="py-2.5 px-3 text-right">
-                          <span
-                            className={`font-semibold ${
-                              pctNum >= 80
-                                ? "text-emerald-700"
-                                : pctNum >= 60
-                                ? "text-slate-900"
-                                : "text-amber-700"
-                            }`}
-                          >
+                          <span className="font-semibold text-slate-900">
                             {row.placed_pct}
                           </span>
                         </td>
@@ -393,7 +367,7 @@ export default function PlacementsSection() {
                           {row.median_ctc !== "--" ? `₹${row.median_ctc}` : "--"}
                         </td>
 
-                        <td className="py-2.5 px-3 sm:px-4 text-right font-bold text-emerald-700">
+                        <td className="py-2.5 px-3 sm:px-4 text-right font-bold text-slate-900">
                           {row.highest_ctc !== "--" ? `₹${row.highest_ctc}` : "--"}
                         </td>
                       </tr>

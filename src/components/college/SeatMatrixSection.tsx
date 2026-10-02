@@ -112,17 +112,17 @@ export default function SeatMatrixSection() {
                   <span className="text-xs font-semibold text-slate-900 truncate">
                     {row.branch}
                   </span>
-                  <span className="px-1 py-0.2 text-[9px] font-semibold rounded-sm bg-slate-100 text-slate-500 uppercase tracking-wider shrink-0">
+                  <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 shrink-0">
                     {row.program.includes("Dual") ? "Dual" : row.program.includes("Arch") ? "Arch" : "B.Tech"}
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 flex items-center gap-2">
                   <span>
-                    HS: <strong className="text-emerald-700">{row.hs_neutral + row.hs_female}</strong>
+                    HS: <strong className="text-slate-800 font-semibold">{row.hs_neutral + row.hs_female}</strong>
                   </span>
                   <span>•</span>
                   <span>
-                    OS: <strong className="text-blue-700">{row.os_neutral + row.os_female}</strong>
+                    OS: <strong className="text-slate-800 font-semibold">{row.os_neutral + row.os_female}</strong>
                   </span>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export default function SeatMatrixSection() {
                   <td className="py-2.5 px-3 sm:px-4">
                     <div className="flex items-center gap-1.5">
                       <span className="font-semibold text-slate-900">{row.branch}</span>
-                      <span className="px-1.5 py-0.2 text-[10px] font-semibold rounded-sm bg-slate-100 text-slate-500 uppercase tracking-wider shrink-0">
+                      <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 shrink-0">
                         {row.program}
                       </span>
                     </div>
@@ -160,10 +160,10 @@ export default function SeatMatrixSection() {
 
                   <td className="py-2.5 px-3 text-center">
                     <div className="inline-flex items-center gap-1 text-xs">
-                      <span className="font-semibold text-emerald-700">{row.hs_neutral}</span>
+                      <span className="font-semibold text-slate-800">{row.hs_neutral}</span>
                       <span className="text-slate-400">GN</span>
                       <span className="text-slate-300">/</span>
-                      <span className="font-semibold text-rose-600">{row.hs_female}</span>
+                      <span className="font-semibold text-slate-800">{row.hs_female}</span>
                       <span className="text-slate-400">F</span>
                       <span className="text-slate-500 font-medium ml-1">
                         ({row.hs_neutral + row.hs_female})
@@ -173,10 +173,10 @@ export default function SeatMatrixSection() {
 
                   <td className="py-2.5 px-3 text-center">
                     <div className="inline-flex items-center gap-1 text-xs">
-                      <span className="font-semibold text-blue-700">{row.os_neutral}</span>
+                      <span className="font-semibold text-slate-800">{row.os_neutral}</span>
                       <span className="text-slate-400">GN</span>
                       <span className="text-slate-300">/</span>
-                      <span className="font-semibold text-rose-600">{row.os_female}</span>
+                      <span className="font-semibold text-slate-800">{row.os_female}</span>
                       <span className="text-slate-400">F</span>
                       <span className="text-slate-500 font-medium ml-1">
                         ({row.os_neutral + row.os_female})

@@ -431,56 +431,42 @@ export default function CutoffSection({ initialData }: CutoffSectionProps) {
           <>
             {/* Mobile View: Clean Card/Row List (no horizontal scroll needed) */}
             <div className="md:hidden divide-y divide-slate-100">
-              {displayRows.map((row, idx) => {
-                const isCSE = row.branch.toLowerCase().includes("computer science");
-                return (
-                  <div
-                    key={`m-${row.quota}-${row.branch}-${row.gender}-${idx}`}
-                    className={`p-3 flex items-center justify-between gap-3 ${
-                      isCSE ? "bg-indigo-50/20" : ""
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 mb-0.5">
-                        <span
-                          className={`px-1.5 py-0.5 text-[10px] font-bold rounded-sm shrink-0 ${
-                            row.quota === "HS"
-                              ? "bg-emerald-50 text-emerald-700"
-                              : row.quota === "OS"
-                              ? "bg-blue-50 text-blue-700"
-                              : "bg-purple-50 text-purple-700"
-                          }`}
-                        >
-                          {row.quota}
-                        </span>
-                        <span
-                          className={`text-xs font-semibold truncate ${
-                            isCSE ? "text-accent" : "text-slate-900"
-                          }`}
-                        >
-                          {row.branch}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                        <span className="text-slate-600">{row.program}</span>
-                        <span>•</span>
-                        <span
-                          className={
-                            row.gender === "Female Only"
-                              ? "text-rose-600 font-semibold"
-                              : "text-slate-500"
-                          }
-                        >
-                          {row.gender === "Female Only" ? "Female" : "Neutral"}
-                        </span>
-                        {row.open !== "--" && (
-                          <>
-                            <span>•</span>
-                            <span>Open: {row.open}</span>
-                          </>
-                        )}
-                      </div>
+              {displayRows.map((row, idx) => (
+                <div
+                  key={`m-${row.quota}-${row.branch}-${row.gender}-${idx}`}
+                  className="p-3 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span
+                        className={`px-1.5 py-0.5 text-[10px] font-bold rounded-sm shrink-0 ${
+                          row.quota === "HS"
+                            ? "bg-emerald-50 text-emerald-700"
+                            : row.quota === "OS"
+                            ? "bg-blue-50 text-blue-700"
+                            : "bg-slate-100 text-slate-700"
+                        }`}
+                      >
+                        {row.quota}
+                      </span>
+                      <span className="text-xs font-semibold text-slate-900 truncate">
+                        {row.branch}
+                      </span>
                     </div>
+                    <div className="text-[11px] text-slate-400 flex items-center gap-1.5">
+                      <span className="text-slate-600">{row.program}</span>
+                      <span>•</span>
+                      <span className="text-slate-500">
+                        {row.gender === "Female Only" ? "Female" : "Neutral"}
+                      </span>
+                      {row.open !== "--" && (
+                        <>
+                          <span>•</span>
+                          <span>Open: {row.open}</span>
+                        </>
+                      )}
+                    </div>
+                  </div>
 
                     <div className="text-right shrink-0">
                       <span className="text-[10px] text-slate-400 block font-medium">Closing</span>
@@ -489,8 +475,7 @@ export default function CutoffSection({ initialData }: CutoffSectionProps) {
                       </span>
                     </div>
                   </div>
-                );
-              })}
+                ))}
             </div>
 
             {/* Desktop View: Full Table */}
@@ -546,70 +531,49 @@ export default function CutoffSection({ initialData }: CutoffSectionProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
-                  {displayRows.map((row, idx) => {
-                    const isCSE = row.branch.toLowerCase().includes("computer science");
-                    return (
-                      <tr
-                        key={`d-${row.quota}-${row.branch}-${row.gender}-${idx}`}
-                        className={`hover:bg-slate-50/70 transition-colors ${
-                          isCSE ? "bg-indigo-50/20" : ""
-                        }`}
-                      >
-                        <td className="py-2 px-3 sm:px-4">
-                          <span
-                            className={`inline-block px-2 py-0.5 text-[11px] font-bold rounded-md ${
-                              row.quota === "HS"
-                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
-                                : row.quota === "OS"
-                                ? "bg-blue-50 text-blue-700 border border-blue-200/60"
-                                : "bg-purple-50 text-purple-700 border border-purple-200/60"
-                            }`}
-                          >
-                            {row.quota}
+                  {displayRows.map((row, idx) => (
+                    <tr
+                      key={`d-${row.quota}-${row.branch}-${row.gender}-${idx}`}
+                      className="hover:bg-slate-50/70 transition-colors"
+                    >
+                      <td className="py-2 px-3 sm:px-4">
+                        <span
+                          className={`inline-block px-2 py-0.5 text-[11px] font-bold rounded-md ${
+                            row.quota === "HS"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                              : row.quota === "OS"
+                              ? "bg-blue-50 text-blue-700 border border-blue-200/60"
+                              : "bg-slate-100 text-slate-700 border border-slate-200"
+                          }`}
+                        >
+                          {row.quota}
+                        </span>
+                      </td>
+
+                      <td className="py-2 px-3 sm:px-4">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-slate-900">
+                            {row.branch}
                           </span>
-                        </td>
-
-                        <td className="py-2 px-3 sm:px-4">
-                          <div className="flex items-center gap-1.5">
-                            <span className={`font-semibold ${isCSE ? "text-accent" : "text-slate-900"}`}>
-                              {row.branch}
-                            </span>
-                            <span
-                              className={`inline-block px-1.5 py-0.2 text-[10px] font-semibold rounded-sm uppercase tracking-wider shrink-0 ${
-                                row.program.includes("Dual")
-                                  ? "bg-purple-50 text-purple-700"
-                                  : row.program.includes("Arch")
-                                  ? "bg-amber-50 text-amber-700"
-                                  : "bg-slate-100 text-slate-500"
-                              }`}
-                            >
-                              {row.program}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="py-2 px-3 text-xs text-slate-500">
-                          <span
-                            className={
-                              row.gender === "Female Only"
-                                ? "text-rose-700 font-semibold"
-                                : "text-slate-600"
-                            }
-                          >
-                            {row.gender}
+                          <span className="inline-block px-1.5 py-0.5 text-[10px] font-medium rounded bg-slate-100 text-slate-600 shrink-0">
+                            {row.program}
                           </span>
-                        </td>
+                        </div>
+                      </td>
 
-                        <td className="py-2 px-3 text-right font-mono text-xs text-slate-500">
-                          {row.open}
-                        </td>
+                      <td className="py-2 px-3 text-xs text-slate-600">
+                        {row.gender}
+                      </td>
 
-                        <td className="py-2 px-3 sm:px-4 text-right font-mono text-xs sm:text-sm font-bold text-slate-900">
-                          {row.close}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                      <td className="py-2 px-3 text-right font-mono text-xs text-slate-500">
+                        {row.open}
+                      </td>
+
+                      <td className="py-2 px-3 sm:px-4 text-right font-mono text-xs sm:text-sm font-bold text-slate-900">
+                        {row.close}
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
