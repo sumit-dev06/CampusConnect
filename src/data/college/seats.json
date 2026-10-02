@@ -1,0 +1,119 @@
+[
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Chemical Engineering",
+    "hs_neutral": 31,
+    "hs_female": 7,
+    "os_neutral": 30,
+    "os_female": 8,
+    "total": 76
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Civil Engineering",
+    "hs_neutral": 50,
+    "hs_female": 12,
+    "os_neutral": 49,
+    "os_female": 12,
+    "total": 123
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Computer Science and Engineering",
+    "hs_neutral": 49,
+    "hs_female": 13,
+    "os_neutral": 50,
+    "os_female": 12,
+    "total": 124
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Electrical Engineering",
+    "hs_neutral": 50,
+    "hs_female": 12,
+    "os_neutral": 50,
+    "os_female": 13,
+    "total": 125
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Electronics and Communication Engineering",
+    "hs_neutral": 47,
+    "hs_female": 12,
+    "os_neutral": 47,
+    "os_female": 11,
+    "total": 117
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Engineering Physics",
+    "hs_neutral": 20,
+    "hs_female": 5,
+    "os_neutral": 20,
+    "os_female": 5,
+    "total": 50
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Materials Science and Engineering",
+    "hs_neutral": 16,
+    "hs_female": 4,
+    "os_neutral": 16,
+    "os_female": 4,
+    "total": 40
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Mathematics and Computing",
+    "hs_neutral": 20,
+    "hs_female": 5,
+    "os_neutral": 20,
+    "os_female": 5,
+    "total": 50
+  },
+  {
+    "program": "4-Year B.Tech",
+    "branch": "Mechanical Engineering",
+    "hs_neutral": 50,
+    "hs_female": 12,
+    "os_neutral": 50,
+    "os_female": 13,
+    "total": 125
+  },
+  {
+    "program": "5-Year B.Arch",
+    "branch": "Architecture",
+    "hs_neutral": 23,
+    "hs_female": 6,
+    "os_neutral": 23,
+    "os_female": 6,
+    "total": 58
+  },
+  {
+    "program": "5-Year Dual Degree",
+    "branch": "Computer Science and Engineering",
+    "hs_neutral": 11,
+    "hs_female": 3,
+    "os_neutral": 11,
+    "os_female": 3,
+    "total": 28
+  },
+  {
+    "program": "5-Year Dual Degree",
+    "branch": "Electronics and Communication Engineering",
+    "hs_neutral": 11,
+    "hs_female": 3,
+    "os_neutral": 11,
+    "os_female": 3,
+    "total": 28
+  },
+  {
+    "program": "5-Year Dual Degree",
+    "branch": "Total",
+    "hs_neutral": 0,
+    "hs_female": 0,
+    "os_neutral": 944,
+    "os_female": 0,
+    "total": 944
+  }
+]

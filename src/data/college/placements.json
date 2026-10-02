@@ -1,0 +1,460 @@
+{
+  "2024": [
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Chemical Engineering",
+      "placed_pct": "100.00%",
+      "median_ctc": "6.25",
+      "highest_ctc": "23.50",
+      "average_ctc": "8.42"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Civil Engineering",
+      "placed_pct": "76.06%",
+      "median_ctc": "6.25",
+      "highest_ctc": "18.00",
+      "average_ctc": "6.77"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "80.39%",
+      "median_ctc": "13.00",
+      "highest_ctc": "58.00",
+      "average_ctc": "17.62"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electrical Engineering",
+      "placed_pct": "83.67%",
+      "median_ctc": "7.00",
+      "highest_ctc": "18.00",
+      "average_ctc": "7.84"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "63.00%",
+      "median_ctc": "7.60",
+      "highest_ctc": "26.60",
+      "average_ctc": "9.32"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Engineering Physics",
+      "placed_pct": "59.09%",
+      "median_ctc": "7.00",
+      "highest_ctc": "10.00",
+      "average_ctc": "7.55"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Materials Science and Engineering",
+      "placed_pct": "64.71%",
+      "median_ctc": "9.50",
+      "highest_ctc": "9.50",
+      "average_ctc": "9.05"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Mathematics and Computing",
+      "placed_pct": "68.18%",
+      "median_ctc": "8.50",
+      "highest_ctc": "27.00",
+      "average_ctc": "12.22"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Mechanical Engineering",
+      "placed_pct": "98.06%",
+      "median_ctc": "6.90",
+      "highest_ctc": "28.00",
+      "average_ctc": "7.14"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Overall (B.Tech.)",
+      "placed_pct": "80.20%",
+      "median_ctc": "8.01",
+      "highest_ctc": "58.00",
+      "average_ctc": "10.05"
+    },
+    {
+      "program": "5-Year B.Arch",
+      "branch": "Architecture",
+      "placed_pct": "100.00%",
+      "median_ctc": "3.60",
+      "highest_ctc": "12.63",
+      "average_ctc": "4.54"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "85.14%",
+      "median_ctc": "11.86",
+      "highest_ctc": "56.00",
+      "average_ctc": "14.08"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "56.72%",
+      "median_ctc": "11.86",
+      "highest_ctc": "56.00",
+      "average_ctc": "18.41"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Overall (Dual Degree)",
+      "placed_pct": "71.63%",
+      "median_ctc": "11.86",
+      "highest_ctc": "56.00",
+      "average_ctc": "16.24"
+    }
+  ],
+  "2023": [
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Chemical Engineering",
+      "placed_pct": "79.25%",
+      "median_ctc": "8.25",
+      "highest_ctc": "52.00",
+      "average_ctc": "10.42"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Civil Engineering",
+      "placed_pct": "64.52%",
+      "median_ctc": "6.00",
+      "highest_ctc": "9.50",
+      "average_ctc": "6.21"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "79.28%",
+      "median_ctc": "14.50",
+      "highest_ctc": "173.00",
+      "average_ctc": "17.06"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electrical Engineering",
+      "placed_pct": "89.66%",
+      "median_ctc": "7.50",
+      "highest_ctc": "18.00",
+      "average_ctc": "8.40"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "77.14%",
+      "median_ctc": "12.50",
+      "highest_ctc": "42.00",
+      "average_ctc": "13.68"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Materials Science and Engineering",
+      "placed_pct": "87.50%",
+      "median_ctc": "6.25",
+      "highest_ctc": "9.20",
+      "average_ctc": "6.79"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Mechanical Engineering",
+      "placed_pct": "85.34%",
+      "median_ctc": "7.00",
+      "highest_ctc": "36.00",
+      "average_ctc": "7.67"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Overall (B.Tech.)",
+      "placed_pct": "80.10%",
+      "median_ctc": "8.50",
+      "highest_ctc": "173.00",
+      "average_ctc": "10.33"
+    },
+    {
+      "program": "5-Year B.Arch",
+      "branch": "Architecture",
+      "placed_pct": "16.67%",
+      "median_ctc": "6.00",
+      "highest_ctc": "9.50",
+      "average_ctc": "6.33"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "80.36%",
+      "median_ctc": "17.97",
+      "highest_ctc": "37.00",
+      "average_ctc": "16.55"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "73.58%",
+      "median_ctc": "14.00",
+      "highest_ctc": "20.00",
+      "average_ctc": "13.07"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Overall (Dual Degree)",
+      "placed_pct": "77.06%",
+      "median_ctc": "12.00",
+      "highest_ctc": "37.00",
+      "average_ctc": "12.69"
+    }
+  ],
+  "2022": [
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Chemical Engineering",
+      "placed_pct": "71.70%",
+      "median_ctc": "6.50",
+      "highest_ctc": "10.00",
+      "average_ctc": "7.20"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Civil Engineering",
+      "placed_pct": "55.42%",
+      "median_ctc": "6.50",
+      "highest_ctc": "9.90",
+      "average_ctc": "6.60"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "96.81%",
+      "median_ctc": "14.00",
+      "highest_ctc": "112.00",
+      "average_ctc": "20.00"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electrical Engineering",
+      "placed_pct": "89.29%",
+      "median_ctc": "6.50",
+      "highest_ctc": "17.80",
+      "average_ctc": "7.50"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "94.94%",
+      "median_ctc": "8.59",
+      "highest_ctc": "19.40",
+      "average_ctc": "10.77"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Materials Science and Engineering",
+      "placed_pct": "81.82%",
+      "median_ctc": "6.45",
+      "highest_ctc": "18.00",
+      "average_ctc": "7.59"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Mechanical Engineering",
+      "placed_pct": "85.56%",
+      "median_ctc": "6.00",
+      "highest_ctc": "14.50",
+      "average_ctc": "6.60"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Overall (B.Tech.)",
+      "placed_pct": "83.17%",
+      "median_ctc": "7.54",
+      "highest_ctc": "112.00",
+      "average_ctc": "10.19"
+    },
+    {
+      "program": "5-Year B.Arch",
+      "branch": "Architecture",
+      "placed_pct": "18.18%",
+      "median_ctc": "5.25",
+      "highest_ctc": "5.25",
+      "average_ctc": "5.25"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "96.30%",
+      "median_ctc": "12.00",
+      "highest_ctc": "151.00",
+      "average_ctc": "17.70"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "86.21%",
+      "median_ctc": "8.00",
+      "highest_ctc": "16.60",
+      "average_ctc": "9.70"
+    },
+    {
+      "program": "5-Year Dual Degree",
+      "branch": "Overall (Dual Degree)",
+      "placed_pct": "91.07%",
+      "median_ctc": "8.05",
+      "highest_ctc": "151.00",
+      "average_ctc": "12.30"
+    }
+  ],
+  "2021": [
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Chemical Engineering",
+      "placed_pct": "42.59%",
+      "median_ctc": "--",
+      "highest_ctc": "6.80",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Civil Engineering",
+      "placed_pct": "44.29%",
+      "median_ctc": "--",
+      "highest_ctc": "9.70",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "96.43%",
+      "median_ctc": "--",
+      "highest_ctc": "36.00",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electrical Engineering",
+      "placed_pct": "55.42%",
+      "median_ctc": "--",
+      "highest_ctc": "9.70",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "75.61%",
+      "median_ctc": "--",
+      "highest_ctc": "12.00",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Materials Science and Engineering",
+      "placed_pct": "35.00%",
+      "median_ctc": "--",
+      "highest_ctc": "6.50",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Mechanical Engineering",
+      "placed_pct": "50.62%",
+      "median_ctc": "--",
+      "highest_ctc": "35.00",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering \u2013 Dual Degree",
+      "placed_pct": "96.36%",
+      "median_ctc": "--",
+      "highest_ctc": "23.05",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering \u2013 Dual Degree",
+      "placed_pct": "86.21%",
+      "median_ctc": "--",
+      "highest_ctc": "23.05",
+      "average_ctc": "--"
+    }
+  ],
+  "2020": [
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Chemical Engineering",
+      "placed_pct": "33.33%",
+      "median_ctc": "--",
+      "highest_ctc": "14.70",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Civil Engineering",
+      "placed_pct": "40.74%",
+      "median_ctc": "--",
+      "highest_ctc": "6.80",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering",
+      "placed_pct": "96.34%",
+      "median_ctc": "--",
+      "highest_ctc": "22.37",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electrical Engineering",
+      "placed_pct": "61.64%",
+      "median_ctc": "--",
+      "highest_ctc": "14.70",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering",
+      "placed_pct": "80.82%",
+      "median_ctc": "--",
+      "highest_ctc": "16.50",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Mechanical Engineering",
+      "placed_pct": "50.60%",
+      "median_ctc": "--",
+      "highest_ctc": "35.00",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Computer Science and Engineering \u2013 Dual Degree",
+      "placed_pct": "91.84%",
+      "median_ctc": "--",
+      "highest_ctc": "35.00",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Electronics and Communication Engineering \u2013 Dual Degree",
+      "placed_pct": "62.79%",
+      "median_ctc": "--",
+      "highest_ctc": "11.50",
+      "average_ctc": "--"
+    },
+    {
+      "program": "4-Year B.Tech",
+      "branch": "Architecture",
+      "placed_pct": "12.90%",
+      "median_ctc": "--",
+      "highest_ctc": "6.00",
+      "average_ctc": "--"
+    }
+  ]
+}

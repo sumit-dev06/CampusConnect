@@ -99,6 +99,9 @@ export default async function LandingPage() {
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
           <Logo />
           <div className="hidden md:flex items-center gap-8">
+            <Link href="/college" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Cutoff & Placements
+            </Link>
             <Link href="/results" className="text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
               Results
             </Link>
@@ -458,6 +461,7 @@ export default async function LandingPage() {
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+            <Link href="/college" className="text-slate-900 font-semibold hover:text-accent transition">Cutoff & Placements</Link>
             <Link href="/results" className="hover:text-slate-900 transition">Results</Link>
             <Link href="/explore" className="hover:text-slate-900 transition">Explore NITH</Link>
             <Link href="/#faq" className="hover:text-slate-900 transition">About</Link>
