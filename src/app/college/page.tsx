@@ -14,16 +14,22 @@ import {
 import Logo from "@/components/Logo";
 import SessionNav from "@/components/SessionNav";
 import CollegeNav from "@/components/college/CollegeNav";
-import CutoffSection from "@/components/college/CutoffSection";
+import CutoffSection, { CutoffDataset } from "@/components/college/CutoffSection";
 import PlacementsSection from "@/components/college/PlacementsSection";
 import FeeSection from "@/components/college/FeeSection";
 import SeatMatrixSection from "@/components/college/SeatMatrixSection";
+import cutoff2026 from "@/data/college/cutoff-2026.json";
 import {
   OVERVIEW_FACTS,
   RANKINGS_DATA,
   CONNECTIVITY_INFO,
   COLLEGE_FAQS,
 } from "@/data/college/general";
+
+// Only provide General category to the initial HTML (~23 KB raw) for fast mobile FCP/LCP
+const INITIAL_CUTOFF_2026: CutoffDataset = {
+  General: (cutoff2026 as unknown as CutoffDataset).General,
+};
 
 export const metadata: Metadata = {
   title: "NIT Hamirpur: Cutoff, Placements, Fees, Admission & Ranking 2026",
@@ -151,7 +157,7 @@ export default function CollegePage() {
       />
 
       {/* Top App Bar */}
-      <nav className="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-xl border-b border-slate-200/70">
+      <nav aria-label="Main navigation" className="fixed top-0 inset-x-0 z-50 bg-white/85 backdrop-blur-xl border-b border-slate-200/70">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
           <Link href="/" aria-label="CampusConnect home">
             <Logo />
@@ -209,7 +215,7 @@ export default function CollegePage() {
       {/* Main Content Area */}
       <main className="flex-1 max-w-6xl mx-auto w-full px-3 sm:px-6 py-6 sm:py-8 space-y-8 sm:space-y-12">
         {/* Priority Section 1: Cutoff Ranks (2026, 2025, 2024) */}
-        <CutoffSection />
+        <CutoffSection initialData={INITIAL_CUTOFF_2026} />
 
         {/* Priority Section 2: Branch-Wise Placements */}
         <PlacementsSection />

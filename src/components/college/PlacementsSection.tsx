@@ -106,10 +106,13 @@ export default function PlacementsSection() {
         </div>
 
         {/* Year Selector */}
-        <div className="flex items-center p-1 bg-slate-100 rounded-xl shrink-0 overflow-x-auto self-start sm:self-auto">
+        <div className="flex items-center p-1 bg-slate-100 rounded-xl shrink-0 overflow-x-auto self-start sm:self-auto" role="tablist" aria-label="Placement record years">
           {availableYears.map((yr) => (
             <button
               key={yr}
+              role="tab"
+              aria-selected={selectedYear === yr}
+              aria-label={`Placement year ${yr}`}
               onClick={() => {
                 setSelectedYear(yr);
                 setShowAll(false);
@@ -173,10 +176,13 @@ export default function PlacementsSection() {
 
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+        <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar" role="tablist" aria-label="Placement programs">
           {["All", "B.Tech", "Dual Degree", "B.Arch"].map((prog) => (
             <button
               key={prog}
+              role="tab"
+              aria-selected={programFilter === prog}
+              aria-label={`Filter by ${prog === "All" ? "all programs" : prog}`}
               onClick={() => {
                 setProgramFilter(prog);
                 setShowAll(false);
@@ -197,6 +203,7 @@ export default function PlacementsSection() {
           <input
             type="text"
             placeholder="Search branch..."
+            aria-label="Search branch placement records"
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -277,7 +284,9 @@ export default function PlacementsSection() {
                 <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
                   <tr>
                     <th
+                      scope="col"
                       onClick={() => handleSort("branch")}
+                      aria-label="Sort by branch"
                       className="py-2.5 px-3 sm:px-4 cursor-pointer hover:bg-slate-100 transition-colors"
                     >
                       <div className="flex items-center gap-1">
@@ -286,7 +295,9 @@ export default function PlacementsSection() {
                       </div>
                     </th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("placed_pct")}
+                      aria-label="Sort by placement percentage"
                       className="py-2.5 px-3 cursor-pointer hover:bg-slate-100 transition-colors text-right"
                     >
                       <div className="flex items-center justify-end gap-1">
@@ -295,7 +306,9 @@ export default function PlacementsSection() {
                       </div>
                     </th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("average_ctc")}
+                      aria-label="Sort by average package"
                       className="py-2.5 px-3 cursor-pointer hover:bg-slate-100 transition-colors text-right"
                     >
                       <div className="flex items-center justify-end gap-1">
@@ -304,7 +317,9 @@ export default function PlacementsSection() {
                       </div>
                     </th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("median_ctc")}
+                      aria-label="Sort by median package"
                       className="py-2.5 px-3 cursor-pointer hover:bg-slate-100 transition-colors text-right"
                     >
                       <div className="flex items-center justify-end gap-1">
@@ -313,7 +328,9 @@ export default function PlacementsSection() {
                       </div>
                     </th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("highest_ctc")}
+                      aria-label="Sort by highest package"
                       className="py-2.5 px-3 sm:px-4 cursor-pointer hover:bg-slate-100 transition-colors text-right"
                     >
                       <div className="flex items-center justify-end gap-1">

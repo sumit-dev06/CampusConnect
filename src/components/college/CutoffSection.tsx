@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import {
   SlidersHorizontal,
@@ -10,26 +10,18 @@ import {
   ExternalLink,
   ChevronDown,
   ChevronUp,
+  Loader2,
 } from "lucide-react";
-import cutoff2026 from "@/data/college/cutoff-2026.json";
-import cutoff2025 from "@/data/college/cutoff-2025.json";
-import cutoff2024 from "@/data/college/cutoff-2024.json";
 
-type CutoffTuple = string[]; // [quota, branch, open, close, program]
+export type CutoffTuple = string[]; // [quota, branch, open, close, program]
 
-interface CutoffDataset {
+export interface CutoffDataset {
   [category: string]: {
     [gender: string]: {
       [round: string]: CutoffTuple[];
     };
   };
 }
-
-const DATASETS: Record<string, CutoffDataset> = {
-  "2026": cutoff2026 as unknown as CutoffDataset,
-  "2025": cutoff2025 as unknown as CutoffDataset,
-  "2024": cutoff2024 as unknown as CutoffDataset,
-};
 
 const CATEGORIES = [
   { id: "General", label: "General" },
@@ -46,7 +38,11 @@ const CATEGORIES = [
 
 const INITIAL_LIMIT = 8;
 
-export default function CutoffSection() {
+interface CutoffSectionProps {
+  initialData?: CutoffDataset;
+}
+
+export default function CutoffSection({ initialData }: CutoffSectionProps) {
   const [year, setYear] = useState<"2026" | "2025" | "2024">("2026");
   const [category, setCategory] = useState<string>("General");
   const [gender, setGender] = useState<string>("All");
@@ -57,10 +53,70 @@ export default function CutoffSection() {
   const [sortField, setSortField] = useState<"branch" | "quota" | "open" | "close">("close");
   const [sortAsc, setSortAsc] = useState<boolean>(true);
   const [showAll, setShowAll] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const [datasetMap, setDatasetMap] = useState<Record<string, CutoffDataset | undefined>>(() => {
+    return initialData ? { "2026": initialData } : {};
+  });
+
+  // Quietly prefetch full 2026 dataset during idle time so non-general categories load instantly
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timer = setTimeout(() => {
+      if (!datasetMap["2026"] || Object.keys(datasetMap["2026"]).length <= 1) {
+        import("@/data/college/cutoff-2026.json").then((mod) => {
+          setDatasetMap((prev) => ({
+            ...prev,
+            "2026": mod.default as unknown as CutoffDataset,
+          }));
+        });
+      }
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [datasetMap]);
+
+  // Dynamically load historical year (2025/2024) or non-General categories on demand
+  useEffect(() => {
+    if (datasetMap[year]?.[category]) return;
+
+    let cancelled = false;
+    setIsLoading(true);
+
+    const loadData = async () => {
+      try {
+        let loaded: CutoffDataset;
+        if (year === "2026") {
+          const mod = await import("@/data/college/cutoff-2026.json");
+          loaded = mod.default as unknown as CutoffDataset;
+        } else if (year === "2025") {
+          const mod = await import("@/data/college/cutoff-2025.json");
+          loaded = mod.default as unknown as CutoffDataset;
+        } else {
+          const mod = await import("@/data/college/cutoff-2024.json");
+          loaded = mod.default as unknown as CutoffDataset;
+        }
+        if (!cancelled) {
+          setDatasetMap((prev) => ({ ...prev, [year]: loaded }));
+        }
+      } catch (err) {
+        console.error("Failed to load cutoff dataset:", err);
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [year, category, datasetMap]);
 
   const catData = useMemo(() => {
-    return DATASETS[year]?.[category] || {};
-  }, [year, category]);
+    return datasetMap[year]?.[category] || {};
+  }, [datasetMap, year, category]);
 
   const availableRounds = useMemo(() => {
     const roundsSet = new Set<string>();
@@ -160,23 +216,34 @@ export default function CutoffSection() {
         </div>
 
         {/* Year Pills */}
-        <div className="flex items-center p-1 bg-slate-100 rounded-xl w-fit self-start sm:self-auto">
-          {(["2026", "2025", "2024"] as const).map((yr) => (
-            <button
-              key={yr}
-              onClick={() => {
-                setYear(yr);
-                setShowAll(false);
-              }}
-              className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
-                year === yr
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              {yr}
-            </button>
-          ))}
+        <div className="flex items-center gap-1.5 self-start sm:self-auto">
+          {isLoading && (
+            <div className="flex items-center gap-1 text-[11px] text-accent font-medium px-2 py-0.5 rounded-md bg-accent-soft">
+              <Loader2 className="w-3 h-3 animate-spin" />
+              <span>Loading...</span>
+            </div>
+          )}
+          <div className="flex items-center p-1 bg-slate-100 rounded-xl w-fit" role="tablist" aria-label="Cutoff Year">
+            {(["2026", "2025", "2024"] as const).map((yr) => (
+              <button
+                key={yr}
+                role="tab"
+                aria-selected={year === yr}
+                aria-label={`Year ${yr} cutoff ranks`}
+                onClick={() => {
+                  setYear(yr);
+                  setShowAll(false);
+                }}
+                className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
+                  year === yr
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-500 hover:text-slate-900"
+                }`}
+              >
+                {yr}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -194,6 +261,7 @@ export default function CutoffSection() {
           <div className="sm:hidden">
             <select
               value={category}
+              aria-label="Filter cutoff by reservation category"
               onChange={(e) => {
                 setCategory(e.target.value);
                 setShowAll(false);
@@ -209,10 +277,13 @@ export default function CutoffSection() {
           </div>
 
           {/* Desktop Pills */}
-          <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+          <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto hide-scrollbar pb-0.5" role="tablist" aria-label="Category tabs">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat.id}
+                role="tab"
+                aria-selected={category === cat.id}
+                aria-label={`Select ${cat.label} category`}
                 onClick={() => {
                   setCategory(cat.id);
                   setShowAll(false);
@@ -234,10 +305,13 @@ export default function CutoffSection() {
           <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
             Round
           </span>
-          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar pb-0.5">
+          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar pb-0.5" role="tablist" aria-label="Counselling rounds">
             {availableRounds.map((r) => (
               <button
                 key={r}
+                role="tab"
+                aria-selected={activeRound === r}
+                aria-label={`Select ${r}`}
                 onClick={() => {
                   setRound(r);
                   setShowAll(false);
@@ -257,9 +331,11 @@ export default function CutoffSection() {
         {/* Compact Filters Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-2 border-t border-slate-100">
           <div>
-            <label className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Quota</label>
+            <label htmlFor="cutoff-quota" className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Quota</label>
             <select
+              id="cutoff-quota"
               value={quotaFilter}
+              aria-label="Filter cutoff by quota"
               onChange={(e) => {
                 setQuotaFilter(e.target.value);
                 setShowAll(false);
@@ -274,9 +350,11 @@ export default function CutoffSection() {
           </div>
 
           <div>
-            <label className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Gender</label>
+            <label htmlFor="cutoff-gender" className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Gender</label>
             <select
+              id="cutoff-gender"
               value={gender}
+              aria-label="Filter cutoff by gender"
               onChange={(e) => {
                 setGender(e.target.value);
                 setShowAll(false);
@@ -290,9 +368,11 @@ export default function CutoffSection() {
           </div>
 
           <div>
-            <label className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Course</label>
+            <label htmlFor="cutoff-course" className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Course</label>
             <select
+              id="cutoff-course"
               value={programFilter}
+              aria-label="Filter cutoff by degree course"
               onChange={(e) => {
                 setProgramFilter(e.target.value);
                 setShowAll(false);
@@ -307,12 +387,14 @@ export default function CutoffSection() {
           </div>
 
           <div className="col-span-2 lg:col-span-1">
-            <label className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Filter Branch</label>
+            <label htmlFor="cutoff-search" className="text-[10px] font-semibold text-slate-500 mb-0.5 block">Filter Branch</label>
             <div className="relative">
               <Search className="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
+                id="cutoff-search"
                 type="text"
                 placeholder="e.g. CSE, Civil..."
+                aria-label="Filter branches by keyword"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -417,7 +499,9 @@ export default function CutoffSection() {
                 <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
                   <tr>
                     <th
+                      scope="col"
                       onClick={() => handleSort("quota")}
+                      aria-label="Sort by quota"
                       className="py-2.5 px-3 sm:px-4 cursor-pointer hover:bg-slate-100 transition-colors w-20"
                     >
                       <div className="flex items-center gap-1">
@@ -426,7 +510,9 @@ export default function CutoffSection() {
                       </div>
                     </th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("branch")}
+                      aria-label="Sort by branch"
                       className="py-2.5 px-3 sm:px-4 cursor-pointer hover:bg-slate-100 transition-colors"
                     >
                       <div className="flex items-center gap-1">
@@ -434,9 +520,11 @@ export default function CutoffSection() {
                         <ArrowUpDown className="w-3 h-3 text-slate-400" />
                       </div>
                     </th>
-                    <th className="py-2.5 px-3 text-slate-500">Gender</th>
+                    <th scope="col" className="py-2.5 px-3 text-slate-500">Gender</th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("open")}
+                      aria-label="Sort by opening rank"
                       className="py-2.5 px-3 cursor-pointer hover:bg-slate-100 transition-colors text-right w-28"
                     >
                       <div className="flex items-center justify-end gap-1">
@@ -445,7 +533,9 @@ export default function CutoffSection() {
                       </div>
                     </th>
                     <th
+                      scope="col"
                       onClick={() => handleSort("close")}
+                      aria-label="Sort by closing rank"
                       className="py-2.5 px-3 sm:px-4 cursor-pointer hover:bg-slate-100 transition-colors text-right w-28"
                     >
                       <div className="flex items-center justify-end gap-1">

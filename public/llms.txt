@@ -1,25 +1,14 @@
-# CampusConnect NITH
+# CampusConnect - NIT Hamirpur
 
-> A digital platform built exclusively for students of the National Institute of Technology, Hamirpur (NIT Hamirpur or NITH).
+> CampusConnect is the unified student portal and public information hub for National Institute of Technology Hamirpur (NIT Hamirpur), Himachal Pradesh, India.
 
-## About
-CampusConnect is an unofficial student-run platform offering a marketplace, results portal, and a developer-focused tech corner.
+## Core Pages
 
-## Key Features
-- **NITH Results & Target CG Calculator**: Search by roll number for instant semester results, SGPI, and CGPI. Cached for fast access.
-- **Marketplace & Lost and Found**: A free platform for students to buy/sell unused items or report lost items.
-- **Tech Corner**: A community forum for discussing coding, GSoC, building projects, and finding collaborators.
+- [/college](https://nith-campusconnect.pages.dev/college): Complete NIT Hamirpur admission guide featuring JoSAA & CSAB cutoff closing ranks (2026, 2025, 2024), branch-wise placement packages (highest, average, median CTC), fee structure, seat matrix, NIRF rankings, and campus connectivity.
+- [/results](https://nith-campusconnect.pages.dev/results): Student academic semester results lookup, SGPI/CGPI calculator, grade breakdown, and roll direct explorer for NITH students.
+- [/cutoff](https://nith-campusconnect.pages.dev/cutoff): Comprehensive JEE Main cutoff closing ranks reference for B.Tech, Dual Degree, and B.Arch programs at NIT Hamirpur.
+- [/explore](https://nith-campusconnect.pages.dev/explore): Directory of student clubs, technical societies, and cultural organizations at NIT Hamirpur.
 
-## Access Policy
-The platform is accessible exclusively to students of NIT Hamirpur using their official institute Google account (`@nith.ac.in` / `@am.nith.ac.in`).
+## Optional
 
-## Useful Links
-- [CampusConnect Homepage](https://nith-campusconnect.pages.dev/)
-- [NIT Hamirpur Results Portal](https://nith-campusconnect.pages.dev/results)
-- [Explore Clubs & Societies](https://nith-campusconnect.pages.dev/explore)
-- [NIT Hamirpur Cut-off Guide](https://nith-campusconnect.pages.dev/cutoff)
-- [Official NIT Hamirpur Website](https://nith.ac.in)
-
-## Contact
-Email: contact@campusconnect.in
-Website: [https://nith-campusconnect.pages.dev](https://nith-campusconnect.pages.dev)
+- [/privacy](https://nith-campusconnect.pages.dev/privacy): Privacy policy, terms, and student data governance principles.

@@ -65,10 +65,13 @@ export default function SeatMatrixSection() {
       <div className="card rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs">
         {/* Controls */}
         <div className="p-2.5 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+          <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar" role="tablist" aria-label="Seat matrix program filters">
             {["All", "B.Tech", "Dual Degree", "B.Arch"].map((p) => (
               <button
                 key={p}
+                role="tab"
+                aria-selected={programFilter === p}
+                aria-label={`Filter seats by ${p === "All" ? "all programs" : p}`}
                 onClick={() => {
                   setProgramFilter(p);
                   setShowAll(false);
@@ -89,6 +92,7 @@ export default function SeatMatrixSection() {
             <input
               type="text"
               placeholder="Search branch..."
+              aria-label="Search seat matrix by branch"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -136,10 +140,10 @@ export default function SeatMatrixSection() {
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600 uppercase tracking-wider">
               <tr>
-                <th className="py-2.5 px-3 sm:px-4">Branch & Program</th>
-                <th className="py-2.5 px-3 text-center">Home State (HS)</th>
-                <th className="py-2.5 px-3 text-center">Other State (OS)</th>
-                <th className="py-2.5 px-3 sm:px-4 text-right">Total Intake</th>
+                <th scope="col" className="py-2.5 px-3 sm:px-4">Branch & Program</th>
+                <th scope="col" className="py-2.5 px-3 text-center">Home State (HS)</th>
+                <th scope="col" className="py-2.5 px-3 text-center">Other State (OS)</th>
+                <th scope="col" className="py-2.5 px-3 sm:px-4 text-right">Total Intake</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-medium text-slate-700">

@@ -29,15 +29,22 @@ export default function CollegeNav() {
   const [activeSection, setActiveSection] = useState("cutoff");
 
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const scrollPos = window.scrollY + 140;
-      for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
-        const item = NAV_ITEMS[i];
-        const el = document.getElementById(item.id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(item.id);
-          break;
-        }
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrollPos = window.scrollY + 140;
+          for (let i = NAV_ITEMS.length - 1; i >= 0; i--) {
+            const item = NAV_ITEMS[i];
+            const el = document.getElementById(item.id);
+            if (el && el.offsetTop <= scrollPos) {
+              setActiveSection(item.id);
+              break;
+            }
+          }
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
@@ -55,7 +62,7 @@ export default function CollegeNav() {
   };
 
   return (
-    <nav className="sticky top-16 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
+    <nav aria-label="College page sections" className="sticky top-16 z-40 bg-white/95 border-b border-slate-200/80 shadow-2xs">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto py-2 hide-scrollbar">
           {NAV_ITEMS.map((item) => {
@@ -65,6 +72,8 @@ export default function CollegeNav() {
               <button
                 key={item.id}
                 onClick={() => scrollTo(item.id)}
+                aria-label={`Jump to ${item.label} section`}
+                aria-current={isActive ? "true" : undefined}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl whitespace-nowrap transition-all shrink-0 ${
                   isActive
                     ? "bg-slate-900 text-white shadow-xs"
