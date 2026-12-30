@@ -200,9 +200,9 @@ Google-indexed visits were 404ing on routes deleted in earlier rebuilds (`/campu
 
 ## Phase 20 — Leaderboard filter persistence (bad-UX fix) ✅
 
-- [x] **Filters survive result clicks + back navigation**: batch/branch/sort are saved to `sessionStorage` (`cc-leader-*`) on every change and restored on mount (validated against the allowed option lists; private-mode failures fall back to defaults). `/results` and `/results/[roll]` mount separate `Results` instances, so previously the filter reset to 25/CSE on every navigation. Now the same filter greets the user when they go back.
+- [x] **Filters survive result clicks + back navigation**: batch/branch/sort are saved to `sessionStorage` (`cc-leader-*`) on every change and restored on mount (validated against the allowed option lists; private-mode failures fall back to defaults). `/results` and `/results/[roll]` mount separate `Results` instances, so previously the filter reset to the default batch/CSE on every navigation. Now the same filter greets the user when they go back.
 - [x] **Filter changes no longer wipe the open result card** (removed `setResult(null)` from the three filter dropdowns) — changing the directory filter on a `/results/[roll]` page used to blank the result you came to see.
-- [x] **Reset button**: a ghost "Reset" button (lucide `RotateCcw`) appears next to the Sort dropdown whenever filters differ from defaults (25/CSE/Rank), restoring defaults in one tap.
+- [x] **Reset button**: a ghost "Reset" button (lucide `RotateCcw`) appears next to the Sort dropdown whenever filters differ from defaults (26/CSE/Rank), restoring defaults in one tap.
 - [x] Zero-risk shape: client state only in `src/components/Results.tsx` — no DB/RLS/API/middleware/SEO/metadata changes, no new dependencies, no extra queries (leaderboard fetch gated until stored filters are restored, so still exactly one fetch per filter state). Lint clean for the touched file, `npm run build` passes with the route map identical (`/results` static, `/results/[roll]` dynamic).
 
 ## Phase 21 — Results update readiness (2026 batch + semester update mode) ✅

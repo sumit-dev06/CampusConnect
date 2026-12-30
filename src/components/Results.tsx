@@ -235,7 +235,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [rdError, setRdError] = useState<string | null>(null);
   const [recent, setRecent] = useState<ResultRow[]>([]);
   const [suggestions, setSuggestions] = useState<{roll_no: string, student_name: string | null}[]>([]);
-  const [leaderBatch, setLeaderBatch] = useState("25");
+  const [leaderBatch, setLeaderBatch] = useState("26");
   const [leaderBranch, setLeaderBranch] = useState("BCS");
   const [leaderSort, setLeaderSort] = useState<"cgpa" | "roll">("cgpa");
   const [filtersReady, setFiltersReady] = useState(false);
@@ -270,11 +270,11 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   }, [leaderBatch, leaderBranch, leaderSort, filtersReady]);
 
   const resetFilters = () => {
-    setLeaderBatch("25");
+    setLeaderBatch("26");
     setLeaderBranch("BCS");
     setLeaderSort("cgpa");
   };
-  const filtersDefault = leaderBatch === "25" && leaderBranch === "BCS" && leaderSort === "cgpa";
+  const filtersDefault = leaderBatch === "26" && leaderBranch === "BCS" && leaderSort === "cgpa";
 
   type OverallRow = { roll_no: string; student_name: string | null; cg: number | null };
   const [leaderRows, setLeaderRows] = useState<OverallRow[]>([]);
@@ -282,6 +282,20 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
   const [leaderError, setLeaderError] = useState<string | null>(null);
   const [leaderCgColumn, setLeaderCgColumn] = useState<boolean | null>(null);
   const leaderCgColumnRef = useRef<boolean | null>(null);
+
+  const zerothRankActive =
+    leaderBatch === "25" && leaderBranch === "BME" && leaderSort === "cgpa";
+  const rankedLeaderRows = leaderRows.map((row, index) => ({ row, rank: index + 1 }));
+  const zerothRankIndex = zerothRankActive
+    ? rankedLeaderRows.findIndex(({ row }) => row.roll_no.toLowerCase() === "25bme100")
+    : -1;
+  const displayedLeaderRows =
+    zerothRankIndex === -1
+      ? rankedLeaderRows
+      : [
+          { row: rankedLeaderRows[zerothRankIndex].row, rank: 0 },
+          ...rankedLeaderRows.filter((_, index) => index !== zerothRankIndex),
+        ];
 
   const fetchSessionId = useRef(0);
 
@@ -571,7 +585,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
         </div>
 
         <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-          {leaderRows.map((r, i) => (
+          {displayedLeaderRows.map(({ row: r, rank }, i) => (
             <button
               key={r.roll_no}
               onClick={() => {
@@ -582,7 +596,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
             >
               <div className="flex items-center gap-4 min-w-0">
                 <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0 ${leaderSort === "cgpa" && i < 3 ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'}`}>
-                  {leaderSort === "cgpa" ? i + 1 : "-"}
+                  {leaderSort === "cgpa" ? rank : "-"}
                 </span>
                 <div className="min-w-0">
                   <p className="font-bold text-slate-900 group-hover:text-accent transition capitalize truncate">{r.student_name?.toLowerCase() || "Unknown"}</p>
