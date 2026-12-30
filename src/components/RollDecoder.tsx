@@ -8,7 +8,6 @@ import GmailLink from "./GmailLink";
 const DUAL_DEGREE = new Set(["DEC", "DCS"]);
 
 type RdRow = {
-  yearLabel: string;
   roll: string;
   isFinal: boolean;
   name: string | null;
@@ -42,9 +41,7 @@ export default function RollDecoder({
     const made: RdRow[] = [];
     for (let k = 1; k <= totalYears; k++) {
       const yearPrefix = String(batch - (k - 1)).padStart(2, "0");
-      const ordinal = k === 1 ? "1st" : k === 2 ? "2nd" : k === 3 ? "3rd" : "Final";
       made.push({
-        yearLabel: k === totalYears ? `Final year (${k}th)` : `${ordinal} year`,
         roll: `${yearPrefix}${branch}${num}`,
         isFinal: k === totalYears,
         name: null,
@@ -124,7 +121,7 @@ export default function RollDecoder({
                   type="button"
                   disabled={!clickable}
                   onClick={() => clickable && onSelect(r.roll)}
-                  className={`flex-1 min-w-0 flex items-center gap-3 p-4 text-left ${
+                  className={`flex-1 min-w-0 flex items-center gap-2 px-2.5 py-3 text-left sm:gap-3 sm:p-4 ${
                     clickable ? "cursor-pointer" : "cursor-default"
                   }`}
                 >
@@ -135,19 +132,18 @@ export default function RollDecoder({
                   >
                     <User className="w-4 h-4" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-mono font-bold text-slate-900 tracking-wide text-sm">
+                  <span className="min-w-0 flex-1 flex items-center gap-2 sm:gap-3">
+                    <span className="shrink-0 font-mono font-bold text-slate-900 tracking-wide text-sm whitespace-nowrap">
                       {r.roll}
                     </span>
-                    <span className="block text-xs font-semibold text-slate-400">{r.yearLabel}</span>
-                  </span>
-                  <span className="text-sm font-bold text-slate-700 truncate">
-                    {r.loaded
-                      ? r.name ?? "Not on portal"
-                      : "Loading..."}
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-slate-700 sm:text-sm">
+                      {r.loaded
+                        ? r.name ?? "Not on portal"
+                        : "Loading..."}
+                    </span>
                   </span>
                 </button>
-                <div className="flex items-center pl-3 pr-4 border-l border-slate-100">
+                <div className="flex items-center pl-1.5 pr-1.5 border-l border-slate-100 sm:pl-3 sm:pr-4">
                   <GmailLink rollNo={r.roll} />
                 </div>
               </div>
