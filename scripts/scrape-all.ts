@@ -1,21 +1,24 @@
 /**
- * Bulk results scraper — enumerates every NITH roll number (2020–2025)
- * across all branch codes and stores results in Supabase.
+ * Bulk NITH results scraper.
  *
- * Usage:
- *   npm run scrape:all            # discover sections, scrape everything, resume-aware
- *   MAX_ROLL=80 npm run scrape:all  # only enumerate 001..080 per branch
- *   DELAY_MS=300 npm run scrape:all # politeness delay between requests
- *   ONLY_YEARS=25,24,23,22 npm run scrape:all  # restrict to specific year prefixes
- *   FORCE=1 npm run scrape:all    # re-scrape rolls already in the DB (upsert updates them)
- *   ONLY_MISSES=scripts/scrape-misses.log npm run scrape:all  # retry only listed rolls
- *   MISSES_FILE=path npm run scrape:all       # where unfetchable rolls are recorded
+ * Full crawl:
+ *   npm run scrape:all
+ *   MAX_ROLL=80 DELAY_MS=300 npm run scrape:all
+ *   ONLY_YEARS=26,25 npm run scrape:all
+ *   FORCE=1 npm run scrape:all
+ *   ONLY_MISSES=scripts/scrape-misses.log npm run scrape:all
+ *
+ * Semester update (active batches only, fast):
+ *   npm run scrape:update
+ *   ONLY_YEARS=26 npm run scrape:update
+ *   FORCE=1 npm run scrape:update
+ *   UPDATE_SINCE=2026-12-13T00:00:00.000Z npm run scrape:update
+ *   UPDATE_BTECH_YEARS=26,25,24,23 UPDATE_DUAL_YEARS=26,25,24,23,22 npm run scrape:update
+ *   BTECH_GRADUATED_YEARS= FORCE=1 ONLY_YEARS=22 npm run scrape:all
  *
  * Unfetchable rolls are written to MISSES_FILE (default scripts/scrape-misses.log):
- *   NF <roll>  — portal has no result for this roll
- *   ERR <roll> — request/parse/upsert failed
- * Rerun with ONLY_MISSES=<file> to retry exactly those rolls; found ones drop
- * off the file, so it always reflects what is still unresolved.
+ *   NF <roll>  no result on the portal
+ *   ERR <roll> request/parse/upsert failed
  */
 
 import { createClient } from "@supabase/supabase-js";
@@ -39,25 +42,54 @@ function loadEnv() {
   }
 }
 
+function parseList(value: string | undefined, fallback: string[]): string[] {
+  if (value === undefined) return fallback;
+  if (!value.trim()) return [];
+  return value.split(",").map((v) => v.trim()).filter(Boolean);
+}
+
 loadEnv();
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const KEY = process.env.SUPABASE_SECRET_KEY;
 
 if (!URL || !KEY) {
-  console.error("❌ Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY in .env");
+  console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY in .env");
   process.exit(1);
 }
 
+const UPDATE = process.env.UPDATE === "1";
+const FORCE = process.env.FORCE === "1";
 const MAX_ROLL_CEIL = parseInt(process.env.MAX_ROLL || "250", 10);
-const DELAY_MS = parseInt(process.env.DELAY_MS || "200", 10);
+const DELAY_MS = parseInt(process.env.DELAY_MS || (UPDATE ? "120" : "200"), 10);
+const CONCURRENCY = Math.max(1, parseInt(process.env.CONCURRENCY || (UPDATE ? "4" : "2"), 10));
 const STOP_AFTER = parseInt(process.env.STOP_AFTER || "15", 10);
 const ONLY_YEARS = process.env.ONLY_YEARS
-  ? process.env.ONLY_YEARS.split(",").map((y) => y.trim())
+  ? process.env.ONLY_YEARS.split(",").map((y) => y.trim()).filter(Boolean)
   : null;
-const FORCE = process.env.FORCE === "1";
 const MISSES_FILE = process.env.MISSES_FILE || "scripts/scrape-misses.log";
 const ONLY_MISSES_FILE = process.env.ONLY_MISSES;
+
+const now = new Date();
+const academicYear = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+const startOfToday = new Date(now);
+startOfToday.setHours(0, 0, 0, 0);
+const defaultBtechYears = [0, 1, 2, 3].map((offset) =>
+  String((academicYear - offset) % 100).padStart(2, "0")
+);
+const defaultDualYears = [0, 1, 2, 3, 4].map((offset) =>
+  String((academicYear - offset) % 100).padStart(2, "0")
+);
+
+const UPDATE_BTECH_YEARS = parseList(process.env.UPDATE_BTECH_YEARS, defaultBtechYears);
+const UPDATE_DUAL_YEARS = parseList(process.env.UPDATE_DUAL_YEARS, defaultDualYears);
+const BTECH_GRADUATED_YEARS = parseList(process.env.BTECH_GRADUATED_YEARS, ["20", "21", "22"]);
+const TARGET_YEARS = ONLY_YEARS ?? (UPDATE
+  ? [...new Set([...UPDATE_BTECH_YEARS, ...UPDATE_DUAL_YEARS])]
+  : YEARS);
+const UPDATE_SINCE = UPDATE && !FORCE
+  ? process.env.UPDATE_SINCE || startOfToday.toISOString()
+  : null;
 
 const supabase = createClient(URL, KEY);
 
@@ -72,7 +104,39 @@ const failedRolls: string[] = [];
 
 type Outcome = "found" | "missing" | "error";
 
+let activeRequests = 0;
+const requestWaiters: Array<() => void> = [];
+
+async function acquire() {
+  while (activeRequests >= CONCURRENCY) {
+    await new Promise<void>((resolve) => requestWaiters.push(resolve));
+  }
+  activeRequests++;
+}
+
+function release() {
+  activeRequests--;
+  const next = requestWaiters.shift();
+  if (next) next();
+}
+
+const startedAt = Date.now();
+let lastLog = Date.now();
+
+function maybeLog(roll: string) {
+  if (Date.now() - lastLog < 15000) return;
+  const seconds = Math.max(1, (Date.now() - startedAt) / 1000);
+  const rate = (processed / seconds).toFixed(1);
+  console.log(
+    `   checked: ${processed} · saved: ${saved} · not found: ${notFound} · errors: ${errors} · ${rate} rolls/s · now on ${roll}`
+  );
+  persistMisses(UPDATE ? "update-progress" : "crawl-progress");
+  lastLog = Date.now();
+}
+
 async function fetchAndStore(section: Section, roll: string): Promise<Outcome> {
+  await acquire();
+  let outcome: Outcome = "error";
   try {
     const parsed = await scrapeRoll(section, roll);
     processed++;
@@ -89,24 +153,31 @@ async function fetchAndStore(section: Section, roll: string): Promise<Outcome> {
       if (error) {
         errors++;
         failedRolls.push(roll);
-        return "error";
+        outcome = "error";
+      } else {
+        saved++;
+        outcome = "found";
       }
-      saved++;
-      return "found";
+    } else {
+      notFound++;
+      missingRolls.push(roll);
+      outcome = "missing";
     }
-    notFound++;
-    missingRolls.push(roll);
-    return "missing";
   } catch {
     errors++;
     failedRolls.push(roll);
-    return "error";
+    outcome = "error";
+  } finally {
+    await sleep(DELAY_MS);
+    release();
   }
+  maybeLog(roll);
+  return outcome;
 }
 
 function persistMisses(mode: string) {
   const lines = [
-    `=== run ${new Date().toISOString()} mode=${mode} years=${(ONLY_YEARS ?? YEARS).join(",")} force=${FORCE} ===`,
+    `=== run ${new Date().toISOString()} mode=${mode} years=${TARGET_YEARS.join(",")} force=${FORCE} concurrency=${CONCURRENCY} ===`,
     ...missingRolls.map((r) => `NF ${r}`),
     ...failedRolls.map((r) => `ERR ${r}`),
   ];
@@ -126,20 +197,116 @@ function loadMisses(path: string): string[] {
   return [...rolls];
 }
 
-async function getScrapedSet(): Promise<Set<string>> {
-  const set = new Set<string>();
+async function loadMaxRolls(): Promise<Map<string, number>> {
+  const max = new Map<string, number>();
   let from = 0;
   for (;;) {
     const { data, error } = await supabase
       .from("results")
       .select("roll_no")
+      .order("roll_no", { ascending: true })
       .range(from, from + 999);
     if (error || !data) break;
-    data.forEach((r) => set.add(r.roll_no));
+    for (const row of data) {
+      const match = row.roll_no.match(/^(\d{2}[a-z]{3})(\d+)$/);
+      if (!match) continue;
+      const key = match[1].toLowerCase();
+      const num = parseInt(match[2], 10);
+      if (num > (max.get(key) ?? 0)) max.set(key, num);
+    }
+    if (data.length < 1000) break;
+    from += 1000;
+  }
+  return max;
+}
+
+async function loadRollSet(since?: string): Promise<Set<string>> {
+  const set = new Set<string>();
+  let from = 0;
+  for (;;) {
+    let query = supabase.from("results").select("roll_no").order("roll_no", { ascending: true });
+    if (since) query = query.gte("fetched_at", since);
+    const { data, error } = await query.range(from, from + 999);
+    if (error || !data) break;
+    data.forEach((r) => set.add(r.roll_no.toLowerCase()));
     if (data.length < 1000) break;
     from += 1000;
   }
   return set;
+}
+
+function codesForSection(section: Section): string[] {
+  const year = section.prefix.slice(0, 2);
+  const wantBtech = UPDATE
+    ? UPDATE_BTECH_YEARS.includes(year)
+    : !BTECH_GRADUATED_YEARS.includes(year);
+  const wantDual = UPDATE ? UPDATE_DUAL_YEARS.includes(year) : true;
+
+  if (section.program === "dual") {
+    if (Number(year) >= 23) return [];
+    return wantDual ? BRANCH_CODES.filter((c) => c.startsWith("D")) : [];
+  }
+
+  const codes: string[] = [];
+  if (wantBtech) codes.push(...BRANCH_CODES.filter((c) => c.startsWith("B")));
+  if (wantDual && Number(year) >= 23) {
+    codes.push(...BRANCH_CODES.filter((c) => c.startsWith("D")));
+  }
+  return codes;
+}
+
+async function runCode(
+  section: Section,
+  code: string,
+  done: Set<string>,
+  refreshedSince: Set<string> | null,
+  claimed: Set<string>,
+  maxByCode: Map<string, number>
+) {
+  const ceiling = code.startsWith("D") ? Math.min(40, MAX_ROLL_CEIL) : MAX_ROLL_CEIL;
+  const knownMax = maxByCode.get(`${section.prefix}${code}`.toLowerCase()) ?? 0;
+  const buffer = section.prefix.slice(0, 2) === "26" ? 2 : 0;
+  const localMax = knownMax > 0 ? Math.min(ceiling, knownMax + buffer) : ceiling;
+  let misses = 0;
+  let lastRoll = "";
+
+  for (let start = 1; start <= localMax; start += STOP_AFTER) {
+    const end = Math.min(start + STOP_AFTER, localMax + 1);
+    const rolls: string[] = [];
+
+    for (let n = start; n < end; n++) {
+      const roll = `${section.prefix}${code}${String(n).padStart(3, "0")}`;
+      const key = roll.toLowerCase();
+      if (claimed.has(key)) {
+        misses = 0;
+        continue;
+      }
+      claimed.add(key);
+      if (refreshedSince?.has(key)) {
+        misses = 0;
+        continue;
+      }
+      if (!UPDATE && !FORCE && done.has(key)) {
+        misses = 0;
+        continue;
+      }
+      rolls.push(roll);
+    }
+
+    if (rolls.length === 0) continue;
+
+    const outcomes = await Promise.all(rolls.map((roll) => fetchAndStore(section, roll)));
+    for (let i = 0; i < outcomes.length; i++) {
+      lastRoll = rolls[i];
+      misses = outcomes[i] === "missing" ? misses + 1 : 0;
+      if (misses >= STOP_AFTER) break;
+    }
+
+    if (misses >= STOP_AFTER) {
+      console.log(`   ${section.prefix}${code}: stopped at ${lastRoll} (${STOP_AFTER} consecutive misses)`);
+      break;
+    }
+  }
 }
 
 async function retryMisses() {
@@ -147,31 +314,30 @@ async function retryMisses() {
   const rolls = loadMisses(ONLY_MISSES_FILE!);
   console.log(`   ${rolls.length} rolls to re-check\n`);
 
-  for (let i = 0; i < rolls.length; i++) {
-    const roll = rolls[i];
-    const section = detectSectionForRoll(roll);
-    if (!section) continue;
+  let cursor = 0;
+  let completed = 0;
+  const workerCount = Math.min(CONCURRENCY, rolls.length);
+  await Promise.all(
+    Array.from({ length: workerCount }, () => (async () => {
+      for (;;) {
+        const i = cursor++;
+        if (i >= rolls.length) return;
+        const roll = rolls[i];
+        const section = detectSectionForRoll(roll);
+        if (!section) continue;
 
-    let outcome = await fetchAndStore(section, roll);
-    // Older dual-degree years live under dualdegree{YY}; newer ones sit in scheme{YY}.
-    if (outcome !== "found" && roll.slice(2).startsWith("D")) {
-      const yy = roll.slice(0, 2);
-      const alt: Section = {
-        prefix: yy,
-        program: "dual",
-        url: `http://results.nith.ac.in/dualdegree${yy}/studentresult`,
-      };
-      outcome = await fetchAndStore(alt, roll);
-    }
+        await fetchAndStore(section, roll);
+        completed++;
 
-    if ((i + 1) % 25 === 0) {
-      console.log(
-        `   retried: ${i + 1}/${rolls.length} · saved: ${saved} · still missing: ${notFound} · errors: ${errors}`
-      );
-      persistMisses("retry");
-    }
-    await sleep(DELAY_MS);
-  }
+        if (completed % 25 === 0) {
+          console.log(
+            `   retried: ${completed}/${rolls.length} · saved: ${saved} · still missing: ${notFound} · errors: ${errors}`
+          );
+          persistMisses("retry");
+        }
+      }
+    })())
+  );
 
   persistMisses("retry-final");
   console.log(`\nDone. saved: ${saved} · still missing: ${notFound} · errors: ${errors}`);
@@ -184,80 +350,77 @@ async function main() {
     return;
   }
 
-  console.log(`Targets: ${BRANCH_CODES.join(", ")} · years ${(ONLY_YEARS ?? YEARS).join(", ")} · rolls 001-${MAX_ROLL_CEIL} with early stop (${STOP_AFTER} consecutive misses)`);
+  console.log(
+    UPDATE
+      ? `UPDATE mode · academic ${academicYear} · B.Tech ${UPDATE_BTECH_YEARS.map((y) => `20${y}`).join(", ")} · Dual ${UPDATE_DUAL_YEARS.map((y) => `20${y}`).join(", ")} · concurrency ${CONCURRENCY}`
+      : `FULL mode · years ${TARGET_YEARS.map((y) => `20${y}`).join(", ")} · concurrency ${CONCURRENCY}`
+  );
+  if (UPDATE && !FORCE && UPDATE_SINCE) {
+    console.log(`   rolls refreshed since ${UPDATE_SINCE} will be skipped (FORCE=1 to ignore)`);
+  }
   console.log("Discovering sections from results.nith.ac.in...\n");
 
   const sections = await discoverSections();
-  const years = ONLY_YEARS ?? YEARS;
-  const target = sections.filter((s) => {
-    if (s.program !== "btech" && s.program !== "dual") return false;
-    return years.includes(s.prefix.slice(0, 2));
-  });
+  const yearsSet = new Set(TARGET_YEARS);
+  const target = sections
+    .filter((s) => {
+      if (s.program !== "btech" && s.program !== "dual") return false;
+      return yearsSet.has(s.prefix.slice(0, 2));
+    })
+    .sort(
+      (a, b) =>
+        Number(b.prefix.slice(0, 2)) - Number(a.prefix.slice(0, 2)) ||
+        (a.program === b.program ? 0 : a.program === "btech" ? -1 : 1)
+    );
 
   if (target.length === 0) {
-    console.error("No matching sections discovered. Portal may be down.");
+    console.error(`No matching sections discovered for ${TARGET_YEARS.map((y) => `20${y}`).join(", ")}.`);
+    console.error("The portal may not have published these results yet. Run `npm run results:check`.");
     process.exit(1);
   }
 
-  for (const s of target) {
-    console.log(`   ${s.program === "dual" ? "Dual Degree" : "B.Tech"} ${s.prefix}* → ${s.url}`);
+  const foundYears = new Set(target.map((s) => s.prefix.slice(0, 2)));
+  for (const year of TARGET_YEARS) {
+    if (!foundYears.has(year)) console.log(`   No portal section for 20${year} yet.`);
+  }
+
+  for (const section of target) {
+    const codes = codesForSection(section);
+    if (codes.length === 0) continue;
+    console.log(`   20${section.prefix.slice(0, 2)} ${section.program === "dual" ? "Dual" : "B.Tech"} ${codes.join(", ")} → ${section.url}`);
   }
 
   let done = new Set<string>();
-  if (FORCE) {
-    console.log("\nFORCE mode: re-scraping every roll; existing rows are updated via upsert.\n");
-  } else {
+  let refreshedSince: Set<string> | null = null;
+  const maxByCode = UPDATE ? await loadMaxRolls() : new Map<string, number>();
+
+  if (UPDATE && !FORCE && UPDATE_SINCE) {
+    console.log("\nLoading rolls already refreshed in this update window...");
+    refreshedSince = await loadRollSet(UPDATE_SINCE);
+    console.log(`   ${refreshedSince.size} recently refreshed rolls will be skipped\n`);
+  } else if (!UPDATE && !FORCE) {
     console.log("\nLoading already-scraped rolls (resume support)...");
-    done = await getScrapedSet();
+    done = await loadRollSet();
     console.log(`   ${done.size} already in DB\n`);
+  } else {
+    console.log("\nFORCE mode: every targeted roll will be re-scraped and upserted.\n");
   }
 
-  let last = Date.now();
+  const claimed = new Set<string>();
+  console.log("");
 
   for (const section of target) {
-    // If it's a dual section, only try D codes. If it's btech (scheme), try BOTH B and D codes!
-    const codes = section.program === "dual" 
-      ? BRANCH_CODES.filter((c) => c.startsWith("D")) 
-      : BRANCH_CODES; // B.Tech section must check B codes AND D codes (since newer batches dumped dual into scheme)
-      
+    const codes = codesForSection(section);
     for (const code of codes) {
-      let misses = 0;
-      // Dual Degree courses have a max strength of ~40, B.Tech has ~150
-      const localMaxRoll = code.startsWith("D") ? 40 : MAX_ROLL_CEIL;
-      for (let n = 1; n <= localMaxRoll; n++) {
-        const roll = `${section.prefix}${code}${String(n).padStart(3, "0")}`;
-        if (!FORCE && done.has(roll.toLowerCase())) {
-          misses = 0;
-          continue;
-        }
-
-        const outcome = await fetchAndStore(section, roll);
-        misses = outcome === "found" ? 0 : misses + 1;
-
-        if (misses >= STOP_AFTER) {
-          console.log(`   ${section.prefix}${code}: stopped at roll ${roll} (${STOP_AFTER} consecutive misses)`);
-          break;
-        }
-
-        if (Date.now() - last > 30000) {
-          console.log(
-            `   checked: ${processed} · saved: ${saved} · not found: ${notFound} · errors: ${errors} · now on ${roll}`
-          );
-          persistMisses("enumerate");
-          last = Date.now();
-        }
-
-        await sleep(DELAY_MS);
-      }
+      await runCode(section, code, done, refreshedSince, claimed, maxByCode);
     }
   }
 
-  persistMisses("enumerate-final");
+  persistMisses(UPDATE ? "update-final" : "crawl-final");
   console.log(`\nDone. saved: ${saved} · not found: ${notFound} · errors: ${errors}`);
-  if (FORCE) {
-    console.log(`FORCE run complete — existing rows were refreshed via upsert.`);
-  } else {
-    console.log("Re-run any time — already-scraped rolls are skipped.");
+
+  if (UPDATE && saved === 0 && errors === 0) {
+    console.log("No results were saved. The portal may not have published this semester yet.");
   }
   console.log(`Unfetchable rolls saved to ${MISSES_FILE} (retry with ONLY_MISSES=${MISSES_FILE})`);
 }

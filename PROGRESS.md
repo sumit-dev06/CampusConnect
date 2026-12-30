@@ -179,7 +179,7 @@ Cloudflare Pages Functions got **error 11021 / "CPU limit was exceeded"** at ~50
 
 - [x] **`/campus` removed entirely**: `app/campus/page.tsx`, `CampusMirror.tsx`, `NewNoticeBanner.tsx`, `lib/nith-scraper.ts`, `scripts/scrape-campus.ts` deleted; `campus_notices` table + `campus-docs` bucket + policies dropped from `supabase/schema.sql`; `pdf-parse` dependency removed; landing/nav/footer/sidebar/sitemap/llms.txt/FAQ links cleaned up; landing bento now "Four tools, one campus".
 - [x] **No on-demand results scraping**: `Results.tsx` `loadRoll` no longer calls `POST /api/results/scrape` on cache miss — it shows "Result not available on the college website for this roll number." (same for RD rows). The endpoint still exists (rate-limited, unused by UI).
-- [x] **No 2026 batch in results**: leaderboard batch dropdown now stops at 2025.
+- [x] **No 2026 batch in results**: leaderboard batch dropdown stopped at 2025. (Superseded in Phase 21: 2026 support added.)
 - [x] **Leaderboard pages of 10**: `PAGE_SIZE` 100 → 10 rows per fetch (~1 KB/page, infinite scroll unchanged).
 - [x] Lint 0 errors, build passes (no `/campus` route, static pages unchanged).
 
@@ -205,6 +205,26 @@ Google-indexed visits were 404ing on routes deleted in earlier rebuilds (`/campu
 - [x] **Reset button**: a ghost "Reset" button (lucide `RotateCcw`) appears next to the Sort dropdown whenever filters differ from defaults (25/CSE/Rank), restoring defaults in one tap.
 - [x] Zero-risk shape: client state only in `src/components/Results.tsx` — no DB/RLS/API/middleware/SEO/metadata changes, no new dependencies, no extra queries (leaderboard fetch gated until stored filters are restored, so still exactly one fetch per filter state). Lint clean for the touched file, `npm run build` passes with the route map identical (`/results` static, `/results/[roll]` dynamic).
 
+## Phase 21 — Results update readiness (2026 batch + semester update mode) ✅
+
+- [x] **Supabase verified (2026-12-13)**: 5,487 `results` rows, batches 2020–2025 complete, admin key reads OK; portal has no `scheme26` yet.
+- [x] **2026 support**: `YEARS` includes 26; full crawl default skips B.Tech 20/21/22 (8 semesters done) but still scrapes 22 dual (`DCS`/`DEC`, 5-year program). `BTECH_GRADUATED_YEARS=` re-includes them for back-paper runs.
+- [x] **`npm run scrape:update`** (`UPDATE=1`): auto-detects the academic year (July–June); for 2026-27 targets B.Tech 26/25/24/23 + all active dual batches 26/25/24/23/22, skips rolls already refreshed today (same-day resume), `FORCE=1`/`UPDATE_SINCE` overrides.
+- [x] **Faster scraping**: CSRF token cached per section (one POST per roll instead of GET+POST), 4 update workers at 120 ms, token refresh + retry if a page is not a real result or no-result page; 22-and-older dual rolls now detected under `dualdegreeYY`.
+- [x] **`npm run results:check`**: Supabase row counts by batch, last fetch, live portal sections, next update target.
+- [x] **Runbook**: `scripts/RESULTS-UPDATE.md` for results day.
+- [x] **UI**: leaderboard batch dropdown includes 2026; search/RD already roll-generic.
+- [x] Typecheck + targeted lint pass.
+
+## Phase 22 — 2026 results refresh + result insights UI ✅
+
+- [x] **2026 batch live**: `scheme26` sections discovered and scraped; 926 `26*` rows in Supabase (including dual DCS/DEC). Leaderboard batch filter now includes 2026 and restores stored `26` filters.
+- [x] **Batch refresh (2026-12-30)**: all existing 2022–2026 rows refreshed except 7 portal-blocked 2023 rows (`23BCE006`, `23BPH012`, `23BPH022` return HTTP 500; `23BEE058`, `23BME014`, `23BME021`, `23BME055` return Result not Available RLL/UMC). 30 skipped `24BCH` rows and 3 `22` dual rows recovered via targeted retry and `scheme22`.
+- [x] **Scraper fixes**: cached CSRF tokens, 4s timeout with 3 attempts, parallel retry workers, max-roll caps to skip branch tails, errors no longer count toward branch stop; misses file reflects unresolved rolls only.
+- [x] **Result breakdown panel** (`ResultInsights.tsx`): Latest SGPI, Best SGPI, live per-branch batch rank, clickable SGPI-by-semester bars synced with semester accordions, best-semester highlight, and delta vs previous semester. Removed Average SGPI, Credits cleared, and Grade mix after design review.
+- [x] **Result card polish**: target-CG impossible copy starts with "Sorry, this is not achievable"; source/fetched line removed; RD result cards stay compact without duplicate breakdown/target calculator; mobile verified at 390px and 360px.
+- [x] Typecheck, lint, and production build pass.
+
 ## Remaining user actions
 
 1. ✅ Keys pasted — done
@@ -212,4 +232,4 @@ Google-indexed visits were 404ing on routes deleted in earlier rebuilds (`/campu
 3. ✅ **Google provider enabled** in Supabase → Authentication → Providers → Google
 4. ✅ **Redirect URLs registered** in Supabase → Authentication → URL Configuration: added `http://**` (glob wildcard — matches any host/port/path, so `localhost`, future LAN IPs like `10.119.149.70:3000`, and any dev port all work forever). Site URL stays `http://localhost:3000`. When deploying later, set Site URL to the real domain and replace with `https://<domain>/**`.
 5. ✅ `npm run dev` → test login, marketplace upload, results lookup — **done, working**
-6. ⏳ Full `npm run scrape:all` running now (6,410 pending rolls, ~1h) — done when count ≈ 6,600
+6. ✅ Results refresh complete for 2022–2026 `scheme` + dual batches (6,413 total rows); 7 stale 2023 rows remain portal-blocked (HTTP 500 / RLL-UMC).

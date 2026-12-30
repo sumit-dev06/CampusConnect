@@ -5,6 +5,7 @@ import { Search, AlertCircle, ChevronDown, Target, RotateCcw } from "lucide-reac
 import { createClient } from "@/lib/supabase/client";
 import RollDecoder from "./RollDecoder";
 import GmailLink from "./GmailLink";
+import ResultInsights from "./ResultInsights";
 
 type Subject = { name: string; code: string; subPoint: string; grade: string; subGp: string };
 type Semester = { semester: string; sgpi: string; cgpi: string; subjects: Subject[] };
@@ -29,9 +30,21 @@ const cgValue = (cgpi: string) => {
   return m ? m[1] : cgpi;
 };
 
-function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalculator?: boolean }) {
+function ResultCard({ result, secondary = false }: { result: ResultRow; secondary?: boolean }) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [target, setTarget] = useState("");
+
+  const toggleSemester = (semester: string) => {
+    const next = expanded === semester ? null : semester;
+    setExpanded(next);
+    if (!next) return;
+    window.requestAnimationFrame(() => {
+      const node = document.getElementById(`sem-${result.roll_no}-${next}`);
+      if (!node) return;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      node.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    });
+  };
 
   const totalSubjects = result.details.reduce((acc, s) => acc + s.subjects.length, 0);
   const overallCg = result.details.length
@@ -79,10 +92,22 @@ function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalcula
       </div>
 
       <div className="p-5 sm:p-6 space-y-4">
+        {!secondary && (
+          <ResultInsights
+            rollNo={result.roll_no}
+            details={result.details}
+            expanded={expanded}
+            onSelectSemester={toggleSemester}
+          />
+        )}
         {result.details.map((sem) => (
-          <div key={sem.semester} className="border border-slate-100 rounded-xl overflow-hidden">
+          <div
+            key={sem.semester}
+            id={`sem-${result.roll_no}-${sem.semester}`}
+            className="border border-slate-100 rounded-xl overflow-hidden scroll-mt-24"
+          >
             <button
-              onClick={() => setExpanded(expanded === sem.semester ? null : sem.semester)}
+              onClick={() => toggleSemester(sem.semester)}
               aria-expanded={expanded === sem.semester}
               className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-slate-100 transition"
             >
@@ -133,7 +158,7 @@ function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalcula
             )}
           </div>
         ))}
-        {!hideCalculator && (
+        {!secondary && (
           <div className="border border-slate-200 rounded-2xl p-5 bg-slate-50">
             <div className="flex items-center justify-between gap-4">
               <div>
@@ -170,7 +195,7 @@ function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalcula
               <p className="mt-4 text-sm font-semibold text-slate-700">
                 {targetCalc.required > 10 ? (
                   <>
-                    Not achievable. The best overall you can reach after Sem {nextSem} is{" "}
+                    Sorry, this is not achievable. The best overall you can reach after Sem {nextSem} is{" "}
                     <span className="text-accent font-bold">{targetCalc.maxReachable.toFixed(2)}</span>{" "}
                     (needs a perfect 10 in Sem {nextSem}).
                   </>
@@ -191,9 +216,6 @@ function ResultCard({ result, hideCalculator }: { result: ResultRow; hideCalcula
             )}
           </div>
         )}
-        <p className="text-[11px] text-slate-400 font-semibold">
-          Source: results.nith.ac.in · fetched {new Date(result.fetched_at).toLocaleString()}
-        </p>
       </div>
     </div>
   );
@@ -223,7 +245,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
       const batch = window.sessionStorage.getItem("cc-leader-batch");
       const branch = window.sessionStorage.getItem("cc-leader-branch");
       const sort = window.sessionStorage.getItem("cc-leader-sort");
-      if (batch === "25" || batch === "24" || batch === "23" || batch === "22") setLeaderBatch(batch);
+      if (batch === "26" || batch === "25" || batch === "24" || batch === "23" || batch === "22") setLeaderBatch(batch);
       if (
         branch &&
         ["BCS", "BEC", "BEE", "BME", "BCE", "BCH", "BMA", "BPH", "BMS", "BAR", "DCS", "DEC"].includes(branch)
@@ -510,6 +532,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
           </div>
           <div className="flex flex-wrap gap-2">
             <select className="input py-2 pl-4 pr-8 bg-slate-50 cursor-pointer text-sm" value={leaderBatch} onChange={e => setLeaderBatch(e.target.value)}>
+              <option value="26">2026</option>
               <option value="25">2025</option>
               <option value="24">2024</option>
               <option value="23">2023</option>
@@ -612,7 +635,7 @@ export default function Results({ initialRoll, initialData, hideHeading = false 
         </p>
       )}
       {rdResults.map((r) => (
-        <ResultCard key={r.roll_no} result={r} hideCalculator={true} />
+        <ResultCard key={r.roll_no} result={r} secondary />
       ))}
 
       {recent.length > 0 && (

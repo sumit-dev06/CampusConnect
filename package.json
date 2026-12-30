@@ -9,6 +9,8 @@
     "start": "next start",
     "lint": "eslint",
     "scrape:all": "tsx scripts/scrape-all.ts",
+    "scrape:update": "UPDATE=1 tsx scripts/scrape-all.ts",
+    "results:check": "tsx scripts/check-results.ts",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"

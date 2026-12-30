@@ -3,6 +3,7 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import Background from "@/components/Background";
+import StoneStormNotice from "@/components/StoneStormNotice";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -133,6 +134,7 @@ export default function RootLayout({
         className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen relative overflow-x-hidden antialiased`}
       >
         <Background />
+        <StoneStormNotice />
         {children}
 
         {/* Google tag (gtag.js) */}

@@ -7,13 +7,45 @@ export type ParsedResult = {
 };
 
 export const BRANCH_CODES = ["BEC", "DEC", "BCS", "DCS", "BME", "BCE", "BEE", "BMA", "BMS", "BAR", "BPH", "BCH"];
-export const YEARS = ["20", "21", "22", "23", "24", "25"];
+export const YEARS = ["20", "21", "22", "23", "24", "25", "26"];
 
 export type Section = { prefix: string; program: "btech" | "dual" | "mtech" | "msc" | "mba"; url: string };
 
+const REQUEST_TIMEOUT_MS = 4_000;
+const SCRAPE_ATTEMPTS = 3;
+
+async function fetchTextWithTimeout(input: string, init?: RequestInit) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const headers = new Headers(init?.headers);
+  headers.set("Connection", "close");
+  try {
+    const res = await fetch(input, { ...init, headers, signal: controller.signal });
+    return { ok: res.ok, status: res.status, text: await res.text() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function discoverSections(): Promise<Section[]> {
-  const res = await fetch("http://results.nith.ac.in/", { cache: "no-store" });
-  const html = await res.text();
+  let html = "";
+  let lastError: unknown;
+  for (let i = 0; i < SCRAPE_ATTEMPTS; i++) {
+    try {
+      const attempt = await fetchTextWithTimeout("http://results.nith.ac.in/", { cache: "no-store" });
+      if (attempt.ok) {
+        html = attempt.text;
+        break;
+      }
+      lastError = new Error(`Portal home returned ${attempt.status}`);
+    } catch (err) {
+      lastError = err;
+    }
+    if (i + 1 < SCRAPE_ATTEMPTS) {
+      await new Promise((resolve) => setTimeout(resolve, 500 * (i + 1)));
+    }
+  }
+  if (!html) throw lastError ?? new Error("Portal home request failed");
   const sections: Section[] = [];
 
   const linkRe = /<a href="(http:\/\/results\.nith\.ac\.in\/([a-z0-9]+)\/studentresult\/index\.asp)"[^>]*>\s*([^<]*?)\s*<\/a>/gi;
@@ -47,13 +79,14 @@ export function detectSectionForRoll(rollNo: string): Section | null {
   const code = m[2];
   const isMtech = code.startsWith("M") && !code.startsWith("MB");
   const isMba = code.startsWith("MB");
+  const isOldDual = code.startsWith("D") && Number(year) <= 22;
 
-  // Dual degree (DCS, DEC) is hosted under the standard "scheme" (B.Tech) URL for that year.
-  const program = isMtech ? "mtech" : isMba ? "mba" : "btech";
+  const program: Section["program"] = isMtech ? "mtech" : isMba ? "mba" : isOldDual ? "dual" : "btech";
+  const folder = isMtech ? `mtech${year}` : isMba ? `mba${year}` : isOldDual ? `dualdegree${year}` : `scheme${year}`;
   return {
     prefix: upper.slice(0, 2),
     program,
-    url: `http://results.nith.ac.in/${isMtech ? "mtech" : isMba ? "mba" : "scheme"}${year}/studentresult`,
+    url: `http://results.nith.ac.in/${folder}/studentresult`,
   };
 }
 
@@ -156,24 +189,56 @@ function prevName(cells: string[], codeIdx: number) {
   return "";
 }
 
-export async function scrapeRoll(section: Section, rollNo: string): Promise<ParsedResult> {
-  const base = section.url;
+type SectionTokens = { csrf: string; requestVerification: string; fetchedAt: number };
 
-  const formRes = await fetch(`${base}/index.asp`, { cache: "no-store" });
-  if (!formRes.ok) throw new Error(`Section page returned ${formRes.status}`);
-  const formHtml = await formRes.text();
-  const csrfMatch = formHtml.match(/name="CSRFToken" value="([^"]+)"/);
-  const csrfToken = csrfMatch ? csrfMatch[1] : "";
-  const reqTokenMatch = formHtml.match(/name="RequestVerificationToken" type="hidden"\s+value="([^"]+)"/);
-  const reqToken = reqTokenMatch ? reqTokenMatch[1] : "";
+const TOKEN_TTL_MS = 10 * 60 * 1000;
+const tokenCache = new Map<string, SectionTokens>();
+const tokenFetches = new Map<string, Promise<SectionTokens>>();
 
+function validRoll(rollNo: string) {
+  return /^\d{2}[A-Z]{2,3}\d{1,4}$/i.test(rollNo);
+}
+
+async function loadTokens(base: string): Promise<SectionTokens> {
+  const res = await fetchTextWithTimeout(`${base}/index.asp`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Section page returned ${res.status}`);
+  const html = res.text;
+  return {
+    csrf: html.match(/name="CSRFToken" value="([^"]+)"/)?.[1] ?? "",
+    requestVerification:
+      html.match(/name="RequestVerificationToken" type="hidden"\s+value="([^"]+)"/)?.[1] ?? "",
+    fetchedAt: Date.now(),
+  };
+}
+
+async function getTokens(base: string, force = false): Promise<SectionTokens> {
+  const cached = tokenCache.get(base);
+  if (!force && cached && Date.now() - cached.fetchedAt < TOKEN_TTL_MS) return cached;
+  const pending = tokenFetches.get(base);
+  if (!force && pending) return pending;
+
+  const promise = loadTokens(base)
+    .then((tokens) => {
+      tokenCache.set(base, tokens);
+      tokenFetches.delete(base);
+      return tokens;
+    })
+    .catch((err) => {
+      tokenFetches.delete(base);
+      throw err;
+    });
+  tokenFetches.set(base, promise);
+  return promise;
+}
+
+async function postRoll(base: string, rollNo: string, tokens: SectionTokens): Promise<string> {
   const body = new URLSearchParams();
   body.set("RollNumber", rollNo.toUpperCase());
-  body.set("CSRFToken", csrfToken);
-  body.set("RequestVerificationToken", reqToken);
+  body.set("CSRFToken", tokens.csrf);
+  body.set("RequestVerificationToken", tokens.requestVerification);
   body.set("B1", "Submit");
 
-  const res = await fetch(`${base}/result.asp`, {
+  const res = await fetchTextWithTimeout(`${base}/result.asp`, {
     method: "POST",
     headers: {
       "Content-Type": "application/x-www-form-urlencoded",
@@ -183,10 +248,48 @@ export async function scrapeRoll(section: Section, rollNo: string): Promise<Pars
     body,
     cache: "no-store",
   });
-  const html = await res.text();
-  const parsed = parseResult(stripHtml(html));
-  if (!/^\d{2}[A-Z]{2,3}\d{1,4}$/i.test(parsed.rollNo)) {
-    return { rollNo: "", studentName: "", details: [] };
+  if (!res.ok) throw new Error(`Result request returned ${res.status}`);
+  return res.text;
+}
+
+export async function scrapeRoll(section: Section, rollNo: string): Promise<ParsedResult> {
+  const base = section.url;
+  const wanted = rollNo.trim().toUpperCase();
+  const noResultRe = /Kindly Check the Roll Number|Try Again with Correct Roll Number/i;
+
+  const attempt = async (forceTokens: boolean) => {
+    const tokens = await getTokens(base, forceTokens);
+    const text = stripHtml(await postRoll(base, rollNo, tokens));
+    return { parsed: parseResult(text), noResultPage: noResultRe.test(text) };
+  };
+
+  let lastError: unknown;
+  for (let i = 0; i < SCRAPE_ATTEMPTS; i++) {
+    try {
+      let { parsed, noResultPage } = await attempt(i > 0);
+      const firstMatches =
+        validRoll(parsed.rollNo) && parsed.rollNo.trim().toUpperCase() === wanted;
+
+      if (!noResultPage && !firstMatches) {
+        ({ parsed, noResultPage } = await attempt(true));
+      }
+
+      if (noResultPage || !validRoll(parsed.rollNo)) {
+        return { rollNo: "", studentName: "", details: [] };
+      }
+      if (parsed.rollNo.trim().toUpperCase() !== wanted) {
+        throw new Error(`Result page returned ${parsed.rollNo} for requested ${wanted}`);
+      }
+      if (!parsed.details.length) {
+        throw new Error(`Result page for ${wanted} has no semester data`);
+      }
+      return parsed;
+    } catch (err) {
+      lastError = err;
+      if (i + 1 < SCRAPE_ATTEMPTS) {
+        await new Promise((resolve) => setTimeout(resolve, 400 * (i + 1)));
+      }
+    }
   }
-  return parsed;
+  throw lastError;
 }

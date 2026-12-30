@@ -9,7 +9,7 @@ The old version (2025) was built on Firebase and was a simple marketplace. This 
 - **Moved from Firebase → Supabase** (Postgres, RLS security, Google OAuth, file storage).
 - **Runs on Next.js App Router** (server components, faster loads, SEO-friendly, crawler-friendly).
 - **Adds a social feed ("Connect")** so students can talk freely, not just buy/sell.
-- **Adds a Results section** that scrapes NIT Hamirpur's publicly published exam results — **public, no login**, and pre-populated for ~6,400 students (2020–25).
+- **Adds a Results section** that scrapes NIT Hamirpur's publicly published exam results — **public, no login**, and pre-populated for 6,400+ students (2020–26), with per-result SGPI breakdowns, batch rank, and a target-CG calculator.
 - **Adds an Explore NITH page** — a directory of every student club, technical society and major fest, with official Instagram links.
 - **Adds image upload** to marketplace listings (click a photo, post it).
 
@@ -56,12 +56,15 @@ npm run lint     # eslint
 ### Fill the data
 
 ```bash
-npm run scrape:all      # all NITH results 2020–25 → results table (~6,400 rows)
+npm run results:check   # Supabase connection + live portal sections
+npm run scrape:all      # full NITH results crawl (resume-aware, 2020–26)
+npm run scrape:update   # semester update: active batches only, fast
 ```
 
-Resume-aware and safe to re-run any time (already-scraped rolls are skipped). The Results UI never scrapes on demand — rolls missing from the table show "Result not available on the college website for this roll number."
+`scrape:update` auto-targets the current B.Tech batches plus the active dual-degree batches, skips graduated B.Tech batches, and resumes within the same day. Both scrapers are safe to re-run. The detailed update-day runbook is `scripts/RESULTS-UPDATE.md`. The Results UI never scrapes on demand — rolls missing from the table show "Result not available on the college website for this roll number."
 
 ## Docs
 
 - `AGENTS.md` — technical overview for AI agents / future devs
 - `PROGRESS.md` — what's done, what's next
+- `scripts/RESULTS-UPDATE.md` — results-day runbook
